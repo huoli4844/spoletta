@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { changesSettled, getFlowInputs, startRun, type FlowInputs, type FlowRun, type JSONSchema } from './api'
 
 // What the dialog gives an object the flow starts from: the state it is in,
@@ -93,14 +94,14 @@ export default function StartDialog({
     <dialog
       ref={ref}
       className="review-dialog rerun-dialog start-dialog"
-      aria-label="Start with inputs"
+      aria-label={uiText('Start with inputs')}
       onClose={onClose}
       // Escape closes the dialog, not the panel under it.
       onKeyDown={(e) => e.stopPropagation()}
     >
       <header className="panel-header">
-        <h2>Start with inputs</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <h2>{uiText('Start with inputs')}</h2>
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
@@ -121,7 +122,7 @@ export default function StartDialog({
             </label>
           </div>
         )}
-        {found === null && !error && <p className="panel-note">Loading…</p>}
+        {found === null && !error && <p className="panel-note">{uiText('Loading…')}</p>}
         {found?.problem && <p className="panel-warning">{found.problem}</p>}
         {takesNothing && (
           <p className="panel-note">
@@ -140,8 +141,8 @@ export default function StartDialog({
                   <span className="panel-note">{text ? ' · its text' : i.many ? ' · a list, as JSON' : ' · its attributes, as JSON'}</span>
                 </span>
                 {i.states.length > 0 && (
-                  <select aria-label={`${i.name}'s state`} value={v.state} onChange={(e) => set(i.name, { state: e.target.value })}>
-                    <option value="">In no state</option>
+                  <select aria-label={uiText('{1}\'s state', [i.name])} value={v.state} onChange={(e) => set(i.name, { state: e.target.value })}>
+                    <option value="">{uiText('In no state')}</option>
                     {i.states.map((st) => (
                       <option key={st} value={st}>
                         {st}
@@ -163,9 +164,9 @@ export default function StartDialog({
         {error && <p className="panel-warning">{error}</p>}
       </div>
       <div className="review-actions">
-        <button onClick={onClose}>Cancel</button>
+        <button onClick={onClose}>{uiText('Cancel')}</button>
         <button onClick={() => void start()} disabled={!found || !!found.problem || takesNothing || busy}>
-          {busy ? 'Starting…' : 'Start'}
+          {busy ? uiText('Starting…') : uiText('Start')}
         </button>
       </div>
     </dialog>

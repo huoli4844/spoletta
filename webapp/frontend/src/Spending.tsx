@@ -18,6 +18,7 @@ import {
   type Spending,
 } from "./api";
 import { SettingsHead } from "./SettingsHead";
+import { locale, uiText } from './i18n.ts'
 import { pageHash } from './address'
 
 // What agents spent on models this month, by whom and on which runs, and the
@@ -127,7 +128,7 @@ function amount(key: LimitKey, v: number): string {
   if (v === 0) return "No limit";
   const f = LIMIT_FIELDS.find((x) => x.key === key)!;
   if (f.prefix) return dollars(v);
-  return `${v.toLocaleString()} ${f.suffix}`;
+  return `${v.toLocaleString(locale)} ${f.suffix}`;
 }
 
 // What holds of a limit as typed and the instance's ceiling over it, said
@@ -159,7 +160,7 @@ function CeilingNote({
   if (holds === 0)
     return (
       <span className="limit-holds">
-        No limit {changed ? "would hold" : "holds"}: the instance sets no
+        {uiText('No limit')}{' '}{changed ? "would hold" : "holds"}: the instance sets no
         ceiling over it.
       </span>
     );
@@ -275,7 +276,7 @@ function LimitsFoot({
         className="spending-save"
         disabled={!dirty || saving || !ready}
       >
-        {saving ? "Saving…" : label}
+        {saving ? uiText('Saving…') : label}
       </button>
     </div>
   );
@@ -355,7 +356,7 @@ export function SpendingSection({
   return (
     <section className="flow-section spending" aria-label="Spending and limits">
       <SettingsHead
-        title="Spending & limits"
+        title={uiText('Spending & limits')}
         lead="What agents spend on their models this month, and what runs and people may use in this project."
         more="Spending is at the prices of pi's catalog or of the worker's models.json. A model without a known price is counted at the largest models' price, so a limit isn't passed unnoticed. Months are UTC's. The project's owners set its limits, each at most the ceiling an admin of Spoletta sets over every project; what holds is the lesser of the two."
       />
@@ -363,7 +364,7 @@ export function SpendingSection({
       <div className="spending-stats">
         <div className="spending-stat">
           <span className="spending-stat-label">
-            Spent{spending && ` in ${monthName(spending.month)}`}
+            {uiText('Spent')}{spending && ` in ${monthName(spending.month)}`}
           </span>
           <span className="spending-stat-value">
             {spending ? dollars(totalSpent) : "…"}
@@ -377,7 +378,7 @@ export function SpendingSection({
         <div className="spending-stat">
           <span className="spending-stat-label">Model calls</span>
           <span className="spending-stat-value">
-            {spending ? totalCalls.toLocaleString() : "…"}
+            {spending ? totalCalls.toLocaleString(locale) : "…"}
           </span>
           {spending && totalCalls > 0 && (
             <span className="spending-stat-note">
@@ -388,7 +389,7 @@ export function SpendingSection({
         <div className="spending-stat">
           <span className="spending-stat-label">Without a known price</span>
           <span className="spending-stat-value">
-            {spending ? unpriced.toLocaleString() : "…"}
+            {spending ? unpriced.toLocaleString(locale) : "…"}
           </span>
           {spending && (
             <span className="spending-stat-note">
@@ -402,7 +403,7 @@ export function SpendingSection({
 
       <div className="spending-card">
         <div className="spending-card-head">
-          <h3>Limits</h3>
+          <h3>{uiText('Limits')}</h3>
           <span className="spending-card-sub">
             {admin
               ? "Leave a field empty for none of the project's own."
@@ -458,7 +459,7 @@ export function SpendingSection({
       </div>
 
       {spending === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : spending.people.length === 0 ? (
         <div className="spending-card spending-empty">
           Nothing spent in {monthName(spending.month)} yet.
@@ -501,7 +502,7 @@ export function SpendingSection({
                       <Bar share={share} over={cap > 0 && p.spent >= cap} />
                     )}
                     <span className="spending-meta">
-                      {p.calls.toLocaleString()}{" "}
+                      {p.calls.toLocaleString(locale)}{" "}
                       {p.calls === 1 ? "call" : "calls"}
                       {p.unpriced > 0 &&
                         ` · ${p.unpriced} at the largest models' price`}
@@ -581,9 +582,9 @@ export function CeilingsSection({
   };
 
   return (
-    <section className="flow-section spending" aria-label="Ceilings">
+    <section className="flow-section spending" aria-label={uiText('Ceilings')}>
       <SettingsHead
-        title="Ceilings"
+        title={uiText('Ceilings')}
         lead="The most any project's runs and people may use, whatever its owners set."
         more="Each project's owners set its own limits in its Spending & limits tab, none above these. What holds in a project is the lesser of its own limit and the ceiling, so a ceiling lowered holds at once, even over a limit set higher before; such a project's owners can save no limits until they bring that one down. Leave a field empty for no ceiling."
       />
@@ -643,7 +644,7 @@ function LimitField({
         <input
           value={value}
           inputMode={inputMode}
-          placeholder="No limit"
+          placeholder={uiText('No limit')}
           onChange={(e) => onChange(e.target.value)}
         />
         {suffix && <span className="limit-unit">{suffix}</span>}
@@ -670,7 +671,7 @@ function Bar({ share, over }: { share: number; over?: boolean }) {
 function monthName(month: string): string {
   const [y, m] = month.split("-").map(Number);
   if (!y || !m) return month;
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleString(undefined, {
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleString(locale, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",

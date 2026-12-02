@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { parseQuantity, QUANTITY_HINT, quantityText, type Quantity } from './quantity'
 
 // How many of an object there are, typed as its links write it. It saves
@@ -49,7 +50,7 @@ export default function QuantityInput({
       value={text}
       disabled={disabled}
       autoFocus={autoFocus}
-      aria-label="How many"
+      aria-label={uiText('How many')}
       aria-invalid={!parsed}
       title={parsed ? QUANTITY_HINT : `Not a quantity; write ${QUANTITY_HINT}`}
       placeholder="1"

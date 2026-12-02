@@ -1,3 +1,5 @@
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 // Asking before what can't be undone, such as deleting something for good,
@@ -67,6 +69,7 @@ export function ConfirmDialog({ question, onAnswer }: { question: ConfirmQuestio
 
   // Tab and Shift-Tab go round the dialog's buttons, never out of it.
   const onKeyDown = (e: KeyboardEvent<HTMLDialogElement>) => {
+    if (composing(e.nativeEvent)) return
     e.stopPropagation()
     if (e.key === 'Tab') {
       const focusable = [...(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled)') ?? [])]
@@ -101,7 +104,7 @@ export function ConfirmDialog({ question, onAnswer }: { question: ConfirmQuestio
       </div>
       <div className="confirm-actions">
         <button type="button" onClick={() => answer(false)}>
-          Cancel
+          {uiText('Cancel')}
         </button>
         <button ref={go} type="button" className="danger" onClick={() => answer(true)}>
           {question.confirm}

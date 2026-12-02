@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { Hint } from './Hints'
 import {
   clearMCPToken,
@@ -74,9 +76,9 @@ export function MCPSettingsPanel({
   onError: (err: unknown) => void
 }) {
   return (
-    <aside className="panel mcp-panel" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <aside className="panel mcp-panel" onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onClose()}>
       <header className="panel-header">
-        <h2>MCP servers</h2>
+        <h2>{uiText('MCP servers')}</h2>
         <button className="panel-close" onClick={onClose} aria-label="Close MCP servers">
           ×
         </button>
@@ -136,9 +138,9 @@ export function MCPServers({
   const [confirm, confirmDialog] = useConfirm()
   const remove = async (s: MCPServer) => {
     const yes = await confirm({
-      title: `Remove ${s.name}?`,
+      title: uiText('Remove {1}?', [s.name]),
       message: <p>Agents picking it lose it, and everyone's sign-ins to it go. This can't be undone.</p>,
-      confirm: 'Remove',
+      confirm: uiText('Remove'),
     })
     if (yes) act(() => deleteMCPServer(s.id))
   }
@@ -159,7 +161,7 @@ export function MCPServers({
           <p className="panel-note">No servers yet.</p>
         ) : (
           <SettingsEmpty>
-            No servers yet. Install one from <a href={pageHash('#/settings/connectors')}>Connectors</a>
+            No servers yet. Install one from <a href={pageHash('#/settings/connectors')}>{uiText('Connectors')}</a>
             {canConfigure ? ', or add any other by its URL below.' : '.'}
           </SettingsEmpty>
         )
@@ -206,12 +208,12 @@ export function MCPServers({
             />
           </label>
           <label className="panel-field">
-            <span>Name</span>
+            <span>{uiText('Name')}</span>
             <input value={name} placeholder="slack" spellCheck={false} onChange={(e) => setName(e.target.value)} />
             {name.trim() !== '' && !nameOk && <small className="panel-warning">{nameProblem}</small>}
           </label>
           <label className="panel-field">
-            <span>Description</span>
+            <span>{uiText('Description')}</span>
             <input
               value={description}
               placeholder="Optional. What it offers, which tells agents when to use it."
@@ -227,7 +229,7 @@ export function MCPServers({
             </select>
           </label>
           <button className="panel-button" type="submit" disabled={!nameOk || !urlOk || adding}>
-            Add server
+            {uiText('Add server')}
           </button>
         </form>
       )}
@@ -278,7 +280,7 @@ function MCPServerItem({
     <li className="mcp-item">
       <div className="mcp-item-head">
         <span className="mcp-item-name">{s.name}</span>
-        {s.connector && <span className="mcp-badge">Built-in connector</span>}
+        {s.connector && <span className="mcp-badge">{uiText('Built-in connector')}</span>}
         <span className={`mcp-status${s.connected ? ' connected' : ''}`}>{status}</span>
       </div>
       <span className="mcp-item-url" title={s.url}>
@@ -292,7 +294,7 @@ function MCPServerItem({
           aria-label={`Description of ${s.name}`}
           onChange={(e) => setDescription(e.target.value)}
           onBlur={save}
-          onKeyDown={(e) => e.key === 'Enter' && save()}
+          onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && save()}
         />
       ) : (
         s.description && <span className="mcp-item-description">{s.description}</span>
@@ -329,12 +331,12 @@ function MCPServerItem({
         <MCPHeaders server={s} canConfigure={canConfigure} onSet={onSetHeaders} />
       )}
       <div className="mcp-item-actions">
-        {s.auth === 'oauth' && canConnect && <button onClick={onConnect}>{s.connected ? 'Sign in again' : 'Connect'}</button>}
-        {s.auth === 'oauth' && canConnect && s.connected && <button onClick={onDisconnect}>Disconnect</button>}
+        {s.auth === 'oauth' && canConnect && <button onClick={onConnect}>{s.connected ? 'Sign in again' : uiText('Connect')}</button>}
+        {s.auth === 'oauth' && canConnect && s.connected && <button onClick={onDisconnect}>{uiText('Disconnect')}</button>}
         {takesToken && canConfigure && s.connected && <button onClick={onClearToken}>Clear token</button>}
         {canConfigure && (
           <button className="danger" onClick={onRemove}>
-            Remove
+            {uiText('Remove')}
           </button>
         )}
       </div>
@@ -372,7 +374,7 @@ function MCPHeaders({
               <span className="mcp-header-set">set</span>
               {canConfigure && (
                 <button className="link-button" onClick={() => onSet({ [h]: null })} aria-label={`Remove the header ${h}`}>
-                  Remove
+                  {uiText('Remove')}
                 </button>
               )}
             </li>
@@ -404,12 +406,12 @@ function MCPHeaders({
             type="password"
             value={value}
             autoComplete="off"
-            placeholder={replaces ? 'Its new value' : 'Its value'}
+            placeholder={replaces ? 'Its new value' : uiText('Its value')}
             aria-label={`Value of the header of ${s.name}`}
             onChange={(e) => setValue(e.target.value)}
           />
           <button type="submit" disabled={!nameOk || value.trim() === ''}>
-            {replaces ? 'Replace' : 'Set header'}
+            {replaces ? uiText('Replace') : 'Set header'}
           </button>
         </form>
       ) : (
@@ -466,7 +468,7 @@ export function MCPServerPicker({
     <fieldset className="panel-field mcp-picker">
       <legend>
         <TabLink hash={pageHash('#/settings/mcp')} title="Set up and connect MCP servers in Settings, in a new tab">
-          MCP servers
+          {uiText('MCP servers')}
         </TabLink>
       </legend>
       {servers?.length === 0 && (
@@ -502,7 +504,7 @@ export function MCPServerPicker({
                 <span className="mcp-status">Not connected</span>
                 {!sees && (
                   <button className="link-button" onClick={() => connectMCPServer(s.id)}>
-                    Connect
+                    {uiText('Connect')}
                   </button>
                 )}
               </>
@@ -525,7 +527,7 @@ export function MCPServerPicker({
           </small>
           {!readOnly && (
             <button className="link-button" onClick={() => onChange(selected.filter((id) => !missing.includes(id)))}>
-              Drop
+              {uiText('Drop')}
             </button>
           )}
         </div>

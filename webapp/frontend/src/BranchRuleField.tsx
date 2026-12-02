@@ -4,6 +4,7 @@
 // it out in braces. See branch_names.go.
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { composing } from './composing'
 import { listLinks, listObjects } from './api'
 import { branchValues, matchValues, typedValue, type BranchValue } from './branchrule'
 
@@ -63,6 +64,7 @@ export function BranchRuleField({
   }
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e.nativeEvent)) return
     const showing = typing !== null && items.length > 0
     if (e.key === 'Escape' && typing) {
       // Closes the list, not the panel.

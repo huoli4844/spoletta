@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { locale, uiText } from './i18n.ts'
 import { getActivity, webhookLabel, type Activity as ActivityData, type ActivityRun, type FlowActivity, type ReviewTimes } from './api'
 import { ActivityIcon } from './icons'
 import { formatTime } from './Runs'
@@ -51,7 +52,7 @@ export default function Activity() {
   }, [days])
 
   useEffect(() => {
-    document.title = 'Activity · Spoletta'
+    document.title = uiText('Activity · Spoletta')
   }, [])
 
   useEffect(() => {
@@ -74,7 +75,7 @@ export default function Activity() {
           <span className="crumb-separator" aria-hidden>
             /
           </span>
-          Activity
+          {uiText('Activity')}
         </h1>
       </header>
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
@@ -95,28 +96,28 @@ export default function Activity() {
             )}
           </div>
           {data === null ? (
-            <p className="flows-note">{loading ? 'Loading…' : 'Nothing to show.'}</p>
+            <p className="flows-note">{loading ? uiText('Loading…') : 'Nothing to show.'}</p>
           ) : (
             <div className={loading ? 'activity-body loading' : 'activity-body'}>
               <Now data={data} />
               <Totals data={data} />
-              <section className="activity-card" aria-label="Runs a day">
-                <h2>Runs a day</h2>
+              <section className="activity-card" aria-label={uiText('Runs a day')}>
+                <h2>{uiText('Runs a day')}</h2>
                 <DayBars
                   days={data.days}
                   series={[
-                    { label: 'Failed', color: FAILED, values: data.total.failed },
+                    { label: uiText('Failed'), color: FAILED, values: data.total.failed },
                     { label: 'Didn’t fail', color: RAN, values: data.total.runs.map((n, i) => n - data.total.failed[i]) },
                   ]}
                   format={(n) => String(n)}
                   readout={(i) => runsText(data.total.runs[i], data.total.failed[i])}
                 />
               </section>
-              <section className="activity-card" aria-label="Spent on models a day">
-                <h2>Spent on models a day</h2>
+              <section className="activity-card" aria-label={uiText('Spent on models a day')}>
+                <h2>{uiText('Spent on models a day')}</h2>
                 <DayBars
                   days={data.days}
-                  series={[{ label: 'Spent', color: SPENT, values: data.total.cost }]}
+                  series={[{ label: uiText('Spent'), color: SPENT, values: data.total.cost }]}
                   format={formatDollars}
                   readout={(i) => `${formatDollars(data.total.cost[i])} spent by the runs started that day`}
                 />
@@ -146,9 +147,9 @@ export default function Activity() {
 function Now({ data }: { data: ActivityData }) {
   return (
     <div className="activity-now">
-      <section className="activity-card" aria-label="Running now">
+      <section className="activity-card" aria-label={uiText('Running now')}>
         <h2>
-          Running now <span className="activity-count">{data.running.total}</span>
+          {uiText('Running now')}{' '}<span className="activity-count">{data.running.total}</span>
         </h2>
         {data.running.runs.length === 0 ? (
           <p className="flows-note">Nothing is running.</p>
@@ -156,9 +157,9 @@ function Now({ data }: { data: ActivityData }) {
           <RunLines runs={data.running.runs} total={data.running.total} />
         )}
       </section>
-      <section className="activity-card" aria-label="Failed in the last 7 days">
+      <section className="activity-card" aria-label={uiText('Failed in the last 7 days')}>
         <h2>
-          Failed in the last 7 days <span className="activity-count">{data.failed.total}</span>
+          {uiText('Failed in the last 7 days')}{' '}<span className="activity-count">{data.failed.total}</span>
         </h2>
         {data.failed.runs.length === 0 ? (
           <p className="flows-note">No run failed.</p>
@@ -218,16 +219,16 @@ function Totals({ data }: { data: ActivityData }) {
   const all = data.allReviews
   return (
     <div className="activity-totals">
-      <Tile label="Runs" value={runs.toLocaleString()} />
-      <Tile label="Failed" value={runs ? share(failed, runs) : '–'} note={`${failed.toLocaleString()} of them`} />
-      <Tile label="Spent on models" value={formatDollars(sum(data.total.cost))} />
+      <Tile label={uiText('Runs')} value={runs.toLocaleString(locale)} />
+      <Tile label={uiText('Failed')} value={runs ? share(failed, runs) : '–'} note={`${failed.toLocaleString(locale)} of them`} />
+      <Tile label={uiText('Spent on models')} value={formatDollars(sum(data.total.cost))} />
       <Tile
         label="Reviews decided"
-        value={all.decided.toLocaleString()}
+        value={all.decided.toLocaleString(locale)}
         note={
           [
             all.decided ? `half within ${formatSeconds(all.median)}, nine in ten within ${formatSeconds(all.p90)}` : '',
-            all.timedOut ? `${all.timedOut.toLocaleString()} more timed out` : '',
+            all.timedOut ? `${all.timedOut.toLocaleString(locale)} more timed out` : '',
           ]
             .filter(Boolean)
             .join('; ') || undefined
@@ -389,7 +390,7 @@ function labelledDays(n: number): Set<number> {
 
 // A day of the period, YYYY-MM-DD, as the viewer reads dates.
 function formatDay(day: string, short = false): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, short ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, short ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
 }
 
 // A small bar a day for a row of a table, failures stacked under the rest.
@@ -437,8 +438,8 @@ function Flows({ data }: { data: ActivityData }) {
     </th>
   )
   return (
-    <section className="activity-card" aria-label="By flow">
-      <h2>By flow</h2>
+    <section className="activity-card" aria-label={uiText('By flow')}>
+      <h2>{uiText('By flow')}</h2>
       {rows.length === 0 ? (
         <p className="flows-note">No flow ran in the period.</p>
       ) : (
@@ -447,7 +448,7 @@ function Flows({ data }: { data: ActivityData }) {
             <thead>
               <tr>
                 {sortable('name', 'Flow')}
-                <th>Runs a day</th>
+                <th>{uiText('Runs a day')}</th>
                 {sortable('runs', 'Runs', 'num')}
                 {sortable('failed', 'Failed', 'num')}
                 <th>Spent a day</th>
@@ -462,13 +463,13 @@ function Flows({ data }: { data: ActivityData }) {
                   <tr key={f.flow}>
                     <td>
                       <a href={pageHash(`#/flows/${f.flow}`)}>{f.name}</a>
-                      {f.module && <span className="activity-kind">procedure</span>}
+                      {f.module && <span className="activity-kind">{uiText('procedure')}</span>}
                     </td>
                     <td>
                       <Spark values={f.runs} failed={f.failed} color={RAN} />
                     </td>
-                    <td className="num">{runs.toLocaleString()}</td>
-                    <td className={failed > 0 ? 'num activity-bad' : 'num'}>{runs ? `${failed.toLocaleString()} · ${share(failed, runs)}` : '–'}</td>
+                    <td className="num">{runs.toLocaleString(locale)}</td>
+                    <td className={failed > 0 ? 'num activity-bad' : 'num'}>{runs ? `${failed.toLocaleString(locale)} · ${share(failed, runs)}` : '–'}</td>
                     <td>
                       <Spark values={f.cost} color={SPENT} />
                     </td>
@@ -495,8 +496,8 @@ function Flows({ data }: { data: ActivityData }) {
 // The processes whose steps failed most.
 function Processes({ data }: { data: ActivityData }) {
   return (
-    <section className="activity-card" aria-label="Processes that fail most">
-      <h2>Processes that fail most</h2>
+    <section className="activity-card" aria-label={uiText('Processes that fail most')}>
+      <h2>{uiText('Processes that fail most')}</h2>
       {data.processes.length === 0 ? (
         <p className="flows-note">No agent, script or connector step failed in the period.</p>
       ) : (
@@ -504,9 +505,9 @@ function Processes({ data }: { data: ActivityData }) {
           <table className="activity-table">
             <thead>
               <tr>
-                <th>Process</th>
-                <th>Flow</th>
-                <th className="num">Failed</th>
+                <th>{uiText('Process')}</th>
+                <th>{uiText('Flow')}</th>
+                <th className="num">{uiText('Failed')}</th>
                 <th>Last went wrong</th>
               </tr>
             </thead>
@@ -518,7 +519,7 @@ function Processes({ data }: { data: ActivityData }) {
                     <a href={pageHash(`#/flows/${p.flow}`)}>{p.flowName}</a>
                   </td>
                   <td className="num activity-bad">
-                    {p.failed.toLocaleString()} of {p.steps.toLocaleString()} · {share(p.failed, p.steps)}
+                    {p.failed.toLocaleString(locale)} of {p.steps.toLocaleString(locale)} · {share(p.failed, p.steps)}
                   </td>
                   <td className="activity-error-cell">
                     <a href={pageHash(`#/flows/${p.flow}/runs/${p.lastRun}`)} title={p.lastError}>
@@ -539,8 +540,8 @@ function Processes({ data }: { data: ActivityData }) {
 // How long reviews waited for a person, and how often they asked for changes.
 function Reviews({ data }: { data: ActivityData }) {
   return (
-    <section className="activity-card" aria-label="Reviews">
-      <h2>Reviews</h2>
+    <section className="activity-card" aria-label={uiText('Reviews')}>
+      <h2>{uiText('Reviews')}</h2>
       <p className="flows-note">
         The reviews asked for in the period that someone decided, from when each began waiting to when it was decided.
         Those that waited past their time limit with nobody deciding timed out, failing instead, and count apart. Changes
@@ -554,8 +555,8 @@ function Reviews({ data }: { data: ActivityData }) {
           <table className="activity-table">
             <thead>
               <tr>
-                <th>Review</th>
-                <th>Flow</th>
+                <th>{uiText('Review')}</th>
+                <th>{uiText('Flow')}</th>
                 <th className="num">Decided</th>
                 <th className="num">Timed out</th>
                 <th className="num">Half within</th>
@@ -592,14 +593,14 @@ function ReviewRow({ r, name, flow }: { r: ReviewTimes; name: string; flow?: Rea
     <tr className={flow ? undefined : 'activity-all'}>
       <td>{name}</td>
       <td>{flow}</td>
-      <td className="num">{r.decided.toLocaleString()}</td>
-      <td className="num">{r.timedOut ? r.timedOut.toLocaleString() : '–'}</td>
+      <td className="num">{r.decided.toLocaleString(locale)}</td>
+      <td className="num">{r.timedOut ? r.timedOut.toLocaleString(locale) : '–'}</td>
       {/* Only decisions took a time to decide. */}
       <td className="num">{r.decided ? formatSeconds(r.median) : '–'}</td>
       <td className="num">{r.decided ? formatSeconds(r.p90) : '–'}</td>
       <td className="num">{r.decided ? formatSeconds(r.longest) : '–'}</td>
       <td className="num">
-        {r.changes.toLocaleString()} · {share(r.changes, r.decided)}
+        {r.changes.toLocaleString(locale)} · {share(r.changes, r.decided)}
       </td>
       <td className="num">
         {r.runs ? (r.decided / r.runs).toFixed(1) : '–'} · at most {r.mostRounds}
@@ -613,16 +614,16 @@ const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0)
 const share = (n: number, of: number) => (of ? `${Math.round((100 * n) / of)}%` : '–')
 
 const runsText = (runs: number, failed: number) =>
-  runs === 0 ? 'no runs' : `${runs.toLocaleString()} ${runs === 1 ? 'run' : 'runs'}, ${failed.toLocaleString()} failed (${share(failed, runs)})`
+  runs === 0 ? 'no runs' : `${runs.toLocaleString(locale)} ${runs === 1 ? 'run' : 'runs'}, ${failed.toLocaleString(locale)} failed (${share(failed, runs)})`
 
 const unpricedNote = (n: number) =>
-  `${n.toLocaleString()} ${n === 1 ? 'call was' : 'calls were'} to models without a known price, counted at the largest models’ price.`
+  `${n.toLocaleString(locale)} ${n === 1 ? 'call was' : 'calls were'} to models without a known price, counted at the largest models’ price.`
 
 // Dollars to the cent, or closer under a dime; none as $0.
 function formatDollars(d: number): string {
   if (d === 0) return '$0'
   if (d < 0.1) return '$' + d.toFixed(4)
-  return '$' + d.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return '$' + d.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
 // A while, as long as it takes to read.

@@ -6,10 +6,12 @@ import App from './App'
 import ErrorBoundary, { AppFailed } from './ErrorBoundary'
 import { nameProjectsBy } from './api'
 import { currentProject } from './address'
+import { locale } from './i18n.ts'
 
 // Every request names the project of the open tab's page, as its address
 // says.
 nameProjectsBy(currentProject)
+document.documentElement.lang = locale
 
 // Each page catches what fails in it (App.tsx); this, what fails outside.
 createRoot(document.getElementById('root')!).render(

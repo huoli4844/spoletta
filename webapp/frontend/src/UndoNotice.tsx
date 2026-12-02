@@ -1,3 +1,4 @@
+import { uiText } from './i18n.ts'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 // Deleting what can be undone, something on a board (its history undoes
@@ -55,9 +56,9 @@ function UndoNotice({ notice, onDone }: { notice: Undoable; onDone: () => void }
     >
       <span>{notice.message}</span>
       <button type="button" className="undo-notice-undo" disabled={undoing} onClick={undo}>
-        Undo
+        {uiText('Undo')}
       </button>
-      <button type="button" className="undo-notice-close" aria-label="Dismiss" title="Dismiss" onClick={onDone}>
+      <button type="button" className="undo-notice-close" aria-label={uiText('Dismiss')} title={uiText('Dismiss')} onClick={onDone}>
         ×
       </button>
     </div>

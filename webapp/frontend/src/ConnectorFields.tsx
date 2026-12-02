@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { listDirectory, type ConnectorOperation, type ConnectorSettings, type DirectoryEntry, type MCPServer } from './api'
 import TabLink from './TabLink'
 import { pageHash } from './address'
@@ -81,7 +82,7 @@ export function ConnectorFields({
     return (
       <p className="panel-note">
         No connector is installed. An admin installs one, such as GitHub, in{' '}
-        <TabLink hash={pageHash('#/settings/connectors')}>Settings, under Connectors</TabLink>.
+        <TabLink hash={pageHash('#/settings/connectors')}>{uiText('Settings, under Connectors')}</TabLink>.
       </p>
     )
   }
@@ -91,7 +92,7 @@ export function ConnectorFields({
     <div className="connector-fields">
       <div className="panel-row">
         <label className="panel-field">
-          <span>Connector</span>
+          <span>{uiText('Connector')}</span>
           <select
             value={server?.id ?? ''}
             disabled={readOnly}

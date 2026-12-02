@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { getRun, type FlowRunDetail, type Process } from './api'
 import { formatTime, RUN_LABELS, STEP_LABELS } from './Runs'
 import { ChevronIcon } from './icons'
@@ -137,7 +138,7 @@ export default function RunTimeline({
     <dialog
       ref={ref}
       className="review-dialog run-timeline"
-      aria-label={`Timeline of run #${run.id}`}
+      aria-label={uiText('Timeline of run #{1}', [run.id])}
       onClose={onClose}
       // Escape closes the dialog, not the run's panel it opened from.
       onKeyDown={(e) => e.stopPropagation()}
@@ -147,31 +148,31 @@ export default function RunTimeline({
           Timeline of run #{run.id}
           {going && <span className="run-logs-live"> · following the run</span>}
         </h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       <p className="panel-note">
-        {RUN_LABELS[run.status]} · started {formatTime(run.startedAt)}
+        {RUN_LABELS[run.status]}{' '}{uiText('· started')}{' '}{formatTime(run.startedAt)}
         {run.finishedAt && `, took ${formatSpan(Date.parse(run.finishedAt) - Date.parse(run.startedAt))}`}
         {copied > 0 && ` · the ${copied} steps copied from run #${run.rerunOf} took no time here`}
       </p>
       <div className="timeline-tools">
         <ul className="timeline-legend" aria-label="What the bars' colours say">
           <li>
-            <span className="timeline-swatch active" /> Running
+            <span className="timeline-swatch active" />{' '}{uiText('Running')}
           </li>
           <li>
-            <span className="timeline-swatch done" /> Done
+            <span className="timeline-swatch done" />{' '}{uiText('Done')}
           </li>
           <li>
-            <span className="timeline-swatch error" /> Failed
+            <span className="timeline-swatch error" />{' '}{uiText('Failed')}
           </li>
           <li>
             <span className="timeline-swatch slot" /> Waiting for a slot
           </li>
           <li>
-            <span className="timeline-swatch person" /> Waiting for a person
+            <span className="timeline-swatch person" />{' '}{uiText('Waiting for a person')}
           </li>
         </ul>
         {cuttable && (
@@ -180,14 +181,14 @@ export default function RunTimeline({
           </label>
         )}
         <span className="timeline-zoom">
-          <button onClick={() => setZoom(ZOOMS[Math.max(0, ZOOMS.indexOf(zoom) - 1)])} disabled={zoom === ZOOMS[0]} aria-label="Zoom out">
+          <button onClick={() => setZoom(ZOOMS[Math.max(0, ZOOMS.indexOf(zoom) - 1)])} disabled={zoom === ZOOMS[0]} aria-label={uiText('Zoom out')}>
             −
           </button>
           <span>{zoom}×</span>
           <button
             onClick={() => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom) + 1)])}
             disabled={zoom === ZOOMS.at(-1)}
-            aria-label="Zoom in"
+            aria-label={uiText('Zoom in')}
           >
             +
           </button>
@@ -196,7 +197,7 @@ export default function RunTimeline({
       {error && <p className="panel-warning">A run this one ran as couldn't load: {error}</p>}
       <div ref={scroller} className="timeline-body">
         {lanes.length === 0 ? (
-          <p className="panel-note">No process has run yet.</p>
+          <p className="panel-note">{uiText('No process has run yet.')}</p>
         ) : (
           <div className="timeline" style={{ width: LABEL_WIDTH + track }}>
             <div className="timeline-axis" style={{ paddingLeft: LABEL_WIDTH }}>

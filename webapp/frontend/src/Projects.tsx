@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { createProject, deleteProject, listProjects, updateProject, type Me, type Project, type ProjectLevel } from './api'
 import { managesProjects, reloadMe, useMe } from './Account'
 import { currentProject, pageHash } from './address'
@@ -22,9 +24,9 @@ import ErrorBanner from './ErrorBanner'
 // What a level lets the person do, as the switcher and the Projects page
 // say it.
 export const LEVEL_WORDS: Record<ProjectLevel, { label: string; you: string }> = {
-  owner: { label: 'Owner', you: 'You own it: everything, its settings and who has access too' },
-  editor: { label: 'Editor', you: 'You change and run its flows, task boards, procedures and structs' },
-  viewer: { label: 'Viewer', you: 'You see its boards, runs and records, and change nothing' },
+  owner: { label: uiText('Owner'), you: uiText('You own it: everything, its settings and who has access too') },
+  editor: { label: uiText('Editor'), you: uiText('You change and run its flows, task boards, procedures and structs') },
+  viewer: { label: uiText('Viewer'), you: uiText('You see its boards, runs and records, and change nothing') },
 }
 
 // The project the page is in, which opens a menu of the person's projects
@@ -37,7 +39,7 @@ export function ProjectSwitcher() {
   const here = me.projects.find((p) => p.id === project)
   const sections: ToolbarSection[] = [
     {
-      title: 'Projects',
+      title: uiText('Projects'),
       items: me.projects.map((p) => ({
         id: `project:${p.id}`,
         label: p.name,
@@ -55,8 +57,8 @@ export function ProjectSwitcher() {
       items: [
         {
           id: 'projects',
-          label: 'Every project…',
-          hint: 'Make, rename, archive and delete projects, and say who enters each',
+          label: uiText('Every project…'),
+          hint: uiText('Make, rename, archive and delete projects, and say who enters each'),
           icon: <GearIcon />,
           onSelect: () => {
             window.location.hash = pageHash('#/projects')
@@ -71,11 +73,11 @@ export function ProjectSwitcher() {
       align="left"
       label={
         <>
-          <span className="project-switcher-name">{here?.name ?? 'Projects'}</span>
+          <span className="project-switcher-name">{here?.name ?? uiText('Projects')}</span>
           <ChevronDownIcon />
         </>
       }
-      title={here ? `${here.name}: ${LEVEL_WORDS[here.level].you}. Switch to another project` : 'Switch to a project'}
+      title={here ? uiText('{1}: {2}. Switch to another project', [here.name, LEVEL_WORDS[here.level].you]) : uiText('Switch to a project')}
       ariaLabel="Switch project"
       sections={sections}
     />
@@ -99,10 +101,10 @@ export function HomeCrumb({ here = false }: { here?: boolean }) {
         </>
       )}
       {here ? (
-        'Home'
+        uiText('Home')
       ) : (
-        <a className="home" href={pageHash('#/')} title="Every flow, task board, procedure and struct">
-          Home
+        <a className="home" href={pageHash('#/')} title={uiText('Every flow, task board, procedure and struct')}>
+          {uiText('Home')}
         </a>
       )}
     </>
@@ -130,7 +132,7 @@ export function ProjectsPage() {
   }, [])
 
   useEffect(() => {
-    document.title = 'Projects · Spoletta'
+    document.title = uiText('Projects · Spoletta')
     listProjects().then(setProjects, report)
   }, [report])
 
@@ -156,19 +158,19 @@ export function ProjectsPage() {
   const onArchive = (p: Project) =>
     act(async () => {
       await deleteProject(p.id)
-      showUndo({ message: `Archived ${p.name}`, undo: () => act(() => updateProject(p.id, { archived: false })) })
+      showUndo({ message: uiText('Archived {1}', [p.name]), undo: () => act(() => updateProject(p.id, { archived: false })) })
     })
 
   const onDelete = async (p: Project) => {
     const yes = await confirm({
-      title: `Delete ${p.name} for good?`,
+      title: uiText('Delete {1} for good?', [p.name]),
       message: (
         <p>
           Everything in it goes with it: its flows, task boards, procedures and structs, their versions, runs and records, its
           settings, keys and credentials, and who has access. This can't be undone.
         </p>
       ),
-      confirm: 'Delete for good',
+      confirm: uiText('Delete for good'),
     })
     if (yes) act(() => deleteProject(p.id, true))
   }
@@ -182,30 +184,30 @@ export function ProjectsPage() {
       </header>
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
       <main className="flows">
-        <section className="flow-section" aria-label="Projects">
+        <section className="flow-section" aria-label={uiText('Projects')}>
           <h2>
-            <GearIcon /> Projects
+            <GearIcon />{' '}{uiText('Projects')}
           </h2>
           <p className="flows-note">
             {manages
               ? 'Each project is a space of its own: its own flows, task boards, procedures and structs, its own model providers, keys, MCP servers, credentials and limits, and its own people. Nothing in one reaches anything in another. An archived project is entered only by an admin, and its runs start no more until it is brought back.'
-              : 'The projects you may enter. Only an admin of Spoletta makes and keeps projects.'}
+              : uiText('The projects you may enter. Only an admin of Spoletta makes and keeps projects.')}
           </p>
           {manages && (
             <form className="flow-new" onSubmit={onCreate}>
               <input
-                placeholder="Name a new project, such as Payments"
-                aria-label="Project name"
+                placeholder={uiText('Name a new project, such as Payments')}
+                aria-label={uiText('Project name')}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
               <button type="submit" disabled={!name.trim()}>
-                <PlusIcon /> New project
+                <PlusIcon />{' '}{uiText('New project')}
               </button>
             </form>
           )}
           {projects === null ? (
-            <p className="flows-note">Loading…</p>
+            <p className="flows-note">{uiText('Loading…')}</p>
           ) : (
             <ul className="flow-list trash-list project-list">
               {projects.map((p) => (
@@ -230,7 +232,7 @@ export function ProjectsPage() {
 }
 
 // What anyone signed in may do in a project, as its row says it.
-const OTHERS_WORDS = { none: 'Only those given access enter it', view: 'Anyone signed in sees it', edit: 'Anyone signed in changes and runs it' }
+const OTHERS_WORDS = { none: uiText('Only those given access enter it'), view: uiText('Anyone signed in sees it'), edit: uiText('Anyone signed in changes and runs it') }
 
 // The project Legacy, which holds what there was before projects and which
 // everyone joins: archived like any, never deleted.
@@ -266,10 +268,11 @@ function ProjectRow({
             <input
               className="team-name"
               value={name}
-              aria-label={`Rename ${p.name}`}
+              aria-label={uiText('Rename {1}', [p.name])}
               onChange={(e) => setName(e.target.value)}
               onBlur={rename}
               onKeyDown={(e) => {
+                if (composing(e.nativeEvent)) return
                 if (e.key === 'Enter') rename()
                 if (e.key === 'Escape') setName(p.name)
               }}
@@ -277,7 +280,7 @@ function ProjectRow({
           ) : (
             p.name
           )}
-          {p.archived && <span className="project-tag">Archived</span>}
+          {p.archived && <span className="project-tag">{uiText('Archived')}</span>}
         </span>
         <span className="flow-card-run">
           {LEVEL_WORDS[p.level].label} · {OTHERS_WORDS[p.othersAccess]}
@@ -286,18 +289,18 @@ function ProjectRow({
       </div>
       <span className="trash-actions">
         <a className="project-open" href={pageHash('#/', p.id)}>
-          Open
+          {uiText('Open')}
         </a>
         {p.level === 'owner' && (
-          <TabLink hash={pageHash('#/settings/access', p.id)} title="Who enters the project and what they may do, in its settings, in a new tab">
-            Access
+          <TabLink hash={pageHash('#/settings/access', p.id)} title={uiText('Who enters the project and what they may do, in its settings, in a new tab')}>
+            {uiText('Access')}
           </TabLink>
         )}
         {manages &&
           (p.archived ? (
             <>
               <button type="button" onClick={onRestore}>
-                Bring back
+                {uiText('Bring back')}
               </button>
               <button
                 type="button"
@@ -306,12 +309,12 @@ function ProjectRow({
                 title={p.id === LEGACY ? 'Legacy holds what there was before projects, and everyone joins it, so it is never deleted' : undefined}
                 onClick={onDelete}
               >
-                Delete for good
+                {uiText('Delete for good')}
               </button>
             </>
           ) : (
-            <button type="button" title="Only an admin enters it then; its runs start no more until it comes back" onClick={onArchive}>
-              Archive
+            <button type="button" title={uiText('Only an admin enters it then; its runs start no more until it comes back')} onClick={onArchive}>
+              {uiText('Archive')}
             </button>
           ))}
       </span>
@@ -326,7 +329,7 @@ function ProjectRow({
 // instead.
 export function NoProject({ me, project }: { me: Me; project: number | null }) {
   useEffect(() => {
-    document.title = 'No project · Spoletta'
+    document.title = uiText('No project · Spoletta')
   }, [])
   const none = me.projects.length === 0
   // The instance's admins by name, which the server gives only someone who
@@ -339,11 +342,11 @@ export function NoProject({ me, project }: { me: Me; project: number | null }) {
   return (
     <div className="flows-page">
       <header className="toolbar">
-        <h1>{none ? 'No project yet' : <ProjectSwitcher />}</h1>
+        <h1>{none ? uiText('No project yet') : <ProjectSwitcher />}</h1>
       </header>
       <main className="flows">
-        <section className="flow-section no-project" aria-label="No project">
-          <h2>{none ? 'You aren’t in any project yet' : 'You can’t enter this project'}</h2>
+        <section className="flow-section no-project" aria-label={uiText('No project')}>
+          <h2>{none ? uiText('You aren’t in any project yet') : uiText('You can’t enter this project')}</h2>
           <p className="flows-note">
             {none
               ? `Everything here is kept in projects, and you may enter none. ${askAdmin} to give you one, or an owner of the project you work in to let you in; then reload this page.`
@@ -351,7 +354,7 @@ export function NoProject({ me, project }: { me: Me; project: number | null }) {
           </p>
           {!none && (
             <>
-              <h3>Your projects</h3>
+              <h3>{uiText('Your projects')}</h3>
               <ul className="flow-list">
                 {me.projects.map((p) => (
                   <li key={p.id}>
@@ -366,7 +369,7 @@ export function NoProject({ me, project }: { me: Me; project: number | null }) {
           )}
           {managesProjects(me) && (
             <p className="flows-note">
-              <a href={pageHash('#/projects')}>Every project</a>, to make one or bring one back.
+              <a href={pageHash('#/projects')}>{uiText('Every project')}</a>, to make one or bring one back.
             </p>
           )}
         </section>

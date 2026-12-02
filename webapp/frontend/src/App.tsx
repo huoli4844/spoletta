@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useState } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
+import { uiText } from './i18n.ts'
 import { countInbox, getFlow, inProject, onInboxChanged, onRefusedHere, updateFlow, type Flow } from './api'
 import Board from './Board'
 import CommandPalette from './CommandPalette'
@@ -270,7 +271,7 @@ function FlowPage({ id, run, step }: { id: number; run: number | null; step: num
       <div className="flows-page">
         <ErrorBanner error={error} />
         <p className="flows">
-          <a href={pageHash('#/')}>Back to every flow</a>
+          <a href={pageHash('#/')}>{uiText('Back to every flow')}</a>
         </p>
       </div>
     )

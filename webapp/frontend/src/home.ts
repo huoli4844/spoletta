@@ -1,3 +1,4 @@
+import { locale, uiText } from './i18n.ts'
 import type { Flow, FlowRunStatus, RunMark, TaskBoard } from './api'
 
 // What the main page's list (FlowList.tsx) shows and how: everything, the
@@ -136,14 +137,14 @@ export function strip(latest: RunMark[]): { empty: number; runs: { run: RunMark;
 export function timeAgo(iso: string, now: number): string {
   const then = Date.parse(iso)
   const s = Math.max(0, (now - then) / 1000)
-  if (s < 60) return 'just now'
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`
+  if (s < 60) return uiText('just now')
+  if (s < 3600) return uiText('{1} min ago', [Math.floor(s / 60)])
+  if (s < 86400) return uiText('{1} h ago', [Math.floor(s / 3600)])
   const days = Math.floor(s / 86400)
-  if (days === 1) return 'yesterday'
-  if (days < 14) return `${days} days ago`
+  if (days === 1) return uiText('yesterday')
+  if (days < 14) return uiText('{1} days ago', [days])
   const d = new Date(then)
-  return d.toLocaleDateString('en-GB', {
+  return d.toLocaleDateString(locale === 'en' ? 'en-GB' : locale, {
     day: 'numeric',
     month: 'short',
     year: d.getFullYear() === new Date(now).getFullYear() ? undefined : 'numeric',

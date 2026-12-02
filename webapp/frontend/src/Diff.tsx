@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import type { BoardDiff, BoardId, DiffField, DiffItem, LinkRole } from './api'
 import { harnessName } from './harness'
 import { ROLE_WORDS } from './words'
@@ -108,9 +110,9 @@ export function DiffPanel({
   onClose: () => void
 }) {
   return (
-    <aside className="panel diff-panel" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <aside className="panel diff-panel" onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onClose()}>
       <header className="panel-header">
-        <h2>Changes</h2>
+        <h2>{uiText('Changes')}</h2>
         <button className="panel-close" onClick={onClose} aria-label="Stop comparing">
           ×
         </button>
@@ -147,7 +149,7 @@ export function DiffPanel({
           ))}
           {diff.settings.length > 0 && (
             <section className="diff-group">
-              <h3>Flow settings</h3>
+              <h3>{uiText('Flow settings')}</h3>
               <ul>
                 <li className="diff-entry changed">
                   <DiffFields fields={diff.settings} />
@@ -202,7 +204,7 @@ function DiffValue({ field }: { field: DiffField }) {
         ) : (
           <>
             <button className="link-button" onClick={() => setOpen(!open)} aria-expanded={open}>
-              {open ? 'Hide' : 'Show'} before and after
+              {open ? uiText('Hide') : 'Show'} before and after
             </button>
             {open && (
               <div className="diff-texts">

@@ -1,3 +1,4 @@
+import { uiText } from './i18n.ts'
 import type { Flow, FlowOwner, Me, Team } from './api'
 import { configures, onlySees } from './Account'
 
@@ -103,7 +104,7 @@ export function OwnerPicker({
   if (compact) return select
   return (
     <label className="panel-field">
-      <span>Who sees it</span>
+      <span>{uiText('Who sees it')}</span>
       {select}
       <small className="panel-note">
         {!able

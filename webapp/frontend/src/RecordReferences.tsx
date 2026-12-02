@@ -1,3 +1,4 @@
+import { uiText } from './i18n.ts'
 import type { ReferringGroup } from './api'
 import { pageHash } from './address'
 
@@ -39,7 +40,7 @@ export function RecordReferences({ groups, hidden, onNavigate }: { groups: Refer
             </a>
           </h3>
           {g.records.length === 0 ? (
-            <p className="panel-note">None yet.</p>
+            <p className="panel-note">{uiText('None yet.')}</p>
           ) : (
             <ul>
               {g.records.map((r) => (
@@ -51,7 +52,7 @@ export function RecordReferences({ groups, hidden, onNavigate }: { groups: Refer
               ))}
             </ul>
           )}
-          {g.more && <p className="panel-note">Only the latest {g.records.length} are listed.</p>}
+          {g.more && <p className="panel-note">{uiText('Only the latest')}{' '}{g.records.length} are listed.</p>}
         </section>
       ))}
     </div>

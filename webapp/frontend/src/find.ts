@@ -1,3 +1,4 @@
+import { uiText } from './i18n.ts'
 import type { FlowObject, InnerBoard, Process } from './api'
 
 // Finding on a board (Cmd-F): the processes, objects and states whose names
@@ -72,8 +73,8 @@ export function findOnBoards(c: Contents, query: string, from: Place, structRoot
 // Where a match is, as the find box says it: the board, or the object it
 // makes up, named; on a struct's board, its object is its own.
 export function placeOf(m: FindMatch, c: Contents): string {
-  if (m.unfolded !== null && m.node === `obj-${m.unfolded}`) return "the struct's own object"
-  if (m.unfolded !== null) return `in ${c.objects.find((o) => o.id === m.unfolded)?.name ?? 'an object'}`
-  if (m.board === null) return 'on the top board'
-  return `on the board of ${c.processes.find((p) => p.id === m.board)?.name ?? 'a flow process'}`
+  if (m.unfolded !== null && m.node === `obj-${m.unfolded}`) return uiText("the struct's own object")
+  if (m.unfolded !== null) return uiText('in {1}', [c.objects.find((o) => o.id === m.unfolded)?.name ?? uiText('an object')])
+  if (m.board === null) return uiText('on the top board')
+  return uiText('on the board of {1}', [c.processes.find((p) => p.id === m.board)?.name ?? uiText('a flow process')])
 }

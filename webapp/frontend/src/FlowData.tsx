@@ -1,4 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { Data, MarkdownFields, parse, type Json } from './Data'
 import { isMarkdown, plainText } from './markdown'
 import { getFlow, getFlowData, type DataCell, type DataRow, type Flow, type FlowData, type FlowRunStatus, type SearchFacet } from './api'
@@ -97,7 +98,7 @@ export default function FlowDataPage({ id }: { id: number }) {
   }, [running, refresh])
 
   useEffect(() => {
-    if (flow) document.title = `Data · ${flow.name} · Spoletta`
+    if (flow) document.title = uiText('Data · {1} · Spoletta', [flow.name])
   }, [flow])
 
   const groups = useMemo(() => (data ? columnsOf(data) : []), [data])
@@ -137,17 +138,17 @@ export default function FlowDataPage({ id }: { id: number }) {
           <span className="crumb-separator" aria-hidden>
             /
           </span>
-          Data
+          {uiText('Data')}
         </h1>
         {groups.length > 0 && <ColumnPicker groups={groups} hidden={hidden} onToggle={toggle} />}
         <button onClick={refresh} title="Fetch the latest runs">
-          Refresh
+          {uiText('Refresh')}
         </button>
       </header>
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
       <main className="data-main">
         {data === null ? (
-          <p className="flows-note">Loading…</p>
+          <p className="flows-note">{uiText('Loading…')}</p>
         ) : data.searched === 0 ? (
           <p className="flows-note">
             <TableIcon /> No runs yet. Once the flow runs, each run shows here as a row of what it held of each object.
@@ -160,7 +161,7 @@ export default function FlowDataPage({ id }: { id: number }) {
                 query={query}
                 onChange={setQuery}
                 display={display}
-                placeholder="Search runs, e.g. status:failed -@Bug.state:fixed timeout"
+                placeholder={uiText('Search runs, e.g. status:failed -@Bug.state:fixed timeout')}
               />
               <TimeRange facets={facets} query={query} field="started" onChange={setQuery} />
             </div>
@@ -173,23 +174,23 @@ export default function FlowDataPage({ id }: { id: number }) {
                       <tr>
                         <th rowSpan={2} className="data-run" aria-sort={ariaSort(sort, 'run')}>
                           <SortButton facet="run" sort={sort} onSort={setSort}>
-                            Run
+                            {uiText('Run')}
                           </SortButton>
                         </th>
                         <th rowSpan={2} aria-sort={ariaSort(sort, 'status')}>
                           <SortButton facet="status" sort={sort} onSort={setSort}>
-                            Status
+                            {uiText('Status')}
                           </SortButton>
                         </th>
                         <th rowSpan={2} aria-sort={ariaSort(sort, 'started')}>
                           <SortButton facet="started" sort={sort} onSort={setSort} newestFirst>
-                            Started
+                            {uiText('Started')}
                           </SortButton>
                         </th>
                         {items && (
                           <th rowSpan={2} aria-sort={ariaSort(sort, 'item')}>
                             <SortButton facet="item" sort={sort} onSort={setSort}>
-                              Item
+                              {uiText('Item')}
                             </SortButton>
                           </th>
                         )}
@@ -224,10 +225,10 @@ export default function FlowDataPage({ id }: { id: number }) {
                       ))}
                     </tbody>
                   </table>
-                  {data.rows.length === 0 && <p className="search-none">No runs match the search.</p>}
+                  {data.rows.length === 0 && <p className="search-none">{uiText('No runs match the search.')}</p>}
                 </div>
                 <p className="flows-note">
-                  {searching ? `${data.matched} of ${data.searched - data.trials} runs match` : `${data.searched - data.trials} runs`}
+                  {searching ? uiText('{1} of {2} runs match', [data.matched, data.searched - data.trials]) : uiText('{1} runs', [data.searched - data.trials])}
                   {data.truncated && ', searching the latest of them'}
                   {data.trials > 0 && `, leaving out ${data.trials === 1 ? 'a trial' : `${data.trials} trials`} of a process alone (trial:* shows them)`}
                   {data.rows.length < data.matched && `; the first ${data.rows.length} show`}
@@ -266,7 +267,7 @@ function Row({
   return (
     <tr>
       <td className="data-run">
-        <a href={pageHash(`#/flows/${flow}/runs/${row.id}`)} title="Open the run on the board">
+        <a href={pageHash(`#/flows/${flow}/runs/${row.id}`)} title={uiText('Open the run on the board')}>
           #{row.id}
         </a>
       </td>
@@ -316,7 +317,7 @@ function Cell({
   const typed = useContext(MarkdownFields)
   if (!held) return <td className="data-cell empty" />
   const { cell, value } = held
-  const whole = { title: `Run #${run} · ${group.name}`, text: cell.content }
+  const whole = { title: uiText('Run #{1} · {2}', [run, group.name]), text: cell.content }
   const given = cell.given ? ' given' : ''
   const givenTitle = cell.given ? ' It was given to the run.' : ''
 
@@ -331,7 +332,7 @@ function Cell({
       <td className={`data-cell${given}`}>
         <button
           className="data-cell-open"
-          title={`Show all of it.${givenTitle}`}
+          title={uiText('Show all of it.{1}', [givenTitle])}
           onClick={() => {
             const v = searchable(cell.content)
             onOpen(v === null || facet === undefined ? whole : { ...whole, filter: { key: facet, value: v } })
@@ -351,11 +352,11 @@ function Cell({
     <td className={`data-cell${given}`}>
       <button
         className="data-cell-open"
-        title={`Show all of it.${givenTitle}`}
+        title={uiText('Show all of it.{1}', [givenTitle])}
         onClick={() => {
           const s = searchable(v)
           onOpen({
-            title: `Run #${run} · ${group.name}: ${column.label}`,
+            title: uiText('Run #{1} · {2}: {3}', [run, group.name, column.label]),
             text,
             markdown,
             whole,
@@ -396,19 +397,19 @@ export function ValueDialog({
         {opened.filter && onFilter && (
           <>
             <button className="link-button" onClick={() => onFilter(opened.filter!.key, opened.filter!.value, false)}>
-              Show only these
+              {uiText('Show only these')}
             </button>
             <button className="link-button" onClick={() => onFilter(opened.filter!.key, opened.filter!.value, true)}>
-              Leave these out
+              {uiText('Leave these out')}
             </button>
           </>
         )}
         {opened.whole && (
           <button className="link-button" onClick={() => onOpen(opened.whole!)}>
-            Show the whole object
+            {uiText('Show the whole object')}
           </button>
         )}
-        <button className="panel-close" onClick={onClose} aria-label="Close" title="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')} title={uiText('Close')}>
           ×
         </button>
       </header>
@@ -433,7 +434,7 @@ function ColumnPicker({
   return (
     <details className="data-picker">
       <summary>
-        <TableIcon /> Columns {count < all && `(${count} of ${all})`}
+        <TableIcon />{' '}{uiText('Columns')}{' '}{count < all && `(${count} of ${all})`}
       </summary>
       <div className="data-picker-body">
         {groups.map((g) => (

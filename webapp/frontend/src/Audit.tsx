@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { locale, uiText } from './i18n.ts'
 import { getAuditLog, getInstanceEvents, type AuditLog, type Search } from './api'
 import { indexFacets, parse as parseQuery } from './query'
 import { formatTime } from './Runs'
@@ -33,7 +34,7 @@ function useAuditLog(search: Search, read: (search: Search) => Promise<AuditLog>
 // What each log is: the project's, or the instance's above the projects.
 const LOGS = {
   audit: {
-    label: 'Audit log',
+    label: uiText('Audit log'),
     read: getAuditLog,
     lead: "What steps were handed and reached, what was refused, and what admins changed, searched as a flow's data is.",
     more: "The tokens steps were handed for their models, MCP servers, the internet, credentials and git, and when they ended; each internet connection and credential call; calls refused and runs stopped for spending what they may; and the limits, internet hosts, model keys, credentials and webhooks the project's owners changed. Never a token or a secret. It asks for the latest events every 10 seconds.",
@@ -41,7 +42,7 @@ const LOGS = {
     placeholder: 'Search the log, e.g. kind:internet.refused run:42',
   },
   events: {
-    label: 'Instance events',
+    label: uiText('Instance events'),
     read: getInstanceEvents,
     lead: 'What happened above the projects, searched as the audit log is.',
     more: "Projects made, archived, brought back and deleted, the ceilings set over every project's limits, people made admins of Spoletta or no longer, and model and credential calls refused for a token no step was handed. What happens inside a project is in its own audit log. It asks for the latest events every 10 seconds.",
@@ -53,7 +54,7 @@ const LOGS = {
 // How many events show of those the search matched, and whether older ones
 // were left out of the search.
 function countLine(log: AuditLog): string {
-  const n = (x: number) => x.toLocaleString()
+  const n = (x: number) => x.toLocaleString(locale)
   const shown = log.events.length
   const all = log.matched === log.searched
   let line =
@@ -97,7 +98,7 @@ export function AuditLogSection({ instance = false }: { instance?: boolean }) {
   // Beside the search once there are events, so it sits by what it reloads.
   const refresh = (
     <button type="button" className="settings-button" onClick={load} title="Fetch the latest events">
-      Refresh
+      {uiText('Refresh')}
     </button>
   )
   // Who is left out while no event shown names anyone, as with steps' own grants.
@@ -113,7 +114,7 @@ export function AuditLogSection({ instance = false }: { instance?: boolean }) {
       />
       <ErrorBanner error={error} />
       {log === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : log.searched === 0 ? (
         <p className="flows-note">{words.empty}</p>
       ) : (

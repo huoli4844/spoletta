@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { uiText } from './i18n.ts'
 import { getRecordReferences, type ReferringGroup, type SharedRecord } from './api'
 import { useConfirm } from './Confirm'
 import { MarkdownText } from './Data'
@@ -183,12 +184,12 @@ export function RecordDialog({
         const yes = await confirm({
           title: 'Delete this record?',
           message: <p>Flows using the struct no longer find it. This can't be undone.</p>,
-          confirm: 'Delete',
+          confirm: uiText('Delete'),
         })
         if (yes) run(onDelete)
       }}
     >
-      Delete
+      {uiText('Delete')}
     </button>
   )
 
@@ -196,7 +197,7 @@ export function RecordDialog({
     <dialog ref={ref} className="review-dialog record-dialog" aria-label={title} onClose={onClose} onKeyDown={(e) => e.stopPropagation()}>
       <header className="panel-header">
         <h2>{title}</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
@@ -232,7 +233,7 @@ export function RecordDialog({
           role={tabs ? 'tabpanel' : undefined}
         >
           <label className="panel-field">
-            State
+            {uiText('State')}
             <select value={state} onChange={(e) => setState(e.target.value)}>
               <option value="">No state</option>
               {states.map((s) => (
@@ -253,8 +254,8 @@ export function RecordDialog({
                     <input
                       className="record-field-name"
                       value={f.name}
-                      placeholder="Field name"
-                      aria-label="Field name"
+                      placeholder={uiText('Field name')}
+                      aria-label={uiText('Field name')}
                       autoFocus={f.name === ''}
                       onChange={(e) => change(f.key, { name: e.target.value })}
                     />
@@ -266,7 +267,7 @@ export function RecordDialog({
                       title={f.rendered ? 'Edit its Markdown' : 'Show it as it reads'}
                       onClick={() => change(f.key, { rendered: !f.rendered })}
                     >
-                      {f.rendered ? 'Edit' : 'Preview'}
+                      {f.rendered ? uiText('Edit') : 'Preview'}
                     </button>
                   )}
                   <label className="record-field-json" title="Write the value as JSON: a number, true or false, a list or fields">
@@ -278,7 +279,7 @@ export function RecordDialog({
                     title={f.own ? 'Leave this field empty' : 'Take this field out of the record'}
                     onClick={() => (f.own ? change(f.key, { text: '' }) : setDraft((d) => d.filter((x) => x.key !== f.key)))}
                   >
-                    {f.own ? 'Clear' : 'Remove'}
+                    {f.own ? uiText('Clear') : uiText('Remove')}
                   </button>
                 </div>
                 {f.markdown && f.rendered && !f.json && f.text.trim() !== '' ? (
@@ -308,10 +309,10 @@ export function RecordDialog({
           <div className="review-actions">
             {deleteButton}
             <button type="button" onClick={onClose}>
-              Cancel
+              {uiText('Cancel')}
             </button>
             <button type="submit" disabled={saving}>
-              {record ? 'Save' : 'Add'}
+              {record ? uiText('Save') : uiText('Add')}
             </button>
           </div>
         </form>

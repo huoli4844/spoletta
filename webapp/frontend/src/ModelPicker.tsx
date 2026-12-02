@@ -1,4 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import type { Models } from './api'
 import { claudeCanUse, claudeDefault, claudeModels, harnessOf } from './harness'
 import { otherModel, shortModel } from './models'
@@ -81,7 +83,7 @@ export function ModelPicker({
     detail: offered.includes(m)
       ? providerName(models, m)
       : claude && all.includes(m)
-        ? `${providerName(models, m)} · Claude Code can't use it`
+        ? uiText('{1} · Claude Code can\'t use it', [providerName(models, m)])
         : `${providerName(models, m)} · no longer offered`,
   })
   // The default a process takes, or for Claude Code's own the default it
@@ -99,7 +101,7 @@ export function ModelPicker({
               ? 'none Claude Code can use'
               : 'pi picks one'
             : claude && models !== null && !offered.includes(def)
-              ? `${shortModel(def)} · Claude Code can't use it`
+              ? uiText('{1} · Claude Code can\'t use it', [shortModel(def)])
               : `${shortModel(def)} · ${providerName(models, def)}`,
       }
   // The default picked shows under its provider, unless no longer offered.
@@ -179,6 +181,7 @@ export function ModelPicker({
   }, [open])
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e.nativeEvent)) return
     switch (e.key) {
       case 'ArrowDown':
         setActive((i) => Math.min(i + 1, rows.length - 1))
@@ -266,7 +269,7 @@ export function ModelPicker({
                 })}
               </Fragment>
             ))}
-            {rows.length === 0 && <li className="model-picker-none">No model matches.</li>}
+            {rows.length === 0 && <li className="model-picker-none">{uiText('No model matches.')}</li>}
           </ul>
         </div>
       )}

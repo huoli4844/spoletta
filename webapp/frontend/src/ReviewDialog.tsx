@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { uiText } from './i18n.ts'
 import { ReviewForm, type Review } from './ProcessPanel'
 
 // A review or input a human process waits for, in the middle of the screen
@@ -23,7 +24,7 @@ export default function ReviewDialog({ name, review, onClose }: { name: string; 
     >
       <header className="panel-header">
         <h2>{name}</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close" title="Close; the form stays in its step in the run's panel">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')} title="Close; the form stays in its step in the run's panel">
           ×
         </button>
       </header>

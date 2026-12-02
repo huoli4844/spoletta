@@ -40,6 +40,8 @@ import {
   TrashIcon,
   UploadIcon,
 } from './icons'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { formatTime, RUN_LABELS } from './Runs'
 import { Account, configures, mayChange, onlySees, useMe } from './Account'
 import { HomeCrumb } from './Projects'
@@ -121,7 +123,7 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
   const refreshBoards = useCallback(() => listTaskBoards().then(setBoards).catch(report), [report])
 
   useEffect(() => {
-    document.title = 'Home · Spoletta'
+    document.title = uiText('Home · Spoletta')
     refresh()
     refreshBoards()
   }, [refresh, refreshBoards])
@@ -237,7 +239,7 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
       const { running } = await trashFlow(f.id)
       if (running > 0) {
         const stop = await confirm({
-          title: `Move ${f.name} to the trash?`,
+          title: uiText('Move {1} to the trash?', [f.name]),
           message: (
             <p>
               {running === 1 ? 'A run is' : `${running} runs are`} going on in it, which moving it to the trash stops; that
@@ -258,9 +260,9 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
 
   const onDeleteBoard = async (b: TaskBoard) => {
     const yes = await confirm({
-      title: `Delete ${b.name}?`,
-      message: <p>Its columns go with it; the records they hold stay as they are. This can't be undone.</p>,
-      confirm: 'Delete',
+      title: uiText('Delete {1}?', [b.name]),
+      message: <p>{uiText('Its columns go with it; the records they hold stay as they are. This can\'t be undone.')}</p>,
+      confirm: uiText('Delete'),
     })
     if (!yes) return
     setError(null)
@@ -333,6 +335,7 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
   // Enter in the search opens the first found.
   const first = shown[0] === 'board' ? pageHash(`#/taskboards/${boards[0].id}`) : shown[0] ? pageHash(`#/flows/${ofKind(shown[0])[0].id}`) : null
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e.nativeEvent)) return
     if (e.key === 'Enter' && first) {
       e.preventDefault()
       window.location.hash = first
@@ -370,8 +373,8 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
         makeItem('flow', () => setMaking({ kind: 'flow', name: '' })),
         {
           id: 'template',
-          label: 'Flow from a template',
-          hint: 'A ready flow, made a flow of your own to change as you like',
+          label: uiText('Flow from a template'),
+          hint: uiText('A ready flow, made a flow of your own to change as you like'),
           icon: <span className="kind-icon flow"><CopyIcon /></span>,
           onSelect: () => setTemplating(true),
         },
@@ -379,7 +382,7 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
       ],
     },
     {
-      title: 'Reused in flows',
+      title: uiText('Reused in flows'),
       items: [makeItem('module', () => setMaking({ kind: 'module', name: '' })), makeItem('struct', () => setMaking({ kind: 'struct', name: '' }))],
     },
   ]
@@ -395,8 +398,8 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
           <input
             ref={search}
             type="search"
-            aria-label="Find flows, task boards, procedures and structs by name or tag"
-            placeholder="Find a flow, task board, procedure or struct by name or tag"
+            aria-label={uiText('Find flows, task boards, procedures and structs by name or tag')}
+            placeholder={uiText('Find a flow, task board, procedure or struct by name or tag')}
             value={list.q}
             onChange={(e) => show({ q: e.target.value })}
             onKeyDown={onSearchKey}
@@ -410,21 +413,21 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
               <ToolbarMenu
                 className="home-more"
                 label={<MoreIcon />}
-                title="Import or export the setup"
+                title={uiText('Import or export the setup')}
                 sections={[
                   {
                     items: [
                       {
                         id: 'import',
-                        label: 'Import a setup file',
-                        hint: 'Create or update what a YAML file holds',
+                        label: uiText('Import a setup file'),
+                        hint: uiText('Create or update what a YAML file holds'),
                         icon: <UploadIcon />,
                         onSelect: () => picker.current?.click(),
                       },
                       {
                         id: 'export',
-                        label: 'Export the setup',
-                        hint: 'Every flow, procedure, struct, MCP server, skill and command, as one YAML file',
+                        label: uiText('Export the setup'),
+                        hint: uiText('Every flow, procedure, struct, MCP server, skill and command, as one YAML file'),
                         icon: <DownloadIcon />,
                         onSelect: () => void onExport(),
                       },
@@ -441,10 +444,10 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
               buttonRef={newButton}
               label={
                 <>
-                  <PlusIcon size={14} /> New <ChevronDownIcon />
+                  <PlusIcon size={14} />{' '}{uiText('New')}{' '}<ChevronDownIcon />
                 </>
               }
-              title="Make a flow, task board, procedure or struct"
+              title={uiText('Make a flow, task board, procedure or struct')}
               sections={newMenu}
             />
           )}
@@ -475,36 +478,36 @@ export default function FlowList({ onOpen }: { onOpen: (id: number) => void }) {
                 </button>
               ))}
               {list.tag && (
-                <button type="button" className="home-token" title="Show what has any tag" onClick={() => show({ tag: '' })}>
-                  Tagged {list.tag} <span aria-hidden>×</span>
+                <button type="button" className="home-token" title={uiText('Show what has any tag')} onClick={() => show({ tag: '' })}>
+                  {uiText('Tagged')}{' '}{list.tag} <span aria-hidden>×</span>
                 </button>
               )}
               {list.whose && (
-                <button type="button" className="home-token" title="Show whoever it belongs to" onClick={() => show({ whose: '' })}>
-                  Belongs to {owners.find((o) => o.key === list.whose)?.label ?? 'someone'} <span aria-hidden>×</span>
+                <button type="button" className="home-token" title={uiText('Show whoever it belongs to')} onClick={() => show({ whose: '' })}>
+                  {uiText('Belongs to')}{' '}{owners.find((o) => o.key === list.whose)?.label ?? uiText('someone')} <span aria-hidden>×</span>
                 </button>
               )}
             </div>
             <label className="home-sort">
-              Sort
+              {uiText('Sort')}
               <select value={list.sort} onChange={(e) => show({ sort: e.target.value as ListState['sort'] })}>
-                <option value="name">By name</option>
-                <option value="recent">Latest run first</option>
-                <option value="failing">Most failing first</option>
+                <option value="name">{uiText('By name')}</option>
+                <option value="recent">{uiText('Latest run first')}</option>
+                <option value="failing">{uiText('Most failing first')}</option>
               </select>
             </label>
           </div>
           {templates && (
-            <section className="home-templates" aria-label="Start from a template">
-              <h3>Start from a template</h3>
+            <section className="home-templates" aria-label={uiText('Start from a template')}>
+              <h3>{uiText('Start from a template')}</h3>
               <p className="flows-note">
-                Each is a ready flow, made a flow of your own to change as you like; or make an empty one with New.
+                {uiText('Each is a ready flow, made a flow of your own to change as you like; or make an empty one with New.')}
               </p>
               <TemplateGallery admin={configures(me)} signIn={!!me?.signIn} onUse={onTemplate} onError={report} />
             </section>
           )}
           {!loaded ? (
-            <p className="flows-note">Loading…</p>
+            <p className="flows-note">{uiText('Loading…')}</p>
           ) : (
             shown.map((k) => (
               <KindBlock
@@ -625,26 +628,26 @@ function HomeRail({
   )
 
   return (
-    <nav className="home-rail" aria-label="What to show">
-      {item('all', <GridIcon />, 'Everything', kindCount('flow') + kindCount('board') + kindCount('module') + kindCount('struct'))}
+    <nav className="home-rail" aria-label={uiText('What to show')}>
+      {item('all', <GridIcon />, uiText('Everything'), kindCount('flow') + kindCount('board') + kindCount('module') + kindCount('struct'))}
       {item(
         'starred',
         <span className="kind-icon starred">
           <StarIcon filled />
         </span>,
-        'Starred',
+        uiText('Starred'),
         flows?.filter((f) => f.favourite).length ?? 0,
-        'Your favourites, which come first in every list',
+        uiText('Your favourites, which come first in every list'),
       )}
       <hr />
-      {item('flow', KIND_INFO.flow.icon, 'Flows', kindCount('flow'), KIND_INFO.flow.note)}
-      {item('board', KIND_INFO.board.icon, 'Task boards', kindCount('board'), KIND_INFO.board.note)}
-      <h2>Reused in flows</h2>
-      {item('module', KIND_INFO.module.icon, 'Procedures', kindCount('module'), `${PROCEDURE_WORDS.many}: ${KIND_INFO.module.note}`)}
-      {item('struct', KIND_INFO.struct.icon, 'Structs', kindCount('struct'), `${STRUCT_WORDS.many}: ${KIND_INFO.struct.note}`)}
+      {item('flow', KIND_INFO.flow.icon, uiText('Flows'), kindCount('flow'), KIND_INFO.flow.note)}
+      {item('board', KIND_INFO.board.icon, uiText('Task boards'), kindCount('board'), KIND_INFO.board.note)}
+      <h2>{uiText('Reused in flows')}</h2>
+      {item('module', KIND_INFO.module.icon, uiText('Procedures'), kindCount('module'), `${PROCEDURE_WORDS.many}: ${KIND_INFO.module.note}`)}
+      {item('struct', KIND_INFO.struct.icon, uiText('Structs'), kindCount('struct'), `${STRUCT_WORDS.many}: ${KIND_INFO.struct.note}`)}
       {tags.length > 0 && (
         <>
-          <h2>Tags</h2>
+          <h2>{uiText('Tags')}</h2>
           {tags.map(({ tag, n }) => {
             const on = !!list && sameTag(list.tag, tag)
             return (
@@ -665,7 +668,7 @@ function HomeRail({
       )}
       {owners.length > 1 && (
         <>
-          <h2>Belongs to</h2>
+          <h2>{uiText('Belongs to')}</h2>
           {owners.map((o) => {
             const on = list?.whose === o.key
             return (
@@ -684,9 +687,9 @@ function HomeRail({
         </>
       )}
       <hr />
-      {page('activity', <ActivityIcon />, 'Activity', 'What runs and fails across the flows, what they spend, and how reviews go')}
-      {page('schedules', <ClockIcon />, 'Schedules')}
-      {page('trash', <TrashIcon />, 'Trash', 'What was deleted, to restore or delete for good')}
+      {page('activity', <ActivityIcon />, uiText('Activity'), uiText('What runs and fails across the flows, what they spend, and how reviews go'))}
+      {page('schedules', <ClockIcon />, uiText('Schedules'))}
+      {page('trash', <TrashIcon />, uiText('Trash'), uiText('What was deleted, to restore or delete for good'))}
     </nav>
   )
 }
@@ -743,58 +746,58 @@ const NEW_OWNER_KEY = 'spoletta.newOwner'
 // columns hold.
 const KIND_INFO: Record<Kind, { title: string; one: string; gloss?: string; note: string; hint: string; example: string; icon: ReactNode; columns: [string, string] }> = {
   flow: {
-    title: 'Flows',
-    one: 'flow',
-    note: 'The jobs that run, each doing one thing end to end.',
-    hint: 'A job that runs end to end, such as fixing exceptions',
+    title: uiText('Flows'),
+    one: uiText('flow'),
+    note: uiText('The jobs that run, each doing one thing end to end.'),
+    hint: uiText('A job that runs end to end, such as fixing exceptions'),
     example: 'Fix exceptions',
     icon: (
       <span className="kind-icon flow">
         <FlowIcon />
       </span>
     ),
-    columns: ['Latest runs', 'Last run'],
+    columns: [uiText('Latest runs'), uiText('Last run')],
   },
   board: {
-    title: 'Task boards',
-    one: 'task board',
+    title: uiText('Task boards'),
+    one: uiText('task board'),
     note: "Shared structs' records in columns, each a query of them, such as tickets by state, moving on as flows and people move them; played, the flow taking each record's state moves it on.",
-    hint: 'Shared records in columns, such as tickets by state',
+    hint: uiText('Shared records in columns, such as tickets by state'),
     example: 'Sprint',
     icon: (
       <span className="kind-icon taskboard">
         <TaskBoardIcon />
       </span>
     ),
-    columns: ['Columns', 'Changed'],
+    columns: [uiText('Columns'), uiText('Changed')],
   },
   module: {
-    title: 'Procedures',
-    one: 'procedure',
+    title: uiText('Procedures'),
+    one: uiText('procedure'),
     gloss: PROCEDURE_WORDS.gloss,
     note: "Parts reused inside flows, dragged in from a board's sidebar. Changing one changes it everywhere it runs, and the objects it leaves follow it.",
-    hint: 'A part other flows reuse, such as creating a Jira ticket',
+    hint: uiText('A part other flows reuse, such as creating a Jira ticket'),
     example: 'Create a Jira ticket',
     icon: (
       <span className="kind-icon module">
         <SubflowIcon />
       </span>
     ),
-    columns: ['Latest runs on its own', 'Last run on its own'],
+    columns: [uiText('Latest runs on its own'), uiText('Last run on its own')],
   },
   struct: {
-    title: 'Structs',
-    one: 'struct',
+    title: uiText('Structs'),
+    one: uiText('struct'),
     gloss: STRUCT_WORDS.gloss,
     note: "Objects defined once, with their states, attributes and parts, and dragged in from a board's sidebar. Changing one changes every copy of it.",
-    hint: 'An object flows reuse, such as a Jira ticket',
+    hint: uiText('An object flows reuse, such as a Jira ticket'),
     example: 'Jira ticket',
     icon: (
       <span className="kind-icon struct">
         <ObjectIcon />
       </span>
     ),
-    columns: ['Used in', ''],
+    columns: [uiText('Used in'), ''],
   },
 }
 
@@ -808,26 +811,26 @@ const makeItem = (kind: Kind, onSelect: () => void): ToolbarItem => ({
 })
 
 const VIEW_TITLES: Record<View, string> = {
-  all: 'Everything',
-  starred: 'Starred',
-  flow: 'Flows',
-  board: 'Task boards',
-  module: 'Procedures',
-  struct: 'Structs',
+  all: uiText('Everything'),
+  starred: uiText('Starred'),
+  flow: uiText('Flows'),
+  board: uiText('Task boards'),
+  module: uiText('Procedures'),
+  struct: uiText('Structs'),
 }
 
 // What each chip says of the flows needing a look, and what they are.
 const NEED_WORDS: Record<Need, { label: (n: number) => string; title: string }> = {
   waiting: {
-    label: (n) => `${n} waiting on you`,
+    label: (n) => uiText('{1} waiting on you', [n]),
     title: 'Flows with reviews, inputs or loop questions in their runs that you may decide, as your Inbox lists them',
   },
-  failing: { label: (n) => `${n} failing`, title: 'Flows whose last run failed, or some of whose runs this week did' },
-  running: { label: (n) => `${n} running`, title: 'Flows with runs going on now, those waiting for a person included' },
+  failing: { label: (n) => uiText('{1} failing', [n]), title: uiText('Flows whose last run failed, or some of whose runs this week did') },
+  running: { label: (n) => uiText('{1} running', [n]), title: uiText('Flows with runs going on now, those waiting for a person included') },
 }
 
 // What a run's tick says of it.
-const LOOK_WORDS = { done: 'Done', failed: 'Failed', running: 'Running', waiting: 'Waiting for a person', stopped: 'Stopped' }
+const LOOK_WORDS = { done: uiText('Done'), failed: uiText('Failed'), running: uiText('Running'), waiting: uiText('Waiting for a person'), stopped: uiText('Stopped') }
 
 // What is owned as a flow is, and listed here: a flow, or a task board.
 type Owned = Pick<Flow, 'access' | 'owner'>
@@ -914,16 +917,16 @@ function KindBlock({ kind, count, owned, onNew, children }: { kind: Kind; count:
         <span className="home-count">{count}</span>
         {onNew && (
           <button type="button" className="home-add" onClick={onNew}>
-            <PlusIcon /> New {info.one}
+            <PlusIcon />{' '}{uiText('New {1}', [info.one])}
           </button>
         )}
       </header>
       <div className={owned ? 'home-columns owned' : 'home-columns'} aria-hidden>
         <span />
-        <span>Name</span>
+        <span>{uiText('Name')}</span>
         <span>{info.columns[0]}</span>
         <span>{info.columns[1]}</span>
-        {owned && <span>Belongs to</span>}
+        {owned && <span>{uiText('Belongs to')}</span>}
         <span />
       </div>
       <ul className={owned ? 'home-rows owned' : 'home-rows'}>{children}</ul>
@@ -966,10 +969,10 @@ function FlowRow({
   const hash = pageHash(`#/flows/${f.id}`)
   const editable = mayChange(f, me)
   const items: ToolbarItem[] = [
-    { id: 'tab', label: 'Open in a new tab', onSelect: () => openTab(hash) },
-    { id: 'star', label: f.favourite ? 'Take the star away' : 'Star it', hint: f.favourite ? undefined : 'Listed first, and under Starred', onSelect: () => onStar(f) },
+    { id: 'tab', label: uiText('Open in a new tab'), onSelect: () => openTab(hash) },
+    { id: 'star', label: f.favourite ? uiText('Take the star away') : uiText('Star it'), hint: f.favourite ? undefined : uiText('Listed first, and under Starred'), onSelect: () => onStar(f) },
   ]
-  if (editable) items.push({ id: 'tag', label: 'Add a tag', hint: 'To find it by, and narrow the list to', onSelect: () => setTagging(true) })
+  if (editable) items.push({ id: 'tag', label: uiText('Add a tag'), hint: uiText('To find it by, and narrow the list to'), onSelect: () => setTagging(true) })
   return (
     <li className="home-row">
       <button
@@ -977,8 +980,8 @@ function FlowRow({
         className={f.favourite ? 'home-star starred' : 'home-star'}
         onClick={() => onStar(f)}
         aria-pressed={f.favourite}
-        aria-label={f.favourite ? `Take ${f.name} out of your favourites` : `Star ${f.name} as a favourite`}
-        title={f.favourite ? 'A favourite of yours, listed first' : 'Star it as a favourite, to list it first'}
+        aria-label={f.favourite ? uiText('Take {1} out of your favourites', [f.name]) : uiText('Star {1} as a favourite', [f.name])}
+        title={f.favourite ? uiText('A favourite of yours, listed first') : uiText('Star it as a favourite, to list it first')}
       >
         <StarIcon filled={f.favourite} />
       </button>
@@ -988,15 +991,15 @@ function FlowRow({
         </a>
         {(f.health?.waiting ?? 0) > 0 && (
           <a className="home-waiting" href={pageHash('#/inbox')} title="Reviews, inputs and loop questions in its runs that you may decide, which the Inbox lists">
-            {f.health!.waiting} waiting on you
+            {f.health!.waiting}{' '}{uiText('waiting on you')}
           </a>
         )}
-        {kind === 'module' && <span className="home-quiet">{f.usedBy > 0 ? `used in ${flowsUsing(f.usedBy)}` : 'not used in a flow yet'}</span>}
+        {kind === 'module' && <span className="home-quiet">{f.usedBy > 0 ? uiText('used in {1}', [flowsUsing(f.usedBy)]) : uiText('not used in a flow yet')}</span>}
         <FlowTags f={f} editable={editable} known={known} adding={tagging} onAdding={setTagging} onTags={onTags} onTag={onTag} />
       </div>
       <div className="home-detail">
         {kind === 'struct' ? (
-          <span className={f.usedBy > 0 ? undefined : 'home-quiet'}>{f.usedBy > 0 ? flowsUsing(f.usedBy) : 'Not used yet'}</span>
+          <span className={f.usedBy > 0 ? undefined : 'home-quiet'}>{f.usedBy > 0 ? flowsUsing(f.usedBy) : uiText('Not used yet')}</span>
         ) : (
           <RunStrip f={f} />
         )}
@@ -1006,7 +1009,7 @@ function FlowRow({
         <div className="home-owner">
           {f.access === 'review' ? (
             <span className="flow-owner review" title="You decide its reviews, so you see it; only its owner changes it">
-              Reviewing · {ownerLabel(f.owner, me)}
+              {uiText('Reviewing ·')}{' '}{ownerLabel(f.owner, me)}
             </span>
           ) : (
             <OwnerPicker flow={f} me={me} teams={teams} compact onChange={(o) => onOwner(f, o)} />
@@ -1017,7 +1020,7 @@ function FlowRow({
         className="home-more"
         label={<MoreIcon />}
         ariaLabel={`More for ${f.name}`}
-        title="More"
+        title={uiText('More')}
         sections={[
           { items },
           {
@@ -1025,8 +1028,8 @@ function FlowRow({
               ? [
                   {
                     id: 'trash',
-                    label: 'Move to the trash',
-                    hint: f.usedBy > 0 ? (f.struct ? 'The flows using it keep their copies' : 'The flows running it fail to until it comes back') : undefined,
+                    label: uiText('Move to the trash'),
+                    hint: f.usedBy > 0 ? (f.struct ? uiText('The flows using it keep their copies') : 'The flows running it fail to until it comes back') : undefined,
                     icon: <TrashIcon />,
                     danger: true,
                     onSelect: () => onDelete(f),
@@ -1072,13 +1075,13 @@ function BoardRow({
             className="home-board-playing"
             title={`It gives each record to the flow taking its state${b.playedBy ? `, its runs ${b.playedBy}'s` : ''}`}
           >
-            <span className="task-board-playing-dot" aria-hidden /> Playing
+            <span className="task-board-playing-dot" aria-hidden />{' '}{uiText('Playing')}
           </span>
         )}
       </div>
       <div className="home-detail home-board-columns">
         {b.columns.length === 0 ? (
-          <span className="home-quiet">No columns yet</span>
+          <span className="home-quiet">{uiText('No columns yet')}</span>
         ) : (
           b.columns.map((c, i) => (
             <span key={i} className="home-board-column">
@@ -1101,16 +1104,16 @@ function BoardRow({
         className="home-more"
         label={<MoreIcon />}
         ariaLabel={`More for ${b.name}`}
-        title="More"
+        title={uiText('More')}
         sections={[
-          { items: [{ id: 'tab', label: 'Open in a new tab', onSelect: () => openTab(hash) }] },
+          { items: [{ id: 'tab', label: uiText('Open in a new tab'), onSelect: () => openTab(hash) }] },
           {
             items: mayChange(b, me)
               ? [
                   {
                     id: 'delete',
-                    label: 'Delete…',
-                    hint: 'Its columns go; the records stay',
+                    label: uiText('Delete…'),
+                    hint: uiText('Its columns go; the records stay'),
                     icon: <TrashIcon />,
                     danger: true,
                     onSelect: () => onDelete(b),
@@ -1139,7 +1142,7 @@ function RunStrip({ f }: { f: Flow }) {
       <span
         className="run-strip"
         role="img"
-        aria-label={runs.length === 0 ? 'No runs yet' : `Its latest ${runs.length} runs, newest last: ${failures} failed`}
+        aria-label={runs.length === 0 ? uiText('No runs yet') : uiText('Its latest {1} runs, newest last: {2} failed', [runs.length, failures])}
       >
         {Array.from({ length: empty }, (_, i) => (
           <span key={i} className="run-tick none" />
@@ -1150,16 +1153,16 @@ function RunStrip({ f }: { f: Flow }) {
             className={`run-tick ${look}`}
             href={pageHash(`#/flows/${f.id}/runs/${run.id}`)}
             tabIndex={-1}
-            title={`Run ${run.id}: ${LOOK_WORDS[look]}, ${formatTime(run.startedAt)}`}
+            title={uiText('Run {1}: {2}, {3}', [run.id, LOOK_WORDS[look], formatTime(run.startedAt)])}
           />
         ))}
       </span>
       {percent > 0 && (
         <span
           className={failing ? 'home-failed failing' : 'home-failed'}
-          title={`Of its ${f.health!.runs} runs in the last 7 days, ${f.health!.failed} failed`}
+          title={uiText('Of its {1} runs in the last 7 days, {2} failed', [f.health!.runs, f.health!.failed])}
         >
-          {percent}% failed
+          {percent}{uiText('% failed')}
         </span>
       )}
     </>
@@ -1174,14 +1177,14 @@ function LastRun({ f, kind, now }: { f: Flow; kind: Kind; now: number }) {
     return (
       <span className="home-quiet">
         <span className="status-dot never" aria-hidden />
-        {kind === 'module' ? 'Never run on its own' : 'Never run'}
+        {kind === 'module' ? uiText('Never run on its own') : uiText('Never run')}
       </span>
     )
   }
   return (
     <span title={formatTime(r.startedAt)}>
       <span className={`status-dot ${r.waiting ? 'waiting' : r.status}`} aria-hidden />
-      {r.waiting ? 'Waiting' : RUN_LABELS[r.status]} <span className="home-quiet">{timeAgo(r.startedAt, now)}</span>
+      {r.waiting ? uiText('Waiting') : RUN_LABELS[r.status]} <span className="home-quiet">{timeAgo(r.startedAt, now)}</span>
     </span>
   )
 }
@@ -1216,6 +1219,7 @@ function FlowTags({
     if (t && !f.tags.some((x) => sameTag(x, t))) await onTags(f, [...f.tags, t])
   }
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e.nativeEvent)) return
     if (e.key === 'Enter') {
       e.preventDefault()
       void add()
@@ -1229,11 +1233,11 @@ function FlowTags({
     <span className="flow-tags">
       {f.tags.map((t) => (
         <span key={t} className="flow-tag">
-          <button className="flow-tag-name" onClick={() => onTag(t)} title={`Show only what is tagged ${t}`}>
+          <button className="flow-tag-name" onClick={() => onTag(t)} title={uiText('Show only what is tagged {1}', [t])}>
             {t}
           </button>
           {editable && (
-            <button className="flow-tag-remove" onClick={() => void onTags(f, f.tags.filter((x) => x !== t))} aria-label={`Take the tag ${t} away`}>
+            <button className="flow-tag-remove" onClick={() => void onTags(f, f.tags.filter((x) => x !== t))} aria-label={uiText('Take the tag {1} away', [t])}>
               ×
             </button>
           )}
@@ -1245,8 +1249,8 @@ function FlowTags({
             className="flow-tag-input"
             autoFocus
             list={`flow-tags-${f.id}`}
-            aria-label={`A new tag for ${f.name}`}
-            placeholder="Tag"
+            aria-label={uiText('A new tag for {1}', [f.name])}
+            placeholder={uiText('Tag')}
             maxLength={64}
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -1287,16 +1291,16 @@ function Nothing({
   if (narrowed) {
     return (
       <div className="home-empty">
-        <h3>{q ? `Nothing is called “${q}”` : 'Nothing matches'}</h3>
-        <p>{q ? 'The search looks at names and tags.' : 'Nothing listed has the tag, owner or look picked.'}</p>
+        <h3>{q ? uiText('Nothing is called “{1}”', [q]) : uiText('Nothing matches')}</h3>
+        <p>{q ? uiText('The search looks at names and tags.') : uiText('Nothing listed has the tag, owner or look picked.')}</p>
         <div className="home-empty-actions">
           {q && onMake && (
             <button type="button" className="primary" onClick={() => onMake(kind, q)}>
-              <PlusIcon /> New {KIND_INFO[kind].one} called “{q}”
+              <PlusIcon />{' '}{uiText('New {1} called “{2}”', [KIND_INFO[kind].one, q])}
             </button>
           )}
           <button type="button" onClick={onClear}>
-            Clear the search and filters
+            {uiText('Clear the search and filters')}
           </button>
         </div>
       </div>
@@ -1305,19 +1309,19 @@ function Nothing({
   if (list.view === 'starred') {
     return (
       <div className="home-empty">
-        <h3>Nothing starred yet</h3>
-        <p>Star what you open often, by its name: it shows here, and first in every list.</p>
+        <h3>{uiText('Nothing starred yet')}</h3>
+        <p>{uiText('Star what you open often, by its name: it shows here, and first in every list.')}</p>
       </div>
     )
   }
   return (
     <div className="home-empty">
-      <h3>No {KIND_INFO[kind].title.toLowerCase()} yet</h3>
+      <h3>{uiText('No {1} yet', [KIND_INFO[kind].title.toLowerCase()])}</h3>
       <p>{KIND_INFO[kind].note}</p>
       {onMake && (
         <div className="home-empty-actions">
           <button type="button" className="primary" onClick={() => onMake(kind, '')}>
-            <PlusIcon /> New {KIND_INFO[kind].one}
+            <PlusIcon />{' '}{uiText('New {1}', [KIND_INFO[kind].one])}
           </button>
         </div>
       )}
@@ -1372,20 +1376,20 @@ function NewDialog({
   }
 
   return (
-    <dialog ref={ref} className="new-dialog" aria-label={`New ${info.one}`} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
+    <dialog ref={ref} className="new-dialog" aria-label={uiText('New {1}', [info.one])} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       <form onSubmit={submit}>
         <h2>
           {info.icon}
-          New {info.one}
+          {uiText('New {1}', [info.one])}
         </h2>
         <p className="flows-note">{info.note}</p>
         <label>
-          Name
-          <input autoFocus value={name} placeholder={`Such as ${info.example}`} onChange={(e) => setName(e.target.value)} />
+          {uiText('Name')}
+          <input autoFocus value={name} placeholder={uiText('Such as {1}', [info.example])} onChange={(e) => setName(e.target.value)} />
         </label>
         {owners && (
-          <label title="Who sees it and may change it; a team’s are its members’">
-            Belongs to
+          <label title={uiText('Who sees it and may change it; a team’s are its members’')}>
+            {uiText('Belongs to')}
             <select value={owner} onChange={(e) => onOwner(e.target.value)}>
               {owners.map(([key, label]) => (
                 <option key={key} value={key}>
@@ -1402,10 +1406,10 @@ function NewDialog({
         )}
         <div className="confirm-actions">
           <button type="button" onClick={onClose}>
-            Cancel
+            {uiText('Cancel')}
           </button>
           <button type="submit" className="primary" disabled={busy || !name.trim()}>
-            Create {info.one}
+            {uiText('Create {1}', [info.one])}
           </button>
         </div>
       </form>

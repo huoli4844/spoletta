@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { SearchIcon } from './icons'
 import { MAC } from './Keyboard'
 import { shortcutOf, shortcutText } from './shortcuts'
@@ -42,13 +44,13 @@ export default function BoardFind({
         <SearchIcon />
         <input
           ref={input}
-          aria-label="Find on the board"
-          placeholder="Find a process, object or state"
+          aria-label={uiText('Find on the board')}
+          placeholder={uiText('Find a process, object or state')}
           value={query}
           spellCheck={false}
           onChange={(e) => onQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return
+            if (composing(e.nativeEvent)) return
             const id = shortcutOf(e, ['findPrevious', 'findNext', 'findClose'], MAC, false)
             if (id === null) return
             e.preventDefault()
@@ -59,14 +61,14 @@ export default function BoardFind({
           }}
         />
         <span className="board-find-count" aria-live="polite">
-          {!query.trim() ? '' : count === 0 ? 'None' : at === null ? `${count} found` : `${at + 1} of ${count}`}
+          {!query.trim() ? '' : count === 0 ? uiText('None') : at === null ? uiText('{1} found', [count]) : uiText('{1} / {2}', [at + 1, count])}
         </span>
         <button
           className="icon-button"
           onClick={onPrevious}
           disabled={count === 0}
-          aria-label="The match before"
-          title={`The match before (${shortcutText('findPrevious', MAC)})`}
+          aria-label={uiText('The match before')}
+          title={uiText('The match before ({1})', [shortcutText('findPrevious', MAC)])}
         >
           ↑
         </button>
@@ -74,16 +76,16 @@ export default function BoardFind({
           className="icon-button"
           onClick={onNext}
           disabled={count === 0}
-          aria-label="The next match"
-          title={`The next match, entering the board it is on (${shortcutText('findNext', MAC)})`}
+          aria-label={uiText('The next match')}
+          title={uiText('The next match, entering the board it is on ({1})', [shortcutText('findNext', MAC)])}
         >
           ↓
         </button>
         <button
           className="icon-button"
           onClick={onClose}
-          aria-label="Stop finding"
-          title={`Stop finding (${shortcutText('findClose', MAC)})`}
+          aria-label={uiText('Stop finding')}
+          title={uiText('Stop finding ({1})', [shortcutText('findClose', MAC)])}
         >
           ×
         </button>

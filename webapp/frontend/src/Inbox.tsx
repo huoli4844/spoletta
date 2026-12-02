@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { listInbox, onInboxChanged, reviewHash, type InboxItem } from './api'
 import { useMe } from './Account'
 import { InboxIcon } from './icons'
@@ -40,7 +41,7 @@ export default function Inbox() {
   )
 
   useEffect(() => {
-    document.title = 'Inbox · Spoletta'
+    document.title = uiText('Inbox · Spoletta')
     refresh()
     const t = window.setInterval(refresh, INBOX_REFRESH_MS)
     const onVisible = () => document.visibilityState === 'visible' && refresh()
@@ -65,14 +66,14 @@ export default function Inbox() {
           <span className="crumb-separator" aria-hidden>
             /
           </span>
-          Inbox
+          {uiText('Inbox')}
         </h1>
       </header>
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
       <main className="flows inbox">
-        <section className="flow-section" aria-label="Inbox">
+        <section className="flow-section" aria-label={uiText('Inbox')}>
           <h2>
-            <InboxIcon /> What waits on you
+            <InboxIcon />{' '}{uiText('What waits on you')}
           </h2>
           <p className="flows-note">
             {me?.signIn === false
@@ -80,14 +81,14 @@ export default function Inbox() {
               : 'The reviews and inputs your roles let you decide, and the loop questions of flows you may change, in every project you are in.'}{' '}
             {me?.user && (
               <>
-                How you are told of them is in <a href={pageHash('#/settings/account')}>your settings</a>.
+                How you are told of them is in <a href={pageHash('#/settings/account')}>{uiText('your settings')}</a>.
               </>
             )}
           </p>
           {items === null ? (
-            <p className="flows-note">Loading…</p>
+            <p className="flows-note">{uiText('Loading…')}</p>
           ) : items.length === 0 ? (
-            <p className="flows-note inbox-empty">Nothing waits on you.</p>
+            <p className="flows-note inbox-empty">{uiText('Nothing waits on you.')}</p>
           ) : (
             <ul className="inbox-list">
               {items.map((it) => (
@@ -114,15 +115,15 @@ function InboxRow({ item, named }: { item: InboxItem; named: boolean }) {
       </span>
       <span className="inbox-where">
         {named && `${item.projectName} · `}
-        {item.flowName} · run {item.run}
+        {item.flowName}{' '}{uiText('· run')}{' '}{item.run}
         {item.parent !== null && ` (within run ${item.parent})`}
         {item.startedBy && `, started by ${item.startedBy}`}
       </span>
       {detail && <span className="inbox-detail">{detail}</span>}
       <span className="inbox-when">
-        Waiting since {formatTime(item.since)}
+        {uiText('Waiting since')}{' '}{formatTime(item.since)}
         {item.handledBy.length > 0 && ` · for ${item.handledBy.join(' or ')}`}
-        {item.escalated && <strong> · handed on, as nobody decided it in time</strong>}
+        {item.escalated && <strong>{' '}{uiText('· handed on, as nobody decided it in time')}</strong>}
         {item.expires && <strong> · fails {formatTime(item.expires)} if nobody decides</strong>}
       </span>
     </a>

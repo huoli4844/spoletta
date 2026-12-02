@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { locale, uiText } from './i18n.ts'
 import { createAPIKey, deleteAPIKey, getFlowAPI, listAPIKeys, type APIKey, type FlowAPI, type JSONSchema } from './api'
 import { PlusIcon } from './icons'
 import { useConfirm } from './Confirm'
@@ -35,9 +36,9 @@ export function APIKeysSection({ readOnly = false, onError }: { readOnly?: boole
 
   const onDelete = async (k: APIKey) => {
     const yes = await confirm({
-      title: `Delete the key ${k.name}?`,
+      title: uiText('Delete the key {1}?', [k.name]),
       message: <p>Whatever uses it is turned away from then on. This can't be undone.</p>,
-      confirm: 'Delete',
+      confirm: uiText('Delete'),
     })
     if (!yes) return
     try {
@@ -50,9 +51,9 @@ export function APIKeysSection({ readOnly = false, onError }: { readOnly?: boole
   }
 
   return (
-    <section className="flow-section" aria-label="API keys">
+    <section className="flow-section" aria-label={uiText('API keys')}>
       <SettingsHead
-        title="API keys"
+        title={uiText('API keys')}
         lead="Keys other systems start flows with, as you, each named after what uses it."
         more="They start the flows you may run, and their runs use your MCP connections. Each flow's settings say where to send the request and what it takes."
       />
@@ -63,13 +64,13 @@ export function APIKeysSection({ readOnly = false, onError }: { readOnly?: boole
       ) : (
         <form className="flow-new" onSubmit={onCreate}>
           <input
-            placeholder="Key name, such as Helpdesk"
-            aria-label="Key name"
+            placeholder={uiText('Key name, such as Helpdesk')}
+            aria-label={uiText('Key name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
           <button type="submit" disabled={!name.trim()}>
-            <PlusIcon /> New key
+            <PlusIcon />{' '}{uiText('New key')}
           </button>
         </form>
       )}
@@ -80,22 +81,22 @@ export function APIKeysSection({ readOnly = false, onError }: { readOnly?: boole
           </p>
           <code>{made.key}</code>
           <button type="button" onClick={() => navigator.clipboard.writeText(made.key!).catch(onError)}>
-            Copy
+            {uiText('Copy')}
           </button>
           <p>
             Start a flow with it, its number in place of <code>FLOW</code>; the flow’s settings list what it takes.
           </p>
           <pre className="api-curl">{tryCurl(made.key)}</pre>
           <button type="button" onClick={() => navigator.clipboard.writeText(tryCurl(made.key!)).catch(onError)}>
-            Copy command
+            {uiText('Copy command')}
           </button>
         </div>
       )}
       {keys === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : keys.length === 0 ? (
         readOnly ? (
-          <SettingsEmpty>You have no keys in this project.</SettingsEmpty>
+          <SettingsEmpty>{uiText('You have no keys in this project.')}</SettingsEmpty>
         ) : (
           <SettingsEmpty>
             None yet. Make one for each system that starts flows, such as a helpdesk or a CI job, so one can be deleted
@@ -112,12 +113,12 @@ export function APIKeysSection({ readOnly = false, onError }: { readOnly?: boole
                   <code className="flows-note">{k.prefix}…</code>
                 </span>
                 <span className="flows-note api-key-used">
-                  Made {new Date(k.createdAt).toLocaleDateString()};{' '}
-                  {k.lastUsedAt ? `last used ${new Date(k.lastUsedAt).toLocaleString()}` : 'never used'}
+                  Made {new Date(k.createdAt).toLocaleDateString(locale)};{' '}
+                  {k.lastUsedAt ? uiText('last used {1}', [new Date(k.lastUsedAt).toLocaleString(locale)]) : uiText('never used')}
                 </span>
                 {!readOnly && (
                   <button type="button" className="danger" onClick={() => onDelete(k)}>
-                    Delete
+                    {uiText('Delete')}
                   </button>
                 )}
               </div>

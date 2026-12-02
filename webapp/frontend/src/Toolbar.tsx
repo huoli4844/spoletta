@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { uiText } from './i18n.ts'
 import { Keys } from './Keyboard'
 import type { ShortcutId } from './shortcuts'
 import { ChevronDownIcon, PlayIcon } from './icons'
@@ -216,9 +217,9 @@ export function RunButton({
     <span className="run-button">
       <button className="play" onClick={onRun} disabled={disabled} title={title}>
         <PlayIcon />
-        Run
+        {uiText('Run')}
       </button>
-      <ToolbarMenu className="play-more" label={<ChevronDownIcon />} title="More ways to run the flow" ariaLabel="More ways to run" sections={sections} />
+      <ToolbarMenu className="play-more" label={<ChevronDownIcon />} title={uiText('More ways to run the flow')} ariaLabel="More ways to run" sections={sections} />
     </span>
   )
 }

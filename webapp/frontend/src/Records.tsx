@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { uiText } from './i18n.ts'
 import { MarkdownFields, type Json } from './Data'
 import { cellText, searchable, ValueDialog, type Opened } from './FlowData'
 import {
@@ -59,7 +60,7 @@ export function SharedRecords({ struct, keyName }: { struct: number; keyName: st
   if (records === null) return null
   const table = (
     <a className="link-button records-table-link" href={pageHash(`#/flows/${struct}/records`)}>
-      <TableIcon /> Show them in a table
+      <TableIcon />{' '}{uiText('Show them in a table')}
     </a>
   )
   if (records.records.length === 0)
@@ -76,7 +77,7 @@ export function SharedRecords({ struct, keyName }: { struct: number; keyName: st
         {records.records.map((r) => (
           <li key={r.id} className="record-item" title={JSON.stringify(r.content, null, 2)}>
             <span className="run-item-title">
-              <span className="record-key">{keyOf(r.content, keyName) ?? `Record ${r.id}`}</span>
+              <span className="record-key">{keyOf(r.content, keyName) ?? uiText('Record {1}', [r.id])}</span>
               <span className="run-item-status">{r.state || 'no state'}</span>
             </span>
             <time dateTime={r.updated}>
@@ -149,7 +150,7 @@ export default function RecordsPage({ id }: { id: number }) {
   }, [id])
 
   useEffect(() => {
-    if (flow) document.title = `Records · ${flow.name} · Spoletta`
+    if (flow) document.title = uiText('Records · {1} · Spoletta', [flow.name])
   }, [flow])
 
   const fields = useMemo(() => (records ? fieldsOf(records) : []), [records])
@@ -182,9 +183,9 @@ export default function RecordsPage({ id }: { id: number }) {
   const deleteTicked = async () => {
     const n = ticked.size
     const yes = await confirm({
-      title: `Delete ${n === 1 ? 'this record' : `these ${n} records`}?`,
-      message: <p>Flows using {name} no longer find {n === 1 ? 'it' : 'them'}. This can't be undone.</p>,
-      confirm: 'Delete',
+      title: uiText('Delete {1}?', [n === 1 ? 'this record' : `these ${n} records`]),
+      message: <p>Flows using {name} no longer find {n === 1 ? 'it' : 'them'}{uiText('. This can\'t be undone.')}</p>,
+      confirm: uiText('Delete'),
     })
     if (!yes) return
     setActionError(null)
@@ -237,21 +238,21 @@ export default function RecordsPage({ id }: { id: number }) {
           <span className="crumb-separator" aria-hidden>
             /
           </span>
-          Records
+          {uiText('Records')}
         </h1>
         {changes && (
-          <button onClick={() => setEditing('new')} disabled={records === null} title="Add a record by hand">
-            Add record
+          <button onClick={() => setEditing('new')} disabled={records === null} title={uiText('Add a record by hand')}>
+            {uiText('Add record')}
           </button>
         )}
-        <button onClick={load} title="Fetch the latest records">
-          Refresh
+        <button onClick={load} title={uiText('Fetch the latest records')}>
+          {uiText('Refresh')}
         </button>
       </header>
       <ErrorBanner error={error ?? flowError ?? actionError} />
       <main className="data-main">
         {records === null ? (
-          <p className="flows-note">Loading…</p>
+          <p className="flows-note">{uiText('Loading…')}</p>
         ) : records.searched === 0 ? (
           <p className="flows-note">
             <TableIcon /> No records yet. Once a flow using {name} generates it, each record shows here as a row; or add one by hand.
@@ -263,7 +264,7 @@ export default function RecordsPage({ id }: { id: number }) {
                 facets={facets}
                 query={query}
                 onChange={setQuery}
-                placeholder="Search records, e.g. state:open -@severity:low crash"
+                placeholder={uiText('Search records, e.g. state:open -@severity:low crash')}
               />
               <TimeRange facets={facets} query={query} field="updated" onChange={setQuery} />
             </div>
@@ -273,16 +274,16 @@ export default function RecordsPage({ id }: { id: number }) {
                 {changes && ticked.size > 0 && (
                   <div className="records-selection">
                     <span>
-                      {ticked.size} {ticked.size === 1 ? 'record' : 'records'} ticked
+                      {ticked.size} {ticked.size === 1 ? uiText('record') : uiText('records')} ticked
                     </span>
-                    <button className="records-run" onClick={() => setRunning([...ticked])} title="Run a flow on each record ticked">
-                      <PlayIcon /> Run
+                    <button className="records-run" onClick={() => setRunning([...ticked])} title={uiText('Run a flow on each record ticked')}>
+                      <PlayIcon />{' '}{uiText('Run')}
                     </button>
                     <button className="link-button danger" onClick={deleteTicked}>
-                      Delete
+                      {uiText('Delete')}
                     </button>
                     <button className="link-button" onClick={() => setTicked(new Set())}>
-                      Untick all
+                      {uiText('Untick all')}
                     </button>
                   </div>
                 )}
@@ -299,14 +300,14 @@ export default function RecordsPage({ id }: { id: number }) {
                                   ref={tickAll}
                                   type="checkbox"
                                   checked={all}
-                                  aria-label="Tick every record shown"
+                                  aria-label={uiText('Tick every record shown')}
                                   onChange={() => setTicked(all ? new Set() : new Set(shown))}
                                 />
                               )}
                               {sortable('id', 'Record')}
                             </span>,
                           )}
-                          <HeaderResizer column="id" label="Record" columns={columns} />
+                          <HeaderResizer column="id" label={uiText('Record')} columns={columns} />
                         </th>
                         {header('state', 'state', 'State')}
                         {fields.map((f) => header('.' + f, keyOf(f), f, 'data-column'))}
@@ -333,29 +334,29 @@ export default function RecordsPage({ id }: { id: number }) {
                                       <input
                                         type="checkbox"
                                         checked={ticked.has(r.id)}
-                                        aria-label={`Tick record ${r.id}`}
+                                        aria-label={uiText('Tick record {1}', [r.id])}
                                         onChange={() => tick(r.id)}
                                       />
                                       <button
                                         className="record-play"
-                                        aria-label={`Run a flow on record ${r.id}`}
-                                        title="Run a flow on this record"
+                                        aria-label={uiText('Run a flow on record {1}', [r.id])}
+                                        title={uiText('Run a flow on this record')}
                                         onClick={() => setRunning([r.id])}
                                       >
                                         <PlayIcon />
                                       </button>
                                     </>
                                   )}
-                                  <button className="link-button" title="Show all of it" onClick={() => setOpened(whole)}>
+                                  <button className="link-button" title={uiText('Show all of it')} onClick={() => setOpened(whole)}>
                                     {r.id}
                                   </button>
                                   {changes && isFields(content) && (
                                     <button
                                       className="link-button records-edit"
-                                      title="Correct this record"
+                                      title={uiText('Correct this record')}
                                       onClick={() => (setEditTab('fields'), setEditing(r))}
                                     >
-                                      Edit
+                                      {uiText('Edit')}
                                     </button>
                                   )}
 
@@ -363,7 +364,7 @@ export default function RecordsPage({ id }: { id: number }) {
                               )}
                             </td>
                             <td style={columns.style('state')}>
-                              {columns.fit('state', r.state || <span className="data-started">no state</span>)}
+                              {columns.fit('state', r.state || <span className="data-started">{uiText('no state')}</span>)}
                             </td>
                             {fields.map((f) => (
                               <Cell
@@ -387,15 +388,15 @@ export default function RecordsPage({ id }: { id: number }) {
                                 <span className="records-run-cell">
                                   <button
                                     className="icon-button records-history"
-                                    aria-label={`History of record ${r.id}`}
-                                    title="Show how this record got here"
+                                    aria-label={uiText('History of record {1}', [r.id])}
+                                    title={uiText('Show how this record got here')}
                                     onClick={() => (setEditTab('history'), setEditing(r))}
                                   >
                                     <HistoryIcon />
                                   </button>
                                   {r.run !== null &&
                                     (r.runFlow !== null ? (
-                                      <a href={pageHash(`#/flows/${r.runFlow}/runs/${r.run}`)} title="Open the run on its flow's board">
+                                      <a href={pageHash(`#/flows/${r.runFlow}/runs/${r.run}`)} title={uiText('Open the run on its flow\'s board')}>
                                         #{r.run}
                                       </a>
                                     ) : (
@@ -415,10 +416,10 @@ export default function RecordsPage({ id }: { id: number }) {
                       })}
                     </tbody>
                   </table>
-                  {records.records.length === 0 && <p className="search-none">No records match the search.</p>}
+                  {records.records.length === 0 && <p className="search-none">{uiText('No records match the search.')}</p>}
                 </div>
                 <p className="flows-note">
-                  {search.q !== '' ? `${records.matched} of ${records.searched} records match` : `${records.searched} records`}
+                  {search.q !== '' ? uiText('{1} of {2} records match', [records.matched, records.searched]) : uiText('{1} records', [records.searched])}
                   {records.truncated && ', searching the latest written of them'}
                   {records.more && `; the first ${records.records.length} show`}
                   {sort ? '' : ', the latest written first'}. Click a cell to see all of it, a column's name to sort by it, its edge to
@@ -431,7 +432,7 @@ export default function RecordsPage({ id }: { id: number }) {
       </main>
       {editing !== null && records && (
         <RecordDialog
-          title={editing === 'new' ? `Add a record to ${name}` : `${name} · record ${editing.id}`}
+          title={editing === 'new' ? uiText('Add a record to {1}', [name]) : `${name} · record ${editing.id}`}
           struct={id}
           tab={editTab}
           fields={records.fields}
@@ -497,7 +498,7 @@ function Cell({
               key={String(v)}
               className="record-ref"
               href={pageHash(`#/flows/${refTo}/records?q=${encodeURIComponent(JSON.stringify(String(v)))}`)}
-              title="Show the record it refers to"
+              title={uiText('Show the record it refers to')}
             >
               {String(v)}
             </a>
@@ -513,7 +514,7 @@ function Cell({
       <button
         className={width ? 'data-cell-open sized' : 'data-cell-open'}
         style={width && { maxWidth: width.width }}
-        title="Show all of it"
+        title={uiText('Show all of it')}
         onClick={() => {
           const s = searchable(value)
           onOpen({

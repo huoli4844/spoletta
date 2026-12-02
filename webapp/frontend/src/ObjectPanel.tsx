@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { inProject, listTaskStructs, pickStates, type AttributePatch, type AttributeType, type FlowObject, type ObjectAttribute, type ObjectFollow, type ObjectPick, type ObjectState, type Relation, type TaskStruct } from './api'
 import { CopyBehaviours, StructBehaviours } from './Behaviours'
 import { Data } from './Data'
@@ -197,16 +199,16 @@ export default function ObjectPanel({
   const duplicate = taken().includes(newName.trim())
 
   return (
-    <aside className="panel" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <aside className="panel" onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onClose()}>
       <header className="panel-header">
         <h2>
           {human
-            ? 'Person'
+            ? uiText('Person')
             : owner
-              ? `${object?.relation === 'aggregation' ? 'Part' : 'Attribute'} of ${owner.name}`
-              : 'Object'}
+              ? uiText('{1} of {2}', [object?.relation === 'aggregation' ? 'Part' : 'Attribute', owner.name])
+              : uiText('Object')}
         </h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close panel">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close panel')}>
           ×
         </button>
       </header>
@@ -219,7 +221,7 @@ export default function ObjectPanel({
       )}
       {module && (
         <p className="panel-note module-note">
-          A copy of {module.struct ? 'the struct' : 'an object of the procedure'}{' '}
+          {uiText('A copy of')}{' '}{module.struct ? uiText('the struct') : uiText('an object of the procedure')}{' '}
           <a
             href={pageHash(`#/flows/${module.id}`)}
             // It opens in a new tab, leaving this flow where it is.
@@ -236,25 +238,25 @@ export default function ObjectPanel({
         </p>
       )}
       <label className="panel-field">
-        <span>Name</span>
+        <span>{uiText('Name')}</span>
         <input
           value={objectName}
           disabled={!ownQuantity}
           onChange={(e) => setObjectName(e.target.value)}
           onBlur={commitObjectName}
-          onKeyDown={(e) => e.key === 'Enter' && commitObjectName()}
+          onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && commitObjectName()}
         />
       </label>
       {onUnfold && (
         <button className="panel-button" onClick={onUnfold}>
-          <ZoomInIcon /> Unfold what it is made of
+          <ZoomInIcon />{' '}{uiText('Unfold what it is made of')}
         </button>
       )}
       {owner ? (
         <>
-          <div className="panel-field" role="radiogroup" aria-label={`How it makes up ${owner.name}`}>
+          <div className="panel-field" role="radiogroup" aria-label={uiText('How it makes up {1}', [owner.name])}>
             <span className="help-head">
-              How it makes up {owner.name}
+              {uiText('How it makes up')}{' '}{owner.name}
               {help.button('relation', `how it makes up ${owner.name}`)}
             </span>
             <label className="panel-check">
@@ -266,7 +268,7 @@ export default function ObjectPanel({
                 onChange={() => onRelationChange('exhibition')}
               />
               <ExhibitionIcon size={14} />
-              <span>An attribute it exhibits</span>
+              <span>{uiText('An attribute it exhibits')}</span>
             </label>
             <label className="panel-check">
               <input
@@ -277,7 +279,7 @@ export default function ObjectPanel({
                 onChange={() => onRelationChange('aggregation')}
               />
               <AggregationIcon size={14} />
-              <span>A part it aggregates</span>
+              <span>{uiText('A part it aggregates')}</span>
             </label>
           </div>
           {help.note(
@@ -293,7 +295,7 @@ export default function ObjectPanel({
           <div className="help-head">
             <label className="panel-check">
               <input type="checkbox" checked={human} disabled={!own} onChange={(e) => onHumanChange(e.target.checked)} />
-              <span>A person</span>
+              <span>{uiText('A person')}</span>
             </label>
             {help.button('human', 'A person')}
           </div>
@@ -309,7 +311,7 @@ export default function ObjectPanel({
       )}
       <div className="panel-field">
         <span className="help-head">
-          <label htmlFor={`object-${id}-quantity`}>How many</label>
+          <label htmlFor={`object-${id}-quantity`}>{uiText('How many')}</label>
           {help.button('quantity', 'How many')}
         </span>
         <QuantityInput
@@ -349,7 +351,7 @@ export default function ObjectPanel({
                 disabled={!editable}
                 onChange={(e) => onSharedChange(e.target.checked)}
               />
-              <span>Share its records with every flow using it</span>
+              <span>{uiText('Share its records with every flow using it')}</span>
             </label>
             {help.button('shared', 'sharing its records')}
           </div>
@@ -367,7 +369,7 @@ export default function ObjectPanel({
           )}
           {shared && (
             <a className="link-button records-table-link" href={pageHash(`#/flows/${flow}/records`)}>
-              <TableIcon /> Show its records
+              <TableIcon />{' '}{uiText('Show its records')}
             </a>
           )}
           {shared && (
@@ -383,7 +385,7 @@ export default function ObjectPanel({
       )}
       {!owner && !human && !structRoot && shared && (
         <p className="panel-note">
-          Shared by {module?.name ?? 'its struct'}: every flow using it reads and writes the same records. A process
+          {uiText('Shared by')}{' '}{module?.name ?? uiText('its struct')}: every flow using it reads and writes the same records. A process
           taking or querying it moves the records it generates into the state it comes out in; one only generating it
           adds and refreshes records, keeping their state, or adds only new ones if its panel says to leave those
           already stored as they are.
@@ -391,7 +393,7 @@ export default function ObjectPanel({
       )}
       {!owner && !human && !structRoot && shared && module && (
         <a className="link-button records-table-link" href={pageHash(`#/flows/${module.id}/records`)}>
-          <TableIcon /> Show its records
+          <TableIcon />{' '}{uiText('Show its records')}
         </a>
       )}
       {!owner && !human && !structRoot && shared && module && <CopyBehaviours struct={module.id} structName={module.name} />}
@@ -405,7 +407,7 @@ export default function ObjectPanel({
                 disabled={!editable}
                 onChange={(e) => onPickChange(e.target.checked ? { states: states[0] ? [states[0].name] : undefined, oldest: true } : null)}
               />
-              <span>Each run works on one of its records</span>
+              <span>{uiText('Each run works on one of its records')}</span>
             </label>
             {help.button('pick', 'the record each run works on')}
           </div>
@@ -413,7 +415,7 @@ export default function ObjectPanel({
             'pick',
             <>
               As each run starts it takes one {name} record: the one it was started on, from the Records page or a task
-              board, else {pick ? pickText(pick) : 'the oldest or latest in a state'} that no other run holds. Every
+              board, else {pick ? pickText(pick) : uiText('the oldest or latest in a state')} that no other run holds. Every
               process linked to {name} gets that record as it was then, so they all work on the same one, and the run
               holds it until it ends, so no other run takes it meanwhile. With none free, no run starts. A process taking{' '}
               {name} and generating it changes that record, only the fields it changes; if someone else moved it on
@@ -428,7 +430,7 @@ export default function ObjectPanel({
         <>
           <div className="help-head">
             <label className="panel-field-label" htmlFor={`follows-${id}`}>
-              Each run works on the record a reference names
+              {uiText('Each run works on the record a reference names')}
             </label>
             {help.button('follows', 'following a reference')}
           </div>
@@ -454,7 +456,7 @@ export default function ObjectPanel({
               void onFollowsChange(e.target.value === '' ? null : { object: Number(o), attribute: a.join(':') })
             }}
           >
-            <option value="">None</option>
+            <option value="">{uiText('None')}</option>
             {references.map((r) => (
               <option key={`${r.object.id}:${r.attribute}`} value={`${r.object.id}:${r.attribute}`}>
                 {r.object.name} · {r.attribute}
@@ -462,7 +464,7 @@ export default function ObjectPanel({
             ))}
             {follows && !references.some((r) => r.object.id === follows.object && r.attribute === follows.attribute) && (
               <option value={`${follows.object}:${follows.attribute}`}>
-                {objects.find((o) => o.id === follows.object)?.name ?? 'Gone'} · {follows.attribute} (no longer a reference)
+                {objects.find((o) => o.id === follows.object)?.name ?? uiText('Gone')} · {follows.attribute}{' '}{uiText('(no longer a reference)')}
               </option>
             )}
           </select>
@@ -478,7 +480,7 @@ export default function ObjectPanel({
                 disabled={!editable}
                 onChange={(e) => onPersistentChange(e.target.checked)}
               />
-              <span>Store what runs generate</span>
+              <span>{uiText('Store what runs generate')}</span>
             </label>
             {help.button('persistent', 'storing what runs generate')}
           </div>
@@ -496,7 +498,7 @@ export default function ObjectPanel({
               href={pageHash(`#/flows/${flow}/data?q=${encodeURIComponent('status:done')}`)}
               title="What this flow's runs that ended done stored, a run per row"
             >
-              <TableIcon /> Show what runs stored
+              <TableIcon />{' '}{uiText('Show what runs stored')}
             </a>
           )}
         </>
@@ -506,7 +508,7 @@ export default function ObjectPanel({
           <div className="panel-field">
             <span className="help-head">
               <label className="field-label-icon" htmlFor={`object-${id}-general`}>
-                <GeneralizationIcon size={14} /> Specializes
+                <GeneralizationIcon size={14} />{' '}{uiText('Specializes')}
               </label>
               {help.button('general', 'Specializes')}
             </span>
@@ -516,12 +518,12 @@ export default function ObjectPanel({
               disabled={!own}
               onChange={(e) => onGeneralChange(e.target.value === '' ? null : Number(e.target.value))}
             >
-              <option value="">Nothing</option>
+              <option value="">{uiText('Nothing')}</option>
               {generals
                 .filter((g) => g.id !== id)
                 .map((g) => (
                   <option key={g.id} value={g.id}>
-                    {objects.find((o) => o.id === g.owner) ? `${g.name} (of ${objects.find((o) => o.id === g.owner)!.name})` : g.name}
+                    {objects.find((o) => o.id === g.owner) ? uiText('{1} (of {2})', [g.name, objects.find((o) => o.id === g.owner)!.name]) : g.name}
                   </option>
                 ))}
             </select>
@@ -532,10 +534,10 @@ export default function ObjectPanel({
           )}
         </>
       )}
-      <section className="attributes" aria-label="Attributes">
+      <section className="attributes" aria-label={uiText('Attributes')}>
         <div className="attributes-title">
           <ExhibitionIcon size={14} />
-          <span>Attributes</span>
+          <span>{uiText('Attributes')}</span>
           {attributes.length > 0 && <span className="attributes-count">{attributes.length}</span>}
           {help.button('attributes', 'Attributes')}
         </div>
@@ -549,11 +551,11 @@ export default function ObjectPanel({
           </>,
         )}
         {inherited.length > 0 && (
-          <ul className="inherited-fields" aria-label="Inherited fields">
+          <ul className="inherited-fields" aria-label={uiText('Inherited fields')}>
             {inherited.map((f) => (
               <li key={`${f.object?.id ?? 'a'}-${f.attribute?.id ?? f.name}`} title={f.definition || undefined}>
                 {f.name}
-                <small> · from {objects.find((o) => o.id === (f.attribute?.object ?? f.object?.owner))?.name}</small>
+                <small>{' '}{uiText('· from')}{' '}{objects.find((o) => o.id === (f.attribute?.object ?? f.object?.owner))?.name}</small>
               </li>
             ))}
           </ul>
@@ -581,29 +583,29 @@ export default function ObjectPanel({
           <input
             value={newName}
             disabled={!own}
-            placeholder="New attribute, e.g. ticket_id"
+            placeholder={uiText('New attribute, e.g. ticket_id')}
             onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && add()}
+            onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && add()}
           />
           <button disabled={!own || newName.trim() === '' || duplicate} onClick={add}>
-            Add
+            {uiText('Add')}
           </button>
         </div>
-        {duplicate && <small className="panel-warning">The object already has a field of that name.</small>}
+        {duplicate && <small className="panel-warning">{uiText('The object already has a field of that name.')}</small>}
         {parts.length > 0 && (
           <>
             <div className="attributes-title">
               <AggregationIcon size={14} />
-              <span>Made of</span>
+              <span>{uiText('Made of')}</span>
             </div>
-            <ul className="inherited-fields" aria-label="Made of">
+            <ul className="inherited-fields" aria-label={uiText('Made of')}>
               {parts.map((p) => (
                 <li key={p.id}>
-                  <button className="link-button" title={`Unfold ${p.name}`} onClick={() => onUnfoldPart(p.id)}>
+                  <button className="link-button" title={uiText('Unfold {1}', [p.name])} onClick={() => onUnfoldPart(p.id)}>
                     {p.name}
                     {p.many && ` [${quantityText(p)}]`}
                   </button>
-                  <small> · {p.relation === 'aggregation' ? 'part' : 'attribute'}</small>
+                  <small> · {p.relation === 'aggregation' ? uiText('part') : uiText('attribute')}</small>
                 </li>
               ))}
             </ul>
@@ -614,9 +616,9 @@ export default function ObjectPanel({
         )}
       </section>
       {states.length > 0 && (
-        <section className="attributes" aria-label="State rules">
+        <section className="attributes" aria-label={uiText('State rules')}>
           <div className="attributes-title">
-            <span>State rules</span>
+            <span>{uiText('State rules')}</span>
             {help.button('rules', 'State rules')}
           </div>
           {help.note(
@@ -634,12 +636,12 @@ export default function ObjectPanel({
         </section>
       )}
       <div className="panel-run">
-        <span>{owner ? `Its field in ${owner.name}` : 'Processes hand in'}</span>
+        <span>{owner ? uiText('Its field in {1}', [owner.name]) : uiText('Processes hand in')}</span>
         <pre>{example(fields, quantity.many)}</pre>
       </div>
       {content !== undefined && (
         <div className="panel-run">
-          <Data label={run === undefined ? 'Last run' : `In run #${run}`} text={content || '(empty)'} />
+          <Data label={run === undefined ? uiText('Last run') : uiText('In run #{1}', [run])} text={content || '(empty)'} />
         </div>
       )}
     </aside>
@@ -663,11 +665,11 @@ function StateRuleRow({ state, editable, onSave }: { state: ObjectState; editabl
       <input
         value={rule}
         readOnly={!editable}
-        placeholder="No rule; set by a process"
+        placeholder={uiText('No rule; set by a process')}
         spellCheck={false}
         onChange={(e) => setRule(e.target.value)}
         onBlur={save}
-        onKeyDown={(e) => e.key === 'Enter' && save()}
+        onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && save()}
       />
     </label>
   )
@@ -809,8 +811,8 @@ function AttributeRow({
         </button>
         <button
           className="attribute-remove"
-          title="Delete attribute"
-          aria-label={`Delete attribute ${attribute.name}`}
+          title={uiText('Delete attribute')}
+          aria-label={uiText('Delete attribute {1}', [attribute.name])}
           disabled={!editable}
           onClick={async () => {
             removing.current = true
@@ -825,6 +827,7 @@ function AttributeRow({
           id={editor}
           className="attribute-editor"
           onKeyDown={(e) => {
+            if (composing(e.nativeEvent)) return
             if (e.key !== 'Escape') return
             // Folds the row rather than closing the panel; the focus leaving
             // the field first saves it.
@@ -833,7 +836,7 @@ function AttributeRow({
             onToggle()
           }}
         >
-          <label htmlFor={`${editor}-name`}>Name</label>
+          <label htmlFor={`${editor}-name`}>{uiText('Name')}</label>
           <input
             id={`${editor}-name`}
             className="attribute-name"
@@ -842,25 +845,25 @@ function AttributeRow({
             spellCheck={false}
             onChange={(e) => setName(e.target.value)}
             onBlur={commitName}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && e.currentTarget.blur()}
           />
-          {clash && <small className="panel-warning">Another attribute has that name.</small>}
+          {clash && <small className="panel-warning">{uiText('Another attribute has that name.')}</small>}
           <label htmlFor={`${editor}-definition`} className="attribute-editor-top">
-            Definition
+            {uiText('Definition')}
           </label>
           <textarea
             id={`${editor}-definition`}
             value={definition}
             rows={3}
             disabled={!editable}
-            placeholder="What it holds"
+            placeholder={uiText('What it holds')}
             onChange={(e) => setDefinition(e.target.value)}
             onBlur={() => flush(definition)}
           />
           {typeable && (
             <>
               <span className="help-head">
-                <label htmlFor={`${editor}-type`}>Type</label>
+                <label htmlFor={`${editor}-type`}>{uiText('Type')}</label>
                 {help.button('type', 'its type')}
               </span>
               <select
@@ -869,7 +872,7 @@ function AttributeRow({
                 disabled={!editable}
                 onChange={(e) => onUpdate({ type: e.target.value as AttributeType | '' })}
               >
-                <option value="">Any value</option>
+                <option value="">{uiText('Any value')}</option>
                 {ATTRIBUTE_TYPES.map((t) => (
                   <option key={t} value={t}>
                     {TYPE_NAMES[t]}
@@ -892,7 +895,7 @@ function AttributeRow({
           {attribute.type === 'text' && (
             <>
               <span className="help-head">
-                <label htmlFor={`${editor}-pattern`}>Pattern</label>
+                <label htmlFor={`${editor}-pattern`}>{uiText('Pattern')}</label>
                 {help.button('pattern', 'its pattern')}
               </span>
               <input
@@ -901,10 +904,10 @@ function AttributeRow({
                 value={pattern}
                 disabled={!editable}
                 spellCheck={false}
-                placeholder="Any text"
+                placeholder={uiText('Any text')}
                 onChange={(e) => setPattern(e.target.value)}
                 onBlur={commitPattern}
-                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && e.currentTarget.blur()}
               />
               {help.note(
                 'pattern',
@@ -918,7 +921,7 @@ function AttributeRow({
           {refers && !typed && (!attribute.unique || attribute.ref) && (
             <>
               <span className="help-head">
-                <label htmlFor={`${editor}-ref`}>Refers to</label>
+                <label htmlFor={`${editor}-ref`}>{uiText('Refers to')}</label>
                 {help.button('ref', 'what it refers to')}
               </span>
               <select
@@ -927,14 +930,14 @@ function AttributeRow({
                 disabled={!editable || attribute.unique}
                 onChange={(e) => onUpdate({ ref: Number(e.target.value) })}
               >
-                <option value={0}>Nothing</option>
+                <option value={0}>{uiText('Nothing')}</option>
                 {structs.map((st) => (
                   <option key={st.object} value={st.object}>
-                    a {st.name} record
+                    a {st.name}{' '}{uiText('record')}
                   </option>
                 ))}
                 {attribute.ref && !structs.some((st) => st.object === attribute.ref) && (
-                  <option value={attribute.ref}>a struct you don’t see</option>
+                  <option value={attribute.ref}>{uiText('a struct you don’t see')}</option>
                 )}
               </select>
               {help.note(
@@ -956,7 +959,7 @@ function AttributeRow({
                   disabled={!editable || !stored}
                   onChange={(e) => onUpdate({ unique: e.target.checked })}
                 />
-                <span>Unique</span>
+                <span>{uiText('Unique')}</span>
               </label>
               {help.button('unique', 'Unique')}
             </span>
@@ -968,7 +971,7 @@ function AttributeRow({
                   disabled={!editable || typed}
                   onChange={(e) => onUpdate({ file: e.target.checked })}
                 />
-                <span>File</span>
+                <span>{uiText('File')}</span>
               </label>
               {help.button('file', 'File')}
             </span>
@@ -998,12 +1001,12 @@ function AttributeRow({
 // The types an attribute can have, beside any value, as they are named.
 const ATTRIBUTE_TYPES: AttributeType[] = ['text', 'markdown', 'integer', 'number', 'boolean', 'datetime']
 const TYPE_NAMES: Record<AttributeType, string> = {
-  text: 'Text',
+  text: uiText('Text'),
   markdown: 'Markdown',
-  integer: 'Integer',
-  number: 'Number',
-  boolean: 'Yes or no',
-  datetime: 'Date and time',
+  integer: uiText('Integer'),
+  number: uiText('Number'),
+  boolean: uiText('Yes or no'),
+  datetime: uiText('Date and time'),
 }
 
 type Chip = { text: string; title: string; muted?: boolean; mono?: boolean }
@@ -1017,18 +1020,18 @@ function attributeChips(a: ObjectAttribute, stored: boolean, structs: TaskStruct
   if (a.unique)
     chips.push(
       stored
-        ? { text: 'unique', title: 'No two stored values share it' }
-        : { text: 'unique', title: 'Unique only once what runs generate is stored', muted: true },
+        ? { text: uiText('unique'), title: uiText('No two stored values share it') }
+        : { text: uiText('unique'), title: uiText('Unique only once what runs generate is stored'), muted: true },
     )
-  if (a.type === 'text' && a.pattern) chips.push({ text: `/${a.pattern}/`, title: `Text the whole of which matches ${a.pattern}`, mono: true })
-  else if (a.type) chips.push({ text: TYPE_NAMES[a.type].toLowerCase(), title: `Each value is ${TYPE_WORDS[a.type]}` })
-  if (a.file) chips.push({ text: 'file', title: 'Holds the path of a file the step wrote' })
+  if (a.type === 'text' && a.pattern) chips.push({ text: `/${a.pattern}/`, title: uiText('Text the whole of which matches {1}', [a.pattern]), mono: true })
+  else if (a.type) chips.push({ text: TYPE_NAMES[a.type].toLowerCase(), title: uiText('Each value is {1}', [TYPE_WORDS[a.type]]) })
+  if (a.file) chips.push({ text: uiText('file'), title: uiText('Holds the path of a file the step wrote') })
   if (a.ref) {
     const st = structs.find((s) => s.object === a.ref)
     chips.push(
       st
         ? { text: `→ ${st.name}`, title: `Holds the key of a ${st.name} record, or a list of them` }
-        : { text: '→ a record', title: 'Holds the key of a record of a struct you don’t see' },
+        : { text: uiText('→ a record'), title: 'Holds the key of a record of a struct you don’t see' },
     )
   }
   return chips
@@ -1036,12 +1039,12 @@ function attributeChips(a: ObjectAttribute, stored: boolean, structs: TaskStruct
 
 // What a value of each type is, in words and as an example.
 const TYPE_WORDS: Record<AttributeType, string> = {
-  text: 'text',
-  markdown: 'text in Markdown, shown formatted',
-  integer: 'a whole number',
-  number: 'a number',
-  boolean: 'true or false',
-  datetime: 'a date, or a date and time',
+  text: uiText('text'),
+  markdown: uiText('text in Markdown, shown formatted'),
+  integer: uiText('a whole number'),
+  number: uiText('a number'),
+  boolean: uiText('true or false'),
+  datetime: uiText('a date, or a date and time'),
 }
 const TYPE_EXAMPLES: Record<AttributeType, string> = {
   text: '"…"',
@@ -1086,7 +1089,7 @@ function PickFields({
   return (
     <div className="query-link">
       <fieldset className="pick-states" disabled={!editable}>
-        <legend>In which states</legend>
+        <legend>{uiText('In which states')}</legend>
         {states.map((s) => (
           <label key={s.id}>
             <input
@@ -1102,21 +1105,21 @@ function PickFields({
             {s.name}
           </label>
         ))}
-        <small>{picked.length ? `In ${picked.join(' or ')}` : 'In any state'}</small>
+        <small>{picked.length ? uiText('In {1}', [picked.join(' or ')]) : uiText('In any state')}</small>
       </fieldset>
       <div className="panel-row">
         <select
-          aria-label="Which first"
+          aria-label={uiText('Which first')}
           value={pick.oldest ? 'oldest' : 'latest'}
           disabled={!editable}
           onChange={(e) => set({ oldest: e.target.value === 'oldest' || undefined })}
         >
-          <option value="oldest">The oldest</option>
-          <option value="latest">The latest</option>
+          <option value="oldest">{uiText('The oldest')}</option>
+          <option value="latest">{uiText('The latest')}</option>
         </select>
       </div>
       <label className="panel-field" title="A rule its fields must hold, as a state's: comparisons joined by and. Empty takes any.">
-        <span>Where</span>
+        <span>{uiText('Where')}</span>
         <input
           type="text"
           value={where}

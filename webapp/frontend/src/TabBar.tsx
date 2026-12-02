@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { uiText } from './i18n.ts'
 import { ActivityIcon, ClockIcon, DatabaseIcon, GearIcon, InboxIcon, TrashIcon } from './icons'
 import type { Tab } from './tabs'
 import { splitHash } from './address'
@@ -31,8 +32,8 @@ export default function TabBar({
 }) {
   const labels = tabLabels(tabs)
   return (
-    <nav className="tab-bar" aria-label="Tabs">
-      <button className="tab-home" onClick={onHome} aria-label="Home" title="Home">
+    <nav className="tab-bar" aria-label={uiText('Tabs')}>
+      <button className="tab-home" onClick={onHome} aria-label={uiText('Home')} title={uiText('Home')}>
         <SpolettaMark />
       </button>
       <div className="tab-list" role="tablist">
@@ -55,7 +56,7 @@ export default function TabBar({
               {tabs.length > 1 && (
                 <button
                   className="tab-close"
-                  aria-label={`Close ${full}`}
+                  aria-label={uiText('Close {1}', [full])}
                   onClick={(e) => {
                     e.stopPropagation()
                     onClose(t.id)
@@ -68,17 +69,17 @@ export default function TabBar({
           )
         })}
       </div>
-      <button className="tab-add" onClick={onAdd} aria-label="New tab" title="Open another tab on the home page">
+      <button className="tab-add" onClick={onAdd} aria-label={uiText('New tab')} title={uiText('Open another tab on the home page')}>
         +
       </button>
       <button
         className={`tab-inbox${inbox ? ' waiting' : ''}`}
         onClick={onInbox}
-        aria-label={inbox ? `Inbox, ${inbox} waiting on you` : 'Inbox'}
+        aria-label={inbox ? uiText('Inbox, {1} waiting on you', [inbox]) : uiText('Inbox')}
         title="What waits on you: the reviews, inputs and loop questions you may decide"
       >
         <InboxIcon />
-        <span className="tab-inbox-label">Inbox</span>
+        <span className="tab-inbox-label">{uiText('Inbox')}</span>
         {inbox !== null && inbox > 0 && <span className="tab-inbox-count">{inbox > 99 ? '99+' : inbox}</span>}
       </button>
     </nav>
@@ -136,7 +137,7 @@ const SEPARATOR = / [-–—·:] /
 // shows only what follows, so "Jira Ticket - Implement login" beside
 // "Jira Ticket - Implement search" shows "…Implement login".
 export function tabLabels(tabs: Tab[]): { short: string; full: string }[] {
-  const titles = tabs.map((t) => t.title || 'New tab')
+  const titles = tabs.map((t) => t.title || uiText('New tab'))
   return tabs.map((t, i) => {
     const run = /\/runs\/(\d+)/.exec(t.hash)?.[1]
     const suffix = run ? ` · #${run}` : ''

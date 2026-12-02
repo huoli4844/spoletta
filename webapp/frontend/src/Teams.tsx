@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { createTeam, deleteTeam, listTeams, listUsers, updateTeam, type Team, type User } from './api'
 import { PlusIcon, TrashIcon } from './icons'
 import { SettingsEmpty, SettingsHead } from './SettingsHead'
@@ -38,16 +40,16 @@ export function TeamsSection({ canManage, onError }: { canManage: boolean; onErr
   }
 
   return (
-    <section className="flow-section" aria-label="Teams">
+    <section className="flow-section" aria-label={uiText('Teams')}>
       <SettingsHead
-        title="Teams"
+        title={uiText('Teams')}
         lead={`A flow, procedure or struct given to a team is its members': they see it, change it and run it; nobody else does, but admins.${canManage ? '' : ' Admins and team managers make teams and say who is in them.'}`}
       />
       {canManage && (
         <form className="flow-new" onSubmit={onCreate}>
           <input
             placeholder="Name a new team, such as Payments"
-            aria-label="Team name"
+            aria-label={uiText('Team name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -57,7 +59,7 @@ export function TeamsSection({ canManage, onError }: { canManage: boolean; onErr
         </form>
       )}
       {teams === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : teams.length === 0 ? (
         <SettingsEmpty>
           {canManage
@@ -78,7 +80,7 @@ export function TeamsSection({ canManage, onError }: { canManage: boolean; onErr
                 const yes = await confirm({
                   title: `Delete the team ${t.name}?`,
                   message: <p>What it owns must be given to someone else first. This can't be undone.</p>,
-                  confirm: 'Delete',
+                  confirm: uiText('Delete'),
                 })
                 if (yes) act(() => deleteTeam(t.id))
               }}
@@ -119,10 +121,10 @@ function TeamItem({
           <input
             className="team-name"
             value={name}
-            aria-label="Team name"
+            aria-label={uiText('Team name')}
             onChange={(e) => setName(e.target.value)}
             onBlur={rename}
-            onKeyDown={(e) => e.key === 'Enter' && rename()}
+            onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && rename()}
           />
         ) : (
           <span className="flow-card-name">{t.name}</span>
@@ -135,7 +137,7 @@ function TeamItem({
               {canManage && (
                 <button
                   type="button"
-                  aria-label={`Take ${m.name || m.email} out`}
+                  aria-label={uiText('Take {1} out', [m.name || m.email])}
                   onClick={() => onMembers(members.filter((id) => id !== m.id))}
                 >
                   ×

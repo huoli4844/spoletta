@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Handle, Position, useNodeConnections, type Node, type NodeProps } from '@xyflow/react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { useBoardActions } from './actions'
 import type { ProcessKind, ProcessSettings, RunInput, ThinkingLevel } from './api'
 import { AgentIcon, ConnectorIcon, FlowIcon, GearIcon, HumanIcon, PlusIcon, RerunIcon, ScriptIcon, StopIcon, SubflowIcon, TrashIcon, ZoomInIcon } from './icons'
@@ -50,21 +52,21 @@ export const KIND_ICONS: Record<ProcessKind, () => ReactNode> = {
 }
 
 export const KIND_LABELS: Record<ProcessKind, string> = {
-  agent: 'Agent',
-  script: 'Script',
-  human: 'Human',
-  flow: 'Flow',
-  subflow: 'Procedure',
-  connector: 'Connector',
+  agent: uiText('Agent'),
+  script: uiText('Script'),
+  human: uiText('Human'),
+  flow: uiText('Flow'),
+  subflow: uiText('Procedure'),
+  connector: uiText('Connector'),
 }
 
 const STATUS_LABELS: Record<RunStatus, string> = {
-  active: 'Running',
-  waiting: 'Waiting for a person',
-  done: 'Done',
-  error: 'Failed',
-  duplicate: 'Already processed',
-  skipped: 'Skipped',
+  active: uiText('Running'),
+  waiting: uiText('Waiting for a person'),
+  done: uiText('Done'),
+  error: uiText('Failed'),
+  duplicate: uiText('Already processed'),
+  skipped: uiText('Skipped'),
 }
 
 // What the card says under the name: the kind, and an agent's model, named
@@ -102,7 +104,7 @@ export default function ProcessNode({ id, data, selected, width }: NodeProps<Pro
         {data.editing ? (
           <NameInput
             initial={data.name}
-            placeholder="Process name"
+            placeholder={uiText('Process name')}
             onCommit={(name) => actions.commitName(id, name)}
             onCancel={() => actions.cancelName(id)}
           />
@@ -123,25 +125,25 @@ export default function ProcessNode({ id, data, selected, width }: NodeProps<Pro
         <span className="node-buttons nodrag">
           {(data.kind === 'flow' || (data.kind === 'subflow' && data.settings.flow !== undefined && data.trashedFlow === undefined)) && (
             <button
-              title={data.kind === 'flow' ? 'Zoom in' : 'Open the flow it runs'}
-              aria-label="Zoom in"
+              title={data.kind === 'flow' ? uiText('Zoom in') : uiText('Open the flow it runs')}
+              aria-label={uiText('Zoom in')}
               onClick={() => actions.zoomIn(id)}
             >
               <ZoomInIcon />
             </button>
           )}
-          <button title="Settings" aria-label="Settings" onClick={() => actions.openPanel(id)}>
+          <button title={uiText('Settings')} aria-label={uiText('Settings')} onClick={() => actions.openPanel(id)}>
             <GearIcon />
           </button>
           {/* Stop and Re-run take Delete's place, which a run's board doesn't allow, so the card keeps its width. */}
           {data.status && stoppable({ kind: data.kind, status: data.status }) ? (
-            <button title="Stop" aria-label="Stop" onClick={() => actions.stopProcess(id)}>
+            <button title={uiText('Stop')} aria-label={uiText('Stop')} onClick={() => actions.stopProcess(id)}>
               <StopIcon />
             </button>
           ) : actions.runShown ? (
             <button
-              title="Re-run from here"
-              aria-label="Re-run from here"
+              title={uiText('Re-run from here')}
+              aria-label={uiText('Re-run from here')}
               disabled={!data.rerunnable}
               onClick={() => actions.rerunProcess(id)}
             >
@@ -149,8 +151,8 @@ export default function ProcessNode({ id, data, selected, width }: NodeProps<Pro
             </button>
           ) : (
             <button
-              title="Delete"
-              aria-label="Delete"
+              title={uiText('Delete')}
+              aria-label={uiText('Delete')}
               disabled={!actions.editable}
               onClick={() => actions.remove(id)}
             >
@@ -237,6 +239,7 @@ export function NameInput({
       placeholder={placeholder}
       onChange={(e) => setValue(e.target.value)}
       onKeyDown={(e) => {
+        if (composing(e.nativeEvent)) return
         if (e.key === 'Enter') finish(true)
         if (e.key === 'Escape') finish(false)
       }}

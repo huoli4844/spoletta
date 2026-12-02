@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { getGitAccess, type FlowSettings, type GitAccess, type Repository } from './api'
 import { FlowAPISection } from './APIKeys'
 import { BranchRuleField } from './BranchRuleField'
@@ -56,15 +58,15 @@ function RepoExclude({
   }
   return (
     <label className="panel-field">
-      <span>Leave out</span>
+      <span>{uiText('Leave out')}</span>
       <input
         value={value}
-        placeholder="Optional. Such as vendor/cache"
+        placeholder={uiText('Optional. Such as vendor/cache')}
         spellCheck={false}
         disabled={saving}
         onChange={(e) => setValue(e.target.value)}
         onBlur={commit}
-        onKeyDown={(e) => e.key === 'Enter' && commit()}
+        onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && commit()}
       />
     </label>
   )
@@ -166,9 +168,9 @@ export function FlowSettingsPanel({
   const branchPrefix = settings.branchPrefix || defaultPrefix
 
   return (
-    <aside className="panel flow-settings-panel" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <aside className="panel flow-settings-panel" onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onClose()}>
       <header className="panel-header">
-        <h2>Flow settings</h2>
+        <h2>{uiText('Flow settings')}</h2>
         <button className="panel-close" onClick={onClose} aria-label="Close flow settings">
           ×
         </button>
@@ -191,7 +193,7 @@ export function FlowSettingsPanel({
             : "It is offered in other flows' sidebars, and listed with the procedures on the main page."
           : 'A flow of its own, listed with the flows that run. Make it a procedure to reuse it inside others.'}
       </p>
-      <h3 className="panel-subheading">Repositories</h3>
+      <h3 className="panel-subheading">{uiText('Repositories')}</h3>
       <p className="panel-note">
         The repositories this flow's agents and scripts work on. Each run checks them out on a branch of its own,{' '}
         <code>{branchPrefix}/run-&lt;id&gt;</code>, or the one named below after what it works on, and every process of
@@ -232,7 +234,7 @@ export function FlowSettingsPanel({
                       save({ ...settings, repositories: settings.repositories.filter((x) => x.name !== r.name) })
                     }
                   >
-                    Remove
+                    {uiText('Remove')}
                   </button>
                 </div>
               )}
@@ -249,8 +251,8 @@ export function FlowSettingsPanel({
           }}
         >
           <h3>Add a repository</h3>
-          <div className="panel-field" role="radiogroup" aria-label="Host">
-            <span>Host</span>
+          <div className="panel-field" role="radiogroup" aria-label={uiText('Host')}>
+            <span>{uiText('Host')}</span>
             <div className="segmented">
               {(
                 [
@@ -309,17 +311,17 @@ export function FlowSettingsPanel({
             />
           </label>
           <label className="panel-field">
-            <span>Leave out</span>
+            <span>{uiText('Leave out')}</span>
             <input
               value={exclude}
-              placeholder="Optional. Such as vendor/cache"
+              placeholder={uiText('Optional. Such as vendor/cache')}
               spellCheck={false}
               onChange={(e) => setExclude(e.target.value)}
             />
             <small className="panel-note">{excludeNote}</small>
           </label>
           <button className="panel-button" type="submit" disabled={!urlOk || !name || taken || saving}>
-            Add
+            {uiText('Add')}
           </button>
         </form>
       )}
@@ -333,7 +335,7 @@ export function FlowSettingsPanel({
           spellCheck={false}
           onChange={(e) => setPrefix(e.target.value)}
           onBlur={savePrefix}
-          onKeyDown={(e) => e.key === 'Enter' && savePrefix()}
+          onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && savePrefix()}
         />
         <small className="panel-note">Runs started from now on use it; runs going on keep their branch.</small>
       </label>
@@ -355,7 +357,7 @@ export function FlowSettingsPanel({
           placeholder="The project's limit"
           onChange={(e) => setSpend(e.target.value)}
           onBlur={saveSpend}
-          onKeyDown={(e) => e.key === 'Enter' && saveSpend()}
+          onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Enter' && saveSpend()}
         />
         {!spendOk && <small className="panel-warning">Write it as an amount of dollars, such as 5 or 2.50.</small>}
         <small className="panel-note">
@@ -391,7 +393,7 @@ export function RepositoryPicker({
       {/* The flow's repositories are in its settings, on this board, so they open here rather than in a new tab. */}
       <legend>
         <button type="button" className="heading-link" title="Add and change the flow's repositories in its settings" onClick={onOpenSettings}>
-          Repositories
+          {uiText('Repositories')}
         </button>
       </legend>
       {repositories.length === 0 ? (
@@ -445,7 +447,7 @@ export function RepositoryPicker({
           </small>
           {!readOnly && (
             <button className="link-button" onClick={() => onChange(selected!.filter((n) => !missing.includes(n)))}>
-              Drop
+              {uiText('Drop')}
             </button>
           )}
         </div>

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import type { SearchFacet } from './api'
 import { bound, bounds, NONE, parse, quote, resolve, select, selection, type Facets, type Mark, type Node, type Sort } from './query'
 import { currentPage, currentProject, projectKey, replacePage } from './address'
@@ -248,6 +250,7 @@ export function QueryBar({
   }
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (composing(e.nativeEvent)) return
     if (e.key === 'Escape') {
       // Closing the suggestions doesn't close the dialog the bar is in.
       if (open) {
@@ -293,7 +296,7 @@ export function QueryBar({
           placeholder={placeholder}
           spellCheck={false}
           autoComplete="off"
-          aria-label="Search"
+          aria-label={uiText('Search')}
           aria-expanded={open && items.length > 0}
           aria-autocomplete="list"
           onChange={(e) => {
@@ -312,8 +315,8 @@ export function QueryBar({
       {query !== '' && (
         <button
           className="query-clear"
-          title="Clear the search"
-          aria-label="Clear the search"
+          title={uiText('Clear the search')}
+          aria-label={uiText('Clear the search')}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             onChange('')
@@ -441,20 +444,20 @@ export function FacetList({
 
   if (!shown) {
     return (
-      <aside className="facets folded" aria-label="Filters">
+      <aside className="facets folded" aria-label={uiText('Filters')}>
         <button className="facets-fold" onClick={toggle} title="Show the filters" aria-expanded={false}>
           <FilterGlyph />
-          <span className="facets-rail-label">Filters</span>
+          <span className="facets-rail-label">{uiText('Filters')}</span>
           {count > 0 && <span className="facets-badge">{count}</span>}
         </button>
       </aside>
     )
   }
   return (
-    <aside className="facets" aria-label="Filters">
+    <aside className="facets" aria-label={uiText('Filters')}>
       <div className="facets-head">
         <FilterGlyph />
-        <span className="facets-title">Filters</span>
+        <span className="facets-title">{uiText('Filters')}</span>
         {count > 0 && <span className="facets-badge">{count}</span>}
         {count > 0 && (
           <button className="link-button facets-clear" onClick={clearAll} title="Untick every value">
@@ -564,7 +567,7 @@ function FacetItem({
         </button>
         {ticked.length > 0 ? (
           <button className="link-button facet-clear" onClick={() => onChange(select(facets, query, facetKey, []))} title="Untick this facet's values">
-            Clear
+            {uiText('Clear')}
           </button>
         ) : (
           !isOpen && <span className="facet-count">{distinct}</span>

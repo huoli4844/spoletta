@@ -15,6 +15,8 @@ import {
   type ProjectMember,
   type User,
 } from './api'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { reloadMe, useMe } from './Account'
 import { currentProject } from './address'
 import { PlusIcon } from './icons'
@@ -58,7 +60,7 @@ const SOURCE_WORDS: Record<ProjectMember['source'], string> = {
 
 // What anyone signed in, given access or not, may do, each said plainly.
 const OTHERS: { value: OthersAccess; label: string; text: string }[] = [
-  { value: 'none', label: 'Nothing', text: 'Only the people and groups given access above enter the project.' },
+  { value: 'none', label: uiText('Nothing'), text: 'Only the people and groups given access above enter the project.' },
   {
     value: 'view',
     label: 'See it',
@@ -170,9 +172,9 @@ export function AccessSection({ onError }: { onError: (err: unknown) => void }) 
   const others = (people ?? []).filter((p) => !givenByHand.includes(p.email.toLowerCase()))
 
   return (
-    <section className="flow-section project-access" aria-label="Access">
+    <section className="flow-section project-access" aria-label={uiText('Access')}>
       <SettingsHead
-        title="Access"
+        title={uiText('Access')}
         lead="Who enters this project, and what they may do in it."
         more={
           <>
@@ -186,7 +188,7 @@ export function AccessSection({ onError }: { onError: (err: unknown) => void }) 
       <ProjectName name={here.name} onRename={(name) => change({ name })} />
 
       <SettingsHead
-        title="People"
+        title={uiText('People')}
         level={3}
         lead={`${LEVEL_TEXT.owner} ${LEVEL_TEXT.editor} ${LEVEL_TEXT.viewer}`}
         more={
@@ -205,7 +207,7 @@ export function AccessSection({ onError }: { onError: (err: unknown) => void }) 
         ))}
       </datalist>
       {members === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : current.length === 0 ? (
         <SettingsEmpty>Nobody is given access yet. Add the people who work here, or give access to a group below.</SettingsEmpty>
       ) : (
@@ -228,12 +230,12 @@ export function AccessSection({ onError }: { onError: (err: unknown) => void }) 
               </div>
               <LevelPick
                 level={m.level}
-                label={`${m.name || m.email}'s level`}
+                label={uiText('{1}\'s level', [m.name || m.email])}
                 title={m.source === 'manual' ? undefined : 'Picking a level gives them access by hand at it, whatever else gives them'}
                 onChange={(level) => setLevel(m, level)}
               />
               {m.source === 'manual' ? (
-                <button className="icon-button" onClick={() => void takeOut(m)} aria-label={`Take ${m.name || m.email} out`} title="Take out of the project">
+                <button className="icon-button" onClick={() => void takeOut(m)} aria-label={uiText('Take {1} out', [m.name || m.email])} title="Take out of the project">
                   ×
                 </button>
               ) : (
@@ -281,7 +283,7 @@ export function AccessSection({ onError }: { onError: (err: unknown) => void }) 
               </div>
               <LevelPick
                 level={g.level}
-                label={`${g.group}'s level`}
+                label={uiText('{1}\'s level', [g.group])}
                 onChange={(level) => putGroups(groups.map((x) => (x.group === g.group ? { ...x, level } : x)))}
               />
               <button className="icon-button" onClick={() => void takeFromGroup(g)} aria-label={`Take access from ${g.group}`} title="Take access away from the group">
@@ -320,13 +322,14 @@ function ProjectName({ name, onRename }: { name: string; onRename: (name: string
   }
   return (
     <label className="panel-field access-name">
-      <span>Name</span>
+      <span>{uiText('Name')}</span>
       <input
         value={draft}
-        aria-label="Project name"
+        aria-label={uiText('Project name')}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={rename}
         onKeyDown={(e) => {
+          if (composing(e.nativeEvent)) return
           if (e.key === 'Enter') rename()
           if (e.key === 'Escape') setDraft(name)
         }}
@@ -374,8 +377,8 @@ function AddMember({
       <input
         type="email"
         list="access-people"
-        placeholder="Email of someone to give access"
-        aria-label="Email of someone to give access"
+        placeholder={uiText('Email of someone to give access')}
+        aria-label={uiText('Email of someone to give access')}
         value={email}
         onChange={(ev) => setEmail(ev.target.value)}
       />
@@ -394,7 +397,7 @@ function AddMember({
         ))}
       </select>
       <button type="submit" disabled={!e || taken.includes(e)}>
-        <PlusIcon /> Give access
+        <PlusIcon />{' '}{uiText('Give access')}
       </button>
     </form>
   )
@@ -449,7 +452,7 @@ function AddGroup({ taken, onAdd }: { taken: string[]; onAdd: (g: ProjectGroup) 
         ))}
       </select>
       <button type="submit" disabled={!n || taken.includes(n)}>
-        <PlusIcon /> Give access
+        <PlusIcon />{' '}{uiText('Give access')}
       </button>
     </form>
   )

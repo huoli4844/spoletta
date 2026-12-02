@@ -7,6 +7,7 @@ import {
   type GitAccess,
   type ProjectGitToken,
 } from './api'
+import { uiText } from './i18n.ts'
 import { configures, useMe } from './Account'
 import { useConfirm } from './Confirm'
 import { SettingsHead } from './SettingsHead'
@@ -130,7 +131,7 @@ export function GitAccessSection({ inherits, onError }: { inherits: boolean; onE
           The token can't be shown again, so setting it back means pasting it again.
         </p>
       ),
-      confirm: 'Remove',
+      confirm: uiText('Remove'),
     })
     if (!yes) return
     try {
@@ -142,10 +143,10 @@ export function GitAccessSection({ inherits, onError }: { inherits: boolean; onE
   }
 
   return (
-    <section className="flow-section git-access" aria-label="Git access">
+    <section className="flow-section git-access" aria-label={uiText('Git access')}>
       {confirmDialog}
       <SettingsHead
-        title="Git access"
+        title={uiText('Git access')}
         lead="The token this project's steps clone and push its flows' repositories with."
         more={
           <>
@@ -196,11 +197,11 @@ export function GitAccessSection({ inherits, onError }: { inherits: boolean; onE
             onChange={(e) => setUsername(e.target.value)}
           />
           <button type="submit" disabled={saving || !draft.trim()}>
-            {saving ? 'Saving…' : token.set ? 'Replace' : 'Save'}
+            {saving ? uiText('Saving…') : token.set ? uiText('Replace') : uiText('Save')}
           </button>
           {token.set && (
             <button type="button" className="danger" disabled={saving} onClick={() => void remove()}>
-              Remove
+              {uiText('Remove')}
             </button>
           )}
         </form>

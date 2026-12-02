@@ -22,6 +22,7 @@ import {
   type ModelProviders,
   type Models,
 } from './api'
+import { uiText } from './i18n.ts'
 import { formatTime } from './Runs'
 import { useConfirm } from './Confirm'
 import { claudeModels, offersClaude } from './harness'
@@ -59,9 +60,9 @@ export function ModelProvidersSection({ inherits, onError }: { inherits: boolean
   const [confirm, confirmDialog] = useConfirm()
   const remove = async (p: ModelProvider) => {
     const yes = await confirm({
-      title: `Remove ${p.name || p.id}?`,
-      message: <p>Agents using its models fail to run until they pick others, and a key saved for it goes. This can't be undone.</p>,
-      confirm: 'Remove',
+      title: uiText('Remove {1}?', [p.name || p.id]),
+      message: <p>{uiText('Agents using its models fail to run until they pick others, and a key saved for it goes. This can\'t be undone.')}</p>,
+      confirm: uiText('Remove'),
     })
     if (!yes) return
     try {
@@ -87,14 +88,14 @@ export function ModelProvidersSection({ inherits, onError }: { inherits: boolean
 
   const add = (
     <button type="button" className="settings-new" onClick={() => setEditing('new')}>
-      <PlusIcon /> Add provider
+      <PlusIcon />{' '}{uiText('Add provider')}
     </button>
   )
   return (
-    <section className="flow-section" aria-label="Model providers">
+    <section className="flow-section" aria-label={uiText('Model providers')}>
       {confirmDialog}
       <SettingsHead
-        title="Model providers"
+        title={uiText('Model providers')}
         lead="Where agents' models come from, and the model they use unless their process picks one."
         more={
           inherits
@@ -102,13 +103,13 @@ export function ModelProvidersSection({ inherits, onError }: { inherits: boolean
             : 'Add a provider pi knows with its key, or your own AI gateway as a custom provider. Its key is saved here and never shows again. Agents reach their models through the webapp and never see a key.'
         }
       />
-      {!inherits && <p className="flows-note">This project uses only the providers added here, each with its key saved here.</p>}
+      {!inherits && <p className="flows-note">{uiText('This project uses only the providers added here, each with its key saved here.')}</p>}
       {providers?.workerError && <p className="panel-warning">{providers.workerError}</p>}
       {/* With a single model, it is the default, and needn't show. */}
       {models && models.models.length > 1 && (
         <>
           <SettingsHead
-            title="Default model"
+            title={uiText('Default model')}
             level={3}
             id="default-model"
             lead="What agents of processes without a model of their own use."
@@ -120,7 +121,7 @@ export function ModelProvidersSection({ inherits, onError }: { inherits: boolean
           {offersClaude(models) && claudeModels(models).length > 0 && (
             <>
               <SettingsHead
-                title="Default model for Claude Code"
+                title={uiText('Default model for Claude Code')}
                 level={3}
                 id="claude-default-model"
                 lead="What agents running with Claude Code use without a model of their own."
@@ -140,9 +141,9 @@ export function ModelProvidersSection({ inherits, onError }: { inherits: boolean
           )}
         </>
       )}
-      <SettingsHead title="Added here" level={3} action={providers && providers.providers.length > 0 && add} />
+      <SettingsHead title={uiText('Added here')} level={3} action={providers && providers.providers.length > 0 && add} />
       {providers === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : providers.providers.length > 0 ? (
         <ul className="flow-list key-list">
           {providers.providers.map((p) => (
@@ -152,10 +153,10 @@ export function ModelProvidersSection({ inherits, onError }: { inherits: boolean
       ) : (
         <SettingsEmpty action={add}>
           {!inherits
-            ? "None yet, so agents can't run until a provider is added. Add one to pick its models and keep its key here."
+            ? uiText('None yet, so agents can\'t run until a provider is added. Add one to pick its models and keep its key here.')
             : models === null || models.models.length > 0
-              ? "None yet, so agents use the worker's own providers below. Add one to pick its models and keep its key here."
-              : "None yet, and the worker offers no model of its own, so agents can't run until a provider is added."}
+              ? uiText('None yet, so agents use the worker\'s own providers below. Add one to pick its models and keep its key here.')
+              : uiText('None yet, and the worker offers no model of its own, so agents can\'t run until a provider is added.')}
         </SettingsEmpty>
       )}
       {inherits && <WorkerKeys onError={onError} />}
@@ -183,12 +184,12 @@ function apiLabel(api?: string): string {
 // Where a provider's key comes from, said on its row.
 function providerKeyStatus(p: ModelProvider): { text: string; missing: boolean } {
   if (p.keySource === 'saved') {
-    return { text: `Key saved here, …${p.hint ?? ''} · ${formatTime(p.updatedAt)}`, missing: false }
+    return { text: uiText('Key saved here, …{1} · {2}', [p.hint ?? '', formatTime(p.updatedAt)]), missing: false }
   }
   if (p.envSet === false) {
-    return { text: `Set ${p.env} in the webapp’s environment: its models fail until then`, missing: true }
+    return { text: uiText('Set {1} in the webapp’s environment: its models fail until then', [p.env]), missing: true }
   }
-  return { text: `Key from ${p.env} in the webapp’s environment`, missing: false }
+  return { text: uiText('Key from {1} in the webapp’s environment', [p.env]), missing: false }
 }
 
 function ProviderItem({ provider: p, onEdit, onRemove }: { provider: ModelProvider; onEdit: () => void; onRemove: () => void }) {
@@ -207,13 +208,13 @@ function ProviderItem({ provider: p, onEdit, onRemove }: { provider: ModelProvid
           </span>
         </span>
         <span className="provider-models flows-note" title={p.models.join('\n')}>
-          {p.models.length === 1 ? '1 model' : `${p.models.length} models`}
+          {p.models.length === 1 ? uiText('1 model') : uiText('{1} models', [p.models.length])}
         </span>
         <button type="button" onClick={onEdit}>
-          Edit
+          {uiText('Edit')}
         </button>
         <button type="button" className="danger" onClick={onRemove}>
-          Remove
+          {uiText('Remove')}
         </button>
       </div>
     </li>
@@ -343,35 +344,35 @@ function ProviderDialog({
     >
       <header className="panel-header">
         <h2>{title}</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       {picked === null ? (
         <div className="provider-body">
-          {catalog === null && !error && <p className="flows-note">Loading…</p>}
+          {catalog === null && !error && <p className="flows-note">{uiText('Loading…')}</p>}
           <div className="provider-choices">
             {catalog
               ?.filter((c) => !added.some((a) => a.id === c.id))
               .map((c) => (
                 <button key={c.id} type="button" className="provider-choice" onClick={() => setPicked(c.id)}>
                   <span className="flow-card-name">{c.name}</span>
-                  <span className="flows-note">{c.models.length} models</span>
+                  <span className="flows-note">{c.models.length}{' '}{uiText('models')}</span>
                 </button>
               ))}
             <button type="button" className="provider-choice" onClick={() => setPicked('custom')}>
-              <span className="flow-card-name">Custom provider</span>
-              <span className="flows-note">Your own AI gateway, by its URL</span>
+              <span className="flow-card-name">{uiText('Custom provider')}</span>
+              <span className="flows-note">{uiText('Your own AI gateway, by its URL')}</span>
             </button>
           </div>
           {error && <p className="panel-warning">{error}</p>}
         </div>
       ) : (
         <form className="provider-body" onSubmit={save}>
-          {added.some((a) => a.id === picked) && !provider && <p className="panel-warning">It is added already.</p>}
+          {added.some((a) => a.id === picked) && !provider && <p className="panel-warning">{uiText('It is added already.')}</p>}
           {replaced > 0 && (
             <p className="panel-warning">
-              The worker's own pi config has {replaced === 1 ? 'a model' : `${replaced} models`} of {known!.id}, which this
+              The worker's own pi config has {replaced === 1 ? 'a model' : uiText('{1} models', [replaced])} of {known!.id}, which this
               replaces: processes using {replaced === 1 ? 'it' : 'them'} need one picked here. To reach your own gateway
               instead, add a custom provider.
             </p>
@@ -379,11 +380,11 @@ function ProviderDialog({
           {custom && (
             <>
               <label className="panel-field">
-                <span>Name</span>
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Company gateway" autoFocus={!provider} />
+                <span>{uiText('Name')}</span>
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder={uiText('Company gateway')} autoFocus={!provider} />
               </label>
               <label className="panel-field">
-                <span>API it speaks</span>
+                <span>{uiText('API it speaks')}</span>
                 <select value={api} onChange={(e) => setApi(e.target.value)}>
                   {CUSTOM_APIS.map((a) => (
                     <option key={a.value} value={a.value}>
@@ -405,9 +406,9 @@ function ProviderDialog({
             </>
           )}
           <div className="panel-field">
-            <span>Key</span>
+            <span>{uiText('Key')}</span>
             {inherits && (
-              <div className="segmented" role="radiogroup" aria-label="Where the key comes from">
+              <div className="segmented" role="radiogroup" aria-label={uiText('Where the key comes from')}>
                 {(
                   [
                     ['saved', 'Save it here'],
@@ -440,8 +441,8 @@ function ProviderDialog({
                 data-1p-ignore
                 data-lpignore="true"
                 spellCheck={false}
-                aria-label="Key"
-                placeholder={keptKey ? `Saved, …${provider?.hint ?? ''}; paste to replace it` : 'Paste the key'}
+                aria-label={uiText('Key')}
+                placeholder={keptKey ? uiText('Saved, …{1}; paste to replace it', [provider?.hint ?? '']) : uiText('Paste the key')}
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
               />
@@ -450,7 +451,7 @@ function ProviderDialog({
                 <input
                   className="key-env"
                   spellCheck={false}
-                  aria-label="Variable"
+                  aria-label={uiText('Variable')}
                   placeholder={defaultEnv || 'COMPANY_GATEWAY_API_KEY'}
                   value={env}
                   onChange={(e) => setEnv(e.target.value.toUpperCase())}
@@ -469,10 +470,10 @@ function ProviderDialog({
           {custom ? (
             <label className="panel-field">
               <span className="provider-models-label">
-                Models, by their IDs, one per line
+                {uiText('Models, by their IDs, one per line')}
                 {api !== 'bedrock-converse-stream' && (
                   <button type="button" onClick={fetchModels} disabled={fetching || !baseUrl.trim()}>
-                    {fetching ? 'Asking…' : 'Ask the provider'}
+                    {fetching ? uiText('Asking…') : uiText('Ask the provider')}
                   </button>
                 )}
               </span>
@@ -492,14 +493,14 @@ function ProviderDialog({
           <div className="review-actions">
             {!provider && (
               <button type="button" onClick={() => setPicked(null)}>
-                Back
+                {uiText('Back')}
               </button>
             )}
             <button type="button" onClick={onClose}>
-              Cancel
+              {uiText('Cancel')}
             </button>
             <button type="submit" disabled={saving || ids.length === 0}>
-              {saving ? 'Saving…' : provider ? 'Save' : 'Add provider'}
+              {saving ? uiText('Saving…') : provider ? uiText('Save') : uiText('Add provider')}
             </button>
           </div>
         </form>
@@ -520,7 +521,7 @@ function CatalogPicker({ models, picked, onChange }: { models: CatalogModel[]; p
   return (
     <div className="panel-field">
       <span className="provider-models-label">
-        Models agents may use · {picked.length} picked
+        {uiText('Models agents may use ·')}{' '}{picked.length}{' '}{uiText('picked')}
         <button
           type="button"
           disabled={shown.length === 0}
@@ -528,10 +529,10 @@ function CatalogPicker({ models, picked, onChange }: { models: CatalogModel[]; p
             onChange(allShown ? picked.filter((p) => !shown.some((m) => m.id === p)) : [...new Set([...picked, ...shown.map((m) => m.id)])])
           }
         >
-          {allShown ? 'Untick these' : 'Tick these'}
+          {allShown ? uiText('Untick these') : uiText('Tick these')}
         </button>
       </span>
-      <input type="search" placeholder="Find a model" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <input type="search" placeholder={uiText('Find a model')} value={search} onChange={(e) => setSearch(e.target.value)} />
       <ul className="provider-model-list">
         {shown.map((m) => (
           <li key={m.id}>
@@ -540,13 +541,13 @@ function CatalogPicker({ models, picked, onChange }: { models: CatalogModel[]; p
               <span className="provider-model-name">{m.name}</span>
               <span className="flows-note">
                 {m.id} · {formatTokens(m.contextWindow)}
-                {m.reasoning ? ' · thinks' : ''}
-                {m.input?.includes('image') ? ' · sees images' : ''}
+                {m.reasoning ? uiText(' · thinks') : ''}
+                {m.input?.includes('image') ? uiText(' · sees images') : ''}
               </span>
             </label>
           </li>
         ))}
-        {shown.length === 0 && <li className="flows-note">No model matches.</li>}
+        {shown.length === 0 && <li className="flows-note">{uiText('No model matches.')}</li>}
       </ul>
     </div>
   )
@@ -574,9 +575,9 @@ function WorkerKeys({ onError }: { onError: (err: unknown) => void }) {
   const [confirm, confirmDialog] = useConfirm()
   const remove = async (env: string) => {
     const yes = await confirm({
-      title: `Remove the key in ${env}?`,
+      title: uiText('Remove the key in {1}?', [env]),
       message: <p>Agents reach its provider with the webapp's environment's key then, if it has one. This can't be undone.</p>,
-      confirm: 'Remove',
+      confirm: uiText('Remove'),
     })
     if (!yes) return
     try {
@@ -594,7 +595,7 @@ function WorkerKeys({ onError }: { onError: (err: unknown) => void }) {
     <div className="worker-keys">
       {confirmDialog}
       <SettingsHead
-        title="From the worker's pi config"
+        title={uiText('From the worker\'s pi config')}
         level={3}
         lead="Providers the worker's own models.json and settings.json name that aren't added above, and the keys they read."
         more="Agents reach these models through the webapp too, which holds their keys. A key saved here is used over the one in the webapp's environment."
@@ -646,7 +647,7 @@ function KeyItem({
         <span className="key-provider">
           <span className="flow-card-name key-env">{k.env}</span>
           <span className="flows-note">
-            {unused ? 'No model the worker offers reads it' : `For ${k.providers.join(', ')}`}
+            {unused ? uiText('No model the worker offers reads it') : uiText('For {1}', [k.providers.join(', ')])}
           </span>
           <span className={`key-status${!k.saved && !k.set ? ' missing' : ''}`}>{keyStatus(k)}</span>
         </span>
@@ -658,19 +659,19 @@ function KeyItem({
               data-1p-ignore
               data-lpignore="true"
               spellCheck={false}
-              placeholder={k.saved || k.set ? 'Replace the key' : 'Paste the key'}
-              aria-label={`Key for ${k.env}`}
+              placeholder={k.saved || k.set ? uiText('Replace the key') : uiText('Paste the key')}
+              aria-label={uiText('Key for {1}', [k.env])}
               value={key}
               onChange={(e) => setKey(e.target.value)}
             />
             <button type="submit" disabled={!key.trim()}>
-              Save
+              {uiText('Save')}
             </button>
           </>
         )}
         {k.saved && (
           <button type="button" className="danger" onClick={onRemove}>
-            Remove
+            {uiText('Remove')}
           </button>
         )}
       </form>

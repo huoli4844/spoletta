@@ -1,3 +1,4 @@
+import { uiText } from './i18n.ts'
 // Keyboard shortcuts: every key the app and its boards answer, in one list.
 // The pages handle them through it (useShortcuts in Keyboard.tsx), the
 // command palette shows each action's keys from it, and `?` lists it whole,
@@ -43,12 +44,12 @@ export type Combo = { key?: string; code?: string; mod?: boolean; shift?: boolea
 export type Scope = 'anywhere' | 'list' | 'board' | 'find' | 'note' | 'palette'
 
 export const SCOPES: { id: Scope; title: string }[] = [
-  { id: 'anywhere', title: 'Anywhere' },
-  { id: 'list', title: 'On the home page' },
-  { id: 'board', title: 'On a board' },
-  { id: 'find', title: 'Finding on a board' },
-  { id: 'note', title: 'Writing a note' },
-  { id: 'palette', title: 'In the command palette' },
+  { id: 'anywhere', title: uiText('Anywhere') },
+  { id: 'list', title: uiText('On the home page') },
+  { id: 'board', title: uiText('On a board') },
+  { id: 'find', title: uiText('Finding on a board') },
+  { id: 'note', title: uiText('Writing a note') },
+  { id: 'palette', title: uiText('In the command palette') },
 ]
 
 export type Shortcut = {
@@ -64,69 +65,69 @@ export const SHORTCUTS: Shortcut[] = [
   {
     id: 'palette',
     scope: 'anywhere',
-    label: 'Open the command palette: go to a flow, a run, a page or a setting, or do something on the board',
+    label: uiText('Open the command palette: go to a flow, a run, a page or a setting, or do something on the board'),
     combos: [{ key: 'k', mod: true }],
     everywhere: true,
   },
-  { id: 'sheet', scope: 'anywhere', label: 'Show these shortcuts', combos: [{ key: '?' }] },
+  { id: 'sheet', scope: 'anywhere', label: uiText('Show these shortcuts'), combos: [{ key: '?' }] },
   {
     id: 'search',
     scope: 'list',
-    label: 'Find a flow, task board, procedure or struct by name or tag; Enter opens the first found',
+    label: uiText('Find a flow, task board, procedure or struct by name or tag; Enter opens the first found'),
     combos: [{ key: '/' }],
   },
-  { id: 'newItem', scope: 'list', label: 'Make a flow, task board, procedure or struct', combos: [{ key: 'n' }] },
+  { id: 'newItem', scope: 'list', label: uiText('Make a flow, task board, procedure or struct'), combos: [{ key: 'n' }] },
   {
     id: 'find',
     scope: 'board',
-    label: 'Find a process, object or state by name, on this board and those inside it',
+    label: uiText('Find a process, object or state by name, on this board and those inside it'),
     combos: [{ key: 'f', mod: true }],
   },
-  { id: 'save', scope: 'board', label: 'Save the board as a version', combos: [{ key: 's', mod: true }] },
-  { id: 'run', scope: 'board', label: 'Run the board as it is', combos: [{ key: 'Enter', mod: true }] },
-  { id: 'undo', scope: 'board', label: 'Undo the latest change to the board', combos: [{ key: 'z', mod: true }] },
-  { id: 'redo', scope: 'board', label: 'Redo the change undone', combos: [{ key: 'z', mod: true, shift: true }] },
+  { id: 'save', scope: 'board', label: uiText('Save the board as a version'), combos: [{ key: 's', mod: true }] },
+  { id: 'run', scope: 'board', label: uiText('Run the board as it is'), combos: [{ key: 'Enter', mod: true }] },
+  { id: 'undo', scope: 'board', label: uiText('Undo the latest change to the board'), combos: [{ key: 'z', mod: true }] },
+  { id: 'redo', scope: 'board', label: uiText('Redo the change undone'), combos: [{ key: 'z', mod: true, shift: true }] },
   {
     id: 'copy',
     scope: 'board',
-    label: 'Copy the selected processes and objects, with what is inside them',
+    label: uiText('Copy the selected processes and objects, with what is inside them'),
     combos: [{ key: 'c', mod: true }],
   },
   {
     id: 'paste',
     scope: 'board',
-    label: 'Paste what was copied where the pointer is, on this board or one of another flow',
+    label: uiText('Paste what was copied where the pointer is, on this board or one of another flow'),
     combos: [{ key: 'v', mod: true }],
   },
   {
     id: 'duplicate',
     scope: 'board',
-    label: 'Duplicate the selection, with the links between what is selected',
+    label: uiText('Duplicate the selection, with the links between what is selected'),
     combos: [{ key: 'd', mod: true }],
   },
-  { id: 'selectAll', scope: 'board', label: 'Select every process and object on the board', combos: [{ key: 'a', mod: true }] },
-  { id: 'delete', scope: 'board', label: 'Delete the selection', combos: [{ key: 'Delete' }, { key: 'Backspace' }] },
-  { id: 'fit', scope: 'board', label: 'Zoom to fit the board', combos: [{ code: 'Digit1', shift: true }] },
-  { id: 'close', scope: 'board', label: 'Close the open panel, menu or box', combos: [{ key: 'Escape' }] },
-  { id: 'addNote', scope: 'board', label: 'Add a note where the pointer is, to write on the board', combos: [{ key: 'n' }] },
-  { id: 'findNext', scope: 'find', label: 'Go to the next match, entering the board it is on', combos: [{ key: 'Enter' }] },
-  { id: 'findPrevious', scope: 'find', label: 'Go to the match before', combos: [{ key: 'Enter', shift: true }] },
-  { id: 'findClose', scope: 'find', label: 'Stop finding', combos: [{ key: 'Escape' }] },
+  { id: 'selectAll', scope: 'board', label: uiText('Select every process and object on the board'), combos: [{ key: 'a', mod: true }] },
+  { id: 'delete', scope: 'board', label: uiText('Delete the selection'), combos: [{ key: 'Delete' }, { key: 'Backspace' }] },
+  { id: 'fit', scope: 'board', label: uiText('Zoom to fit the board'), combos: [{ code: 'Digit1', shift: true }] },
+  { id: 'close', scope: 'board', label: uiText('Close the open panel, menu or box'), combos: [{ key: 'Escape' }] },
+  { id: 'addNote', scope: 'board', label: uiText('Add a note where the pointer is, to write on the board'), combos: [{ key: 'n' }] },
+  { id: 'findNext', scope: 'find', label: uiText('Go to the next match, entering the board it is on'), combos: [{ key: 'Enter' }] },
+  { id: 'findPrevious', scope: 'find', label: uiText('Go to the match before'), combos: [{ key: 'Enter', shift: true }] },
+  { id: 'findClose', scope: 'find', label: uiText('Stop finding'), combos: [{ key: 'Escape' }] },
   {
     id: 'noteDone',
     scope: 'note',
-    label: 'Stop writing, keeping what is written',
+    label: uiText('Stop writing, keeping what is written'),
     combos: [{ key: 'Escape' }, { key: 'Enter', mod: true }],
   },
-  { id: 'paletteMove', scope: 'palette', label: 'Move through what it lists', combos: [{ key: 'ArrowDown' }, { key: 'ArrowUp' }] },
-  { id: 'palettePick', scope: 'palette', label: 'Open or do what is picked', combos: [{ key: 'Enter' }] },
+  { id: 'paletteMove', scope: 'palette', label: uiText('Move through what it lists'), combos: [{ key: 'ArrowDown' }, { key: 'ArrowUp' }] },
+  { id: 'palettePick', scope: 'palette', label: uiText('Open or do what is picked'), combos: [{ key: 'Enter' }] },
   {
     id: 'paletteBack',
     scope: 'palette',
-    label: 'Back from a list of choices, such as the run to compare with',
+    label: uiText('Back from a list of choices, such as the run to compare with'),
     combos: [{ key: 'Backspace' }],
   },
-  { id: 'paletteClose', scope: 'palette', label: 'Close it', combos: [{ key: 'Escape' }] },
+  { id: 'paletteClose', scope: 'palette', label: uiText('Close it'), combos: [{ key: 'Escape' }] },
 ]
 
 export const shortcut = (id: ShortcutId): Shortcut => SHORTCUTS.find((s) => s.id === id)!
@@ -171,7 +172,7 @@ const KEY_NAMES: Record<string, [mac: string, other: string]> = {
   Enter: ['↵', 'Enter'],
   Escape: ['Esc', 'Esc'],
   Backspace: ['⌫', 'Backspace'],
-  Delete: ['⌦', 'Delete'],
+  Delete: ['⌦', uiText('Delete')],
   ArrowUp: ['↑', '↑'],
   ArrowDown: ['↓', '↓'],
 }

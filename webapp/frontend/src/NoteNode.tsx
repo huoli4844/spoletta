@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Handle, NodeResizer, NodeToolbar, Position, type Node, type NodeProps } from '@xyflow/react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { useBoardActions } from './actions'
 import { inProject, NOTE_COLOURS, type NoteColour } from './api'
 import { TrashIcon } from './icons'
@@ -130,11 +132,11 @@ export default function NoteNode({ id, data, selected }: NodeProps<NoteNodeType>
             />
           ))}
           {data.pointing && (
-            <button className="note-tool" title="Point at nothing" onClick={() => actions.pointNote(id, null)}>
+            <button className="note-tool" title={uiText('Point at nothing')} onClick={() => actions.pointNote(id, null)}>
               Unlink
             </button>
           )}
-          <button className="note-tool" title="Delete the note" aria-label="Delete the note" onClick={() => actions.remove(id)}>
+          <button className="note-tool" title={uiText('Delete the note')} aria-label={uiText('Delete the note')} onClick={() => actions.remove(id)}>
             <TrashIcon />
           </button>
         </NodeToolbar>
@@ -152,7 +154,7 @@ export default function NoteNode({ id, data, selected }: NodeProps<NoteNodeType>
           className="note-text nodrag nowheel"
           value={text}
           placeholder={`Write in Markdown; ${shortcutText('noteDone', MAC)} when done`}
-          aria-label="Note"
+          aria-label={uiText('Note')}
           onChange={(e) => {
             const value = e.target.value
             setText(value)
@@ -161,7 +163,7 @@ export default function NoteNode({ id, data, selected }: NodeProps<NoteNodeType>
           }}
           onBlur={stop}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing || shortcutOf(e, ['noteDone'], MAC, false) === null) return
+            if (composing(e.nativeEvent) || shortcutOf(e, ['noteDone'], MAC, false) === null) return
             e.preventDefault()
             e.stopPropagation()
             ref.current?.blur()

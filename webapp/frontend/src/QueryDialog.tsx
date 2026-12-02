@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { listSharedRecords, previewQuery, type LinkQuery, type QueryPreview } from './api'
 import { currentProject, projectKey } from './address'
 import { cellText } from './FlowData'
@@ -157,14 +158,14 @@ export default function QueryDialog({
         <h2>
           {process} looks up stored {q.object}
         </h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       <div className="query-dialog-fields">
         {q.shared && (
           <div className="query-dialog-search">
-            <span>Search</span>
+            <span>{uiText('Search')}</span>
             <QueryBar
               facets={facets}
               query={draft.search ?? ''}
@@ -179,7 +180,7 @@ export default function QueryDialog({
         )}
         <div className="panel-row">
           <label className="panel-field">
-            Most like
+            {uiText('Most like')}
             <input
               type="text"
               value={draft.like ?? ''}
@@ -189,7 +190,7 @@ export default function QueryDialog({
             />
           </label>
           <label className="panel-field">
-            Where
+            {uiText('Where')}
             <input
               type="text"
               value={draft.where ?? ''}
@@ -200,8 +201,8 @@ export default function QueryDialog({
           </label>
         </div>
         <div className="panel-row query-dialog-choices">
-          <select aria-label="In which state" value={draft.state ?? ''} onChange={(e) => set({ state: e.target.value || undefined })}>
-            <option value="">In any state</option>
+          <select aria-label={uiText('In which state')} value={draft.state ?? ''} onChange={(e) => set({ state: e.target.value || undefined })}>
+            <option value="">{uiText('In any state')}</option>
             {q.states.map((s) => (
               <option key={s} value={s}>
                 In {s}
@@ -209,13 +210,13 @@ export default function QueryDialog({
             ))}
           </select>
           {!ranked && (
-            <select aria-label="Which first" value={draft.oldest ? 'oldest' : 'newest'} onChange={(e) => set({ oldest: e.target.value === 'oldest' || undefined })}>
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
+            <select aria-label={uiText('Which first')} value={draft.oldest ? 'oldest' : 'newest'} onChange={(e) => set({ oldest: e.target.value === 'oldest' || undefined })}>
+              <option value="newest">{uiText('Newest first')}</option>
+              <option value="oldest">{uiText('Oldest first')}</option>
             </select>
           )}
           <label className="query-dialog-limit">
-            At most
+            {uiText('At most')}
             <input
               type="number"
               min={1}
@@ -257,8 +258,8 @@ export default function QueryDialog({
               <thead>
                 <tr>
                   <th>#</th>
-                  {ids && <th>Record</th>}
-                  <th>State</th>
+                  {ids && <th>{uiText('Record')}</th>}
+                  <th>{uiText('State')}</th>
                   {ranked && <th>Shares</th>}
                   {fields.map((f) => (
                     <th key={f}>{f}</th>
@@ -270,7 +271,7 @@ export default function QueryDialog({
                   <tr key={r.id ?? `#${i}`}>
                     <td className="data-started">{i + 1}</td>
                     {ids && <td>{r.id}</td>}
-                    <td>{r.state || <span className="data-started">no state</span>}</td>
+                    <td>{r.state || <span className="data-started">{uiText('no state')}</span>}</td>
                     {ranked && <td className="query-dialog-words">{r.words?.join(' ')}</td>}
                     {fields.map((f) => {
                       const v = isFields(r.content) ? r.content[f] : undefined
@@ -296,7 +297,7 @@ export default function QueryDialog({
         )}
       </div>
       <div className="review-actions">
-        <button onClick={onClose}>Cancel</button>
+        <button onClick={onClose}>{uiText('Cancel')}</button>
         <button
           onClick={() => {
             const now = cleaned(q.query ?? {})
@@ -307,7 +308,7 @@ export default function QueryDialog({
           }}
           disabled={Boolean(preview?.problem)}
         >
-          Save
+          {uiText('Save')}
         </button>
       </div>
     </dialog>

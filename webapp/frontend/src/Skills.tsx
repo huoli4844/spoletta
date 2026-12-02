@@ -13,6 +13,8 @@ import {
   type SkillKind,
   type Team,
 } from './api'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { useMe } from './Account'
 import { PlusIcon } from './icons'
 import { OwnerPicker } from './Owner'
@@ -42,7 +44,7 @@ export function SkillsSection({ readOnly = false, onError }: { readOnly?: boolea
 
 const WORDS: Record<SkillKind, { title: string; one: string; lead: ReactNode; more: ReactNode; empty: ReactNode } & Record<'content' | 'contentPlaceholder' | 'description', string>> = {
   skill: {
-    title: 'Skills',
+    title: uiText('Skills'),
     one: 'skill',
     lead: 'Instructions for a kind of work, which an agent reads once its task calls for them.',
     more: 'An agent process picks the skills it is given; the agent sees each one’s description and loads the rest when it applies.',
@@ -127,7 +129,7 @@ function SkillList({
     const yes = await confirm({
       title: `Delete the ${words.one} ${s.name}?`,
       message: <p>{uses} This can't be undone.</p>,
-      confirm: 'Delete',
+      confirm: uiText('Delete'),
     })
     if (!yes) return
     try {
@@ -149,7 +151,7 @@ function SkillList({
 
   const add = !readOnly && (
     <button type="button" className="settings-new" onClick={() => setEditing('new')}>
-      <PlusIcon /> New {words.one}
+      <PlusIcon />{' '}{uiText('New')}{' '}{words.one}
     </button>
   )
   return (
@@ -162,7 +164,7 @@ function SkillList({
       />
       {editing === 'new' && <SkillEditor kind={kind} me={me} teams={teams} onSave={save} onCancel={() => setEditing(null)} />}
       {items === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : items.length === 0 ? (
         editing !== 'new' && (
           <SettingsEmpty action={add}>{readOnly ? `None you see in this project.` : words.empty}</SettingsEmpty>
@@ -192,15 +194,15 @@ function SkillList({
                       aria-expanded={reading === s.id}
                       onClick={() => setReading(reading === s.id ? null : s.id)}
                     >
-                      {reading === s.id ? 'Hide' : 'Read'}
+                      {reading === s.id ? uiText('Hide') : 'Read'}
                     </button>
                   ) : (
                     <>
                       <button type="button" onClick={() => setEditing(s.id)}>
-                        Edit
+                        {uiText('Edit')}
                       </button>
                       <button type="button" className="danger" onClick={() => remove(s)}>
-                        Delete
+                        {uiText('Delete')}
                       </button>
                     </>
                   )}
@@ -255,10 +257,10 @@ function SkillEditor({
   }
 
   return (
-    <form className="skill-editor" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+    <form className="skill-editor" onSubmit={submit} onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onCancel()}>
       <div className="panel-row">
         <label className="panel-field">
-          <span>Name</span>
+          <span>{uiText('Name')}</span>
           <input
             autoFocus
             value={name}
@@ -277,7 +279,7 @@ function SkillEditor({
         )}
       </div>
       <label className="panel-field">
-        <span>Description{kind === 'command' && ' (optional)'}</span>
+        <span>{uiText('Description')}{kind === 'command' && ' (optional)'}</span>
         <input value={description} placeholder={words.description} maxLength={1024} onChange={(e) => setDescription(e.target.value)} />
       </label>
       <label className="panel-field">
@@ -285,7 +287,7 @@ function SkillEditor({
         <textarea rows={10} value={content} placeholder={words.contentPlaceholder} spellCheck={false} onChange={(e) => setContent(e.target.value)} />
       </label>
       <label className="panel-field skill-owner">
-        <span>Who sees it</span>
+        <span>{uiText('Who sees it')}</span>
         {me?.user ? (
           <>
             <OwnerPicker
@@ -309,10 +311,10 @@ function SkillEditor({
       </label>
       <div className="skill-actions">
         <button type="submit" className="skills-new" disabled={!ready || saving}>
-          {initial ? 'Save' : `Add ${words.one}`}
+          {initial ? uiText('Save') : uiText('Add {1}', [words.one])}
         </button>
         <button type="button" onClick={onCancel}>
-          Cancel
+          {uiText('Cancel')}
         </button>
       </div>
     </form>
@@ -338,12 +340,12 @@ export function SkillPicker({
     <fieldset className="panel-field mcp-picker">
       <legend>
         <TabLink hash={pageHash('#/settings/skills')} title="Write and change skills in Settings, in a new tab">
-          Skills
+          {uiText('Skills')}
         </TabLink>
       </legend>
       {skills?.length === 0 && (
         <p className="panel-note">
-          None this flow may use.{' '}
+          {uiText('None this flow may use.')}{' '}
           {!readOnly && (
             <TabLink hash={pageHash('#/settings/skills')} title="Write skills in Settings, in a new tab">
               Write one in Settings
@@ -373,7 +375,7 @@ export function SkillPicker({
           </small>
           {!readOnly && (
             <button className="link-button" onClick={() => onChange(selected.filter((id) => !missing.includes(id)))}>
-              Drop
+              {uiText('Drop')}
             </button>
           )}
         </div>
@@ -491,6 +493,7 @@ export function PromptEditor({
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (composing(e.nativeEvent)) return
     if (!open) return
     switch (e.key) {
       case 'ArrowDown':

@@ -12,6 +12,8 @@ import {
   type CredentialFields,
   type Team,
 } from './api'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { configures, useMe } from './Account'
 import TabLink from './TabLink'
 import { PlusIcon } from './icons'
@@ -51,7 +53,7 @@ export function CredentialsSection({ onError }: { onError: (err: unknown) => voi
     const yes = await confirm({
       title: `Remove the credential ${c.name}?`,
       message: <p>Processes picking it fail to run until it is unpicked, and steps going lose it. This can't be undone.</p>,
-      confirm: 'Remove',
+      confirm: uiText('Remove'),
     })
     if (!yes) return
     try {
@@ -68,9 +70,9 @@ export function CredentialsSection({ onError }: { onError: (err: unknown) => voi
     </button>
   )
   return (
-    <section className="flow-section skills" aria-label="Credentials">
+    <section className="flow-section skills" aria-label={uiText('Credentials')}>
       <SettingsHead
-        title="Credentials"
+        title={uiText('Credentials')}
         lead="Services' secrets, such as a Jira token or an internal API's key, which scripts and agents call them with without seeing them."
         more={
           <>
@@ -84,7 +86,7 @@ export function CredentialsSection({ onError }: { onError: (err: unknown) => voi
       />
       {editing === 'new' && <CredentialEditor teams={teams} signIn={!!me?.user} onSave={save} onCancel={() => setEditing(null)} />}
       {items === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : items.length === 0 ? (
         editing !== 'new' && (
           <SettingsEmpty action={add}>
@@ -113,10 +115,10 @@ export function CredentialsSection({ onError }: { onError: (err: unknown) => voi
                     </span>
                   </span>
                   <button type="button" onClick={() => setEditing(c.id)}>
-                    Edit
+                    {uiText('Edit')}
                   </button>
                   <button type="button" className="danger" onClick={() => remove(c)}>
-                    Remove
+                    {uiText('Remove')}
                   </button>
                 </div>
               </li>
@@ -215,10 +217,10 @@ function CredentialEditor({
   }
 
   return (
-    <form className="skill-editor" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+    <form className="skill-editor" onSubmit={submit} onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onCancel()}>
       <div className="panel-row">
         <label className="panel-field">
-          <span>Name</span>
+          <span>{uiText('Name')}</span>
           <input autoFocus value={name} placeholder="Jira" onChange={(e) => setName(e.target.value)} />
           <small className="panel-note">
             {variableOf(name) ? (
@@ -253,10 +255,10 @@ function CredentialEditor({
           <>
             <label className="panel-field">
               <span>Header</span>
-              <input value={header} placeholder="Authorization" spellCheck={false} onChange={(e) => setHeader(e.target.value)} />
+              <input value={header} placeholder={uiText('Authorization')} spellCheck={false} onChange={(e) => setHeader(e.target.value)} />
             </label>
             <label className="panel-field">
-              <span>Its value</span>
+              <span>{uiText('Its value')}</span>
               <input value={template} placeholder="Bearer {secret}" spellCheck={false} onChange={(e) => setTemplate(e.target.value)} />
               <small className="panel-note">
                 <code>{'{secret}'}</code> stands for the secret, such as <code>token {'{secret}'}</code>.
@@ -286,7 +288,7 @@ function CredentialEditor({
         </small>
       </label>
       <label className="panel-field">
-        <span>Secret</span>
+        <span>{uiText('Secret')}</span>
         <input
           type="password"
           autoComplete="off"
@@ -333,10 +335,10 @@ function CredentialEditor({
       </fieldset>
       <div className="skill-actions">
         <button type="submit" className="skills-new" disabled={!ready || saving}>
-          {initial ? 'Save' : 'Add credential'}
+          {initial ? uiText('Save') : uiText('Add credential')}
         </button>
         <button type="button" onClick={onCancel}>
-          Cancel
+          {uiText('Cancel')}
         </button>
       </div>
     </form>
@@ -366,17 +368,17 @@ export function CredentialPicker({
       <legend>
         {admin ? (
           <TabLink hash={pageHash('#/settings/credentials')} title="Add and change credentials in Settings, in a new tab">
-            Credentials
+            {uiText('Credentials')}
           </TabLink>
         ) : (
-          'Credentials'
+          uiText('Credentials')
         )}
       </legend>
       {credentials?.length === 0 && (
         <p className="panel-note">
           {admin ? (
             <>
-              None this flow may use.{' '}
+              {uiText('None this flow may use.')}{' '}
               {!readOnly && (
                 <TabLink hash={pageHash('#/settings/credentials')} title="Add credentials in Settings, in a new tab">
                   Add one in Settings
@@ -416,7 +418,7 @@ export function CredentialPicker({
           </small>
           {!readOnly && (
             <button className="link-button" onClick={() => onChange(selected.filter((id) => !missing.includes(id)))}>
-              Drop
+              {uiText('Drop')}
             </button>
           )}
         </div>

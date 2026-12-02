@@ -1,4 +1,5 @@
 import { useCallback, useId, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { uiText } from './i18n.ts'
 import { useMe } from './Account'
 
 // Help shown where and when it applies, rather than all at once: a guide
@@ -67,7 +68,7 @@ export function Hint({ id, className, children }: { id: string; className?: stri
   return (
     <div className={`hint-line${className ? ` ${className}` : ''}`} role="note">
       <div className="hint-text">{children}</div>
-      <button type="button" className="hint-hide" onClick={() => hide(id)} aria-label="Hide this hint" title="Hide this hint; the board's menu shows hints again">
+      <button type="button" className="hint-hide" onClick={() => hide(id)} aria-label={uiText('Hide this hint')} title={uiText('Hide this hint; the board\'s menu shows hints again')}>
         ×
       </button>
     </div>
@@ -118,23 +119,21 @@ export function useHelp() {
 export function EmptyBoardGuide({ inner }: { inner: boolean }) {
   return (
     <Hint id={inner ? 'empty-inner-board' : 'empty-board'} className="board-guide">
-      <h3>{inner ? 'An empty flow process' : 'Start here'}</h3>
+      <h3>{inner ? uiText('An empty flow process') : uiText('Start here')}</h3>
       <ol>
         <li>
-          Drag a building block, such as an <strong>Agent</strong>, or a connector from the sidebar onto the canvas, or click it to add
-          one in the middle. Double-click the canvas to add a process, and Shift+double-click to add an object.
+          {uiText('Drag a building block, such as an agent, or a connector from the sidebar onto the canvas, or click it to add one in the middle. Double-click the canvas to add a process, and Shift+double-click to add an object.')}
         </li>
         <li>
           {inner
-            ? 'Connect this board’s start to the process it begins with; the objects the flow process takes come in at the start, and those it generates go out at the end.'
-            : 'Connect the start to the process a run begins with, such as a person filling in what the run works on, or to several to begin with them all at once.'}
+            ? uiText('Connect this board’s start to the process it begins with; the objects the flow process takes come in at the start, and those it generates go out at the end.')
+            : uiText('Connect the start to the process a run begins with, such as a person filling in what the run works on, or to several to begin with them all at once.')}
         </li>
         <li>
-          Processes connect through the objects they generate and take: drag from a process to the object it generates, and from an object
-          to the processes taking it. Right-click a node for more.
+          {uiText('Processes connect through the objects they generate and take: drag from a process to the object it generates, and from an object to the processes taking it. Right-click a node for more.')}
         </li>
       </ol>
-      {!inner && <p>Or start from a template, under New on the home page, or ask the assistant at the bottom right to draw it for you.</p>}
+      {!inner && <p>{uiText('Or start from a template, under New on the home page, or ask the assistant at the bottom right to draw it for you.')}</p>}
     </Hint>
   )
 }
@@ -143,8 +142,7 @@ export function EmptyBoardGuide({ inner }: { inner: boolean }) {
 export function BlocksHint() {
   return (
     <Hint id="blocks" className="panel-hint sidebar-hint">
-      Drag a block onto the canvas, or click it to add one in the middle. Double-click the canvas to add a process, and Shift+double-click
-      to add an object. Processes connect through the objects they generate and take; right-click a node for more.
+      {uiText('Drag a block onto the canvas, or click it to add one in the middle. Double-click the canvas to add a process, and Shift+double-click to add an object. Processes connect through the objects they generate and take; right-click a node for more.')}
     </Hint>
   )
 }
@@ -168,23 +166,17 @@ export function BoardTips({ tip }: { tip: BoardTip | null }) {
 const TIPS: Record<BoardTip, ReactNode> = {
   process: (
     <>
-      Double-click a process to edit it, and right-click it to rename it and more. Use + below it to add what comes next. Drag from an agent,
-      script or connector process, or a human one with a time limit, onto another process to run that one when it fails.
+      {uiText('Double-click a process to edit it, and right-click it to rename it and more. Use + below it to add what comes next. Drag from an agent, script or connector process, or a human one with a time limit, onto another process to run that one when it fails.')}
     </>
   ),
   object: (
     <>
-      Double-click an object to give it attributes, which agents generating it reply with as JSON, and right-click it to rename it, add
-      states and more. Unfold it
-      with its magnifier to build what it is made of: attributes and parts that are objects of their own, nested in what it holds. In its
-      settings, pick an object it specializes, whose fields it has too. Drag an object holding a reference, such as a pull request’s
-      ticket, onto a copy of the struct it refers to, to have that copy be the record it names.
+      {uiText("Double-click an object to give it attributes, which agents generating it reply with as JSON, and right-click it to rename it, add states and more. Unfold it with its magnifier to build what it is made of: attributes and parts that are objects of their own, nested in what it holds. In its settings, pick an object it specializes, whose fields it has too. Drag an object holding a reference, such as a pull request’s ticket, onto a copy of the struct it refers to, to have that copy be the record it names.")}
     </>
   ),
   note: (
     <>
-      Double-click a note to write in it, in Markdown. Pick its colour above it, size it from its corners, and drag the dot on its edge onto a
-      process or an object to point at it. No run reads notes; press N to add one where the pointer is.
+      {uiText('Double-click a note to write in it, in Markdown. Pick its colour above it, size it from its corners, and drag the dot on its edge onto a process or an object to point at it. No run reads notes; press N to add one where the pointer is.')}
     </>
   ),
   input: (
@@ -204,8 +196,7 @@ const TIPS: Record<BoardTip, ReactNode> = {
   ),
   connection: (
     <>
-      The process it leads to runs right after, or once it fails, instead. Press Delete to remove it; drag its segments to route it, and
-      double-click it to reset its route.
+      {uiText('The process it leads to runs right after, or once it fails, instead. Press Delete to remove it; drag its segments to route it, and double-click it to reset its route.')}
     </>
   ),
   reference: (
@@ -215,7 +206,7 @@ const TIPS: Record<BoardTip, ReactNode> = {
       of its own. Press Delete to remove the line; drag an object onto another to draw one.
     </>
   ),
-  state: <>Drop it on a process that takes the object in this state: the process runs when the object enters it.</>,
+  state: <>{uiText('Drop it on a process that takes the object in this state: the process runs when the object enters it.')}</>,
   several: (
     <>
       Cmd/Ctrl+C copies the selected processes, objects and notes, with what is inside them, and Cmd/Ctrl+V pastes them where the pointer is, on this

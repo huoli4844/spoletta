@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { getFlowSetup } from './api'
 
 // The flow as code: the flow alone as a setup file, in the YAML Export
@@ -36,9 +38,9 @@ export default function CodePanel({ flowId, onClose, onError }: { flowId: number
   }
 
   return (
-    <aside className="panel code-panel" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <aside className="panel code-panel" onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onClose()}>
       <header className="panel-header">
-        <h2>Code</h2>
+        <h2>{uiText('Code')}</h2>
         <button className="panel-close" onClick={onClose} aria-label="Close code">
           ×
         </button>
@@ -49,16 +51,16 @@ export default function CodePanel({ flowId, onClose, onError }: { flowId: number
       </p>
       <div className="opl-actions">
         <button className="panel-button" onClick={load}>
-          Refresh
+          {uiText('Refresh')}
         </button>
         <button className="panel-button" onClick={copy} disabled={setup === null}>
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? uiText('Copied') : uiText('Copy')}
         </button>
         <button className="panel-button" onClick={download} disabled={setup === null}>
-          Download
+          {uiText('Download')}
         </button>
       </div>
-      {setup === null ? <p className="panel-note">Loading…</p> : <pre className="code-text">{setup.text}</pre>}
+      {setup === null ? <p className="panel-note">{uiText('Loading…')}</p> : <pre className="code-text">{setup.text}</pre>}
     </aside>
   )
 }

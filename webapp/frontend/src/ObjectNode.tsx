@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { Handle, Position, useNodeConnections, useStore, useUpdateNodeInternals, type Node, type NodeProps } from '@xyflow/react'
+import { uiText } from './i18n.ts'
 import { StructFlowsContext, useBoardActions } from './actions'
 import { pickStates, type ObjectAttribute, type ObjectFollow, type ObjectPick, type ObjectState, type Relation } from './api'
 import { AggregationIcon, DatabaseIcon, ExhibitionIcon, GearIcon, HumanIcon, ObjectIcon, TrashIcon, ZoomInIcon } from './icons'
@@ -123,7 +124,7 @@ export default function ObjectNode({ id, data, selected, width }: NodeProps<Obje
               ? 'Shared: every flow using it reads and writes one store of records. Click to show them'
               : 'Persistent: runs store what they generate it with. Click to show what they stored'
           }
-          aria-label={data.shared ? 'Show its records' : 'Show what runs stored'}
+          aria-label={data.shared ? uiText('Show its records') : uiText('Show what runs stored')}
           onClick={() => actions.openRecords(id)}
         >
           <DatabaseIcon />
@@ -137,7 +138,7 @@ export default function ObjectNode({ id, data, selected, width }: NodeProps<Obje
           {data.editing ? (
             <NameInput
               initial={data.name}
-              placeholder="Object name"
+              placeholder={uiText('Object name')}
               onCommit={(name) => actions.commitName(id, name)}
               onCancel={() => actions.cancelName(id)}
             />
@@ -145,19 +146,19 @@ export default function ObjectNode({ id, data, selected, width }: NodeProps<Obje
             <>
               <span className="node-name">{data.name}</span>
               <Subtitle
-                status={data.activeState ? `In state ${data.activeState}` : data.status === 'done' ? 'Generated' : undefined}
+                status={data.activeState ? uiText('In state {1}', [data.activeState]) : data.status === 'done' ? uiText('Generated') : undefined}
                 text={
                   data.human
-                    ? 'Person'
+                    ? uiText('Person')
                     : data.copied && !data.owned
                       ? `${data.many && !data.boundary ? 'List · ' : ''}${fromText(structs, data)}${data.pick ? ` · each run: ${pickText(data.pick)}` : ''}${data.follows ? ` · each run: the record its ${data.follows.attribute} names` : ''}`
                       : data.general
                       ? `${data.many && !data.boundary ? 'List of ' : ''}${data.general}`
                       : !data.many
-                      ? 'Object'
+                      ? uiText('Object')
                       : data.boundary
-                        ? 'One item of the list'
-                        : 'List of items'
+                        ? uiText('One item of the list')
+                        : uiText('List of items')
                 }
               />
             </>
@@ -166,16 +167,16 @@ export default function ObjectNode({ id, data, selected, width }: NodeProps<Obje
         {!draft && (
           <span className="node-buttons nodrag">
             {!data.human && !data.root && (
-              <button title="Unfold: what it is made of and what it specializes" aria-label="Unfold" onClick={() => actions.zoomIn(id)}>
+              <button title="Unfold: what it is made of and what it specializes" aria-label={uiText('Unfold')} onClick={() => actions.zoomIn(id)}>
                 <ZoomInIcon />
               </button>
             )}
-            <button title="Settings" aria-label="Settings" onClick={() => actions.openPanel(id)}>
+            <button title={uiText('Settings')} aria-label={uiText('Settings')} onClick={() => actions.openPanel(id)}>
               <GearIcon />
             </button>
             <button
-              title="Delete"
-              aria-label="Delete"
+              title={uiText('Delete')}
+              aria-label={uiText('Delete')}
               disabled={!actions.editable || !!data.boundary || !!data.fixed}
               onClick={() => actions.remove(id)}
             >
@@ -193,7 +194,7 @@ export default function ObjectNode({ id, data, selected, width }: NodeProps<Obje
             <span className="state-pill editing">
               <NameInput
                 initial=""
-                placeholder="State"
+                placeholder={uiText('State')}
                 onCommit={(name) => actions.addState(id, name)}
                 onCancel={() => actions.cancelAddState(id)}
               />
@@ -276,7 +277,7 @@ function StatePill({
         {editing ? (
           <NameInput
             initial={state.name}
-            placeholder="State"
+            placeholder={uiText('State')}
             onCommit={(name) => {
               setEditing(false)
               if (name !== state.name) actions.renameState(objectId, state.id, name)

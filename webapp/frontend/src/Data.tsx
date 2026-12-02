@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { createPortal } from 'react-dom'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { uiText } from './i18n.ts'
 import { isMarkdown } from './markdown'
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
@@ -51,7 +52,7 @@ export function Data({ text, label, markdown = false }: { text: string; label?: 
         <span className="data-head-actions">
           {long && (
             <button type="button" className="link-button data-toggle" onClick={() => setOpen(true)} title="Read all of it in a window of its own">
-              Open
+              {uiText('Open')}
             </button>
           )}
           {toggle}
@@ -98,7 +99,7 @@ function DataDialog({ label, text, markdown, onClose }: { label: ReactNode; text
     >
       <header>
         <h2>{label}</h2>
-        <button type="button" className="panel-close" onClick={onClose} aria-label="Close" title="Close">
+        <button type="button" className="panel-close" onClick={onClose} aria-label={uiText('Close')} title={uiText('Close')}>
           ×
         </button>
       </header>

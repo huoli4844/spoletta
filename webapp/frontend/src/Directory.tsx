@@ -12,6 +12,7 @@ import {
   type DirectoryEntry,
   type MCPServer,
 } from './api'
+import { uiText } from './i18n.ts'
 import { ServiceLogo } from './logos'
 import { useConfirm } from './Confirm'
 import { SettingsHead } from './SettingsHead'
@@ -88,21 +89,21 @@ export function DirectorySection({
   }
 
   return (
-    <section className="flow-section settings-directory" aria-label="Connectors">
+    <section className="flow-section settings-directory" aria-label={uiText('Connectors')}>
       <SettingsHead
-        title="Connectors"
+        title={uiText('Connectors')}
         lead="Services flows work with: install one, then set it up on its card."
         more={
           <>
             A built-in connector is part of Spoletta and calls the service's API with a token an admin sets for
             everyone, so give it one limited to what flows need. Agents use its tools, only those that read unless their
             process picks others, and a connector process carries out one of them as a step. An MCP server is the
-            service's own, which each person connects by signing in, in <a href={pageHash('#/settings/mcp')}>MCP servers</a>.
+            service's own, which each person connects by signing in, in <a href={pageHash('#/settings/mcp')}>{uiText('MCP servers')}</a>.
           </>
         }
       />
       {order === null ? (
-        <p className="panel-note">Loading…</p>
+        <p className="panel-note">{uiText('Loading…')}</p>
       ) : (
         // One list, so a card keeps its setup open as it is installed.
         <ul className="directory-list">
@@ -216,7 +217,7 @@ function DirectoryCard({
         <div className="directory-card-title">
           <span className="directory-card-name">{e.title}</span>
           <span className="directory-card-kind">
-            {e.connector ? 'Built-in connector' : 'MCP server'} · {e.category}
+            {e.connector ? uiText('Built-in connector') : 'MCP server'} · {e.category}
           </span>
         </div>
       </div>
@@ -243,7 +244,7 @@ function DirectoryCard({
             disabled={busy}
             onClick={() => (asks ? setOpen('install') : install(freeName(e.name, taken), e.url))}
           >
-            {installed.length === 0 ? 'Install' : 'Install another'}
+            {installed.length === 0 ? uiText('Install') : 'Install another'}
           </button>
         )}
         {installed.length === 1 && !e.multiple && (
@@ -252,7 +253,7 @@ function DirectoryCard({
             onClick={() => setOpen(open === installed[0].id ? null : installed[0].id)}
             aria-expanded={open === installed[0].id}
           >
-            {open === installed[0].id ? 'Done' : canConfigure ? 'Configure' : 'Details'}
+            {open === installed[0].id ? uiText('Done') : canConfigure ? 'Configure' : uiText('Details')}
           </button>
         )}
         {!canConfigure && installed.length === 0 && <span className="panel-note">An owner of the project installs it.</span>}
@@ -330,7 +331,7 @@ function InstallQuestions({
     >
       {e.multiple && (
         <label className="panel-field">
-          <span>Name</span>
+          <span>{uiText('Name')}</span>
           <input value={name} spellCheck={false} placeholder="Such as billing_api" autoFocus onChange={(ev) => setName(ev.target.value)} />
           <small className="panel-note">How agents and connector processes know it: letters, digits, - and _.</small>
           {name.trim() !== '' && nameProblem !== '' && <small className="panel-warning">{nameProblem}</small>}
@@ -348,10 +349,10 @@ function InstallQuestions({
       </label>
       <div className="directory-setup-buttons">
         <button className="directory-install-button" type="submit" disabled={!ok || busy}>
-          Install
+          {uiText('Install')}
         </button>
         <button className="link-button" type="button" onClick={onCancel}>
-          Cancel
+          {uiText('Cancel')}
         </button>
       </div>
     </form>
@@ -422,11 +423,11 @@ function ServerSetup({
                 onChange={(ev) => setToken(ev.target.value)}
               />
               <button type="submit" disabled={busy || token.trim() === ''}>
-                {s.connected ? 'Replace' : 'Save'}
+                {s.connected ? uiText('Replace') : uiText('Save')}
               </button>
               {s.connected && (
                 <button type="button" disabled={busy} onClick={() => act(() => clearMCPToken(s.id))}>
-                  Clear
+                  {uiText('Clear')}
                 </button>
               )}
             </form>
@@ -443,7 +444,7 @@ function ServerSetup({
               !s.connected && 'You only see this project, so you connect nothing here.'
             ) : s.connected ? (
               <button className="link-button" disabled={busy} onClick={() => act(() => disconnectMCPServer(s.id))}>
-                Disconnect
+                {uiText('Disconnect')}
               </button>
             ) : (
               <button className="link-button" onClick={() => connectMCPServer(s.id)}>
@@ -488,9 +489,9 @@ function ServerSetup({
           disabled={busy}
           onClick={async () => {
             const yes = await confirm({
-              title: `Remove ${s.name}?`,
+              title: uiText('Remove {1}?', [s.name]),
               message: <p>Processes using it stop working. This can't be undone.</p>,
-              confirm: 'Remove',
+              confirm: uiText('Remove'),
             })
             if (yes) act(() => deleteMCPServer(s.id), onRemoved)
           }}

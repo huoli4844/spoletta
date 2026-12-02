@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { askAssistant, clearAssistant, getAssistant, stopAssistant, type AssistantMessage } from './api'
 import { AssistantIcon, StopIcon, TrashIcon } from './icons'
 import { useConfirm } from './Confirm'
@@ -127,7 +129,7 @@ export default function Assistant({
     const yes = await confirm({
       title: 'Start the conversation over?',
       message: <p>The conversation is deleted for good; what the assistant changed on the board stays.</p>,
-      confirm: 'Start over',
+      confirm: uiText('Start over'),
     })
     if (yes) clearAssistant(flowId).then(load).catch(onError)
   }
@@ -145,15 +147,15 @@ export default function Assistant({
     )
   }
   return (
-    <section className="assistant" aria-label="Assistant" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+    <section className="assistant" aria-label={uiText('Assistant')} onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && setOpen(false)}>
       <header className="assistant-header">
         <AssistantIcon />
-        <h2>Assistant</h2>
+        <h2>{uiText('Assistant')}</h2>
         <button
           className="icon-button"
           onClick={clear}
           disabled={replying || !messages?.length}
-          aria-label="Start over"
+          aria-label={uiText('Start over')}
           title="Start the conversation over"
         >
           <TrashIcon />
@@ -196,7 +198,7 @@ export default function Assistant({
           disabled={disabled}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            if (e.key === 'Enter' && !e.shiftKey && !composing(e.nativeEvent)) {
               e.preventDefault()
               send()
             }
@@ -204,11 +206,11 @@ export default function Assistant({
         />
         {replying ? (
           <button type="button" className="panel-button" onClick={stop}>
-            <StopIcon /> Stop
+            <StopIcon />{' '}{uiText('Stop')}
           </button>
         ) : (
           <button type="submit" className="panel-button" disabled={disabled || sending || !draft.trim()}>
-            Send
+            {uiText('Send')}
           </button>
         )}
       </form>

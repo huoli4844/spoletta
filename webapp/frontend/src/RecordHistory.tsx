@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { uiText } from './i18n.ts'
 import { getRecordChanges, type FieldChange, type RecordChange, type RecordChanges } from './api'
 import { FiringLine } from './Behaviours'
 import { AgentIcon, ConnectorIcon, FlowIcon, HumanIcon, LockIcon, PencilIcon, ScriptIcon } from './icons'
@@ -39,18 +40,18 @@ function originIcon(c: RecordChange) {
 function Origin({ c, onNavigate }: { c: RecordChange; onNavigate: () => void }) {
   const run = (id: number, flow: number | null) =>
     flow !== null ? (
-      <a href={pageHash(`#/flows/${flow}/runs/${id}`)} title="Open the run on its flow's board" onClick={onNavigate}>
-        run #{id}
+      <a href={pageHash(`#/flows/${flow}/runs/${id}`)} title={uiText('Open the run on its flow\'s board')} onClick={onNavigate}>
+        {uiText('run #')}{id}
       </a>
     ) : (
-      <>run #{id}</>
+      <>{uiText('run #')}{id}</>
     )
   const by = c.by && <strong>{c.by}</strong>
   let what: ReactNode
   if (c.run === null) {
     what = c.kind === 'found' ? <>As it stood then{by && <>, corrected by hand by {by}</>}</> : <>By hand{by && <> · {by}</>}</>
   } else if (c.hidden) {
-    what = <>Run #{c.run}, of a flow you don’t see</>
+    what = <>{uiText('Run #')}{c.run}, of a flow you don’t see</>
   } else {
     const lead = [c.flowName, c.process].filter((s) => s !== '').join(': ')
     what = (
@@ -93,7 +94,7 @@ function Clamped({ className, children }: { className: string; children: ReactNo
       </span>
       {long && (
         <button type="button" className="link-button record-history-more" onClick={() => setOpen((o) => !o)}>
-          {open ? 'Show less' : 'Show all'}
+          {open ? 'Show less' : uiText('Show all')}
         </button>
       )}
     </span>
@@ -116,7 +117,7 @@ function Value({ v, side }: { v: unknown; side: 'before' | 'after' }) {
     return (
       <span className="record-history-none">
         {said}
-        {v === undefined ? 'none' : 'empty'}
+        {v === undefined ? 'none' : uiText('empty')}
       </span>
     )
   return (
@@ -157,7 +158,7 @@ function Values({ fields, boxed }: { fields: (readonly [string, unknown])[]; box
           <dt className="record-history-name">{name}</dt>
           <dd>
             {v === undefined || v === '' ? (
-              <span className="record-history-none">{v === undefined ? 'none' : 'empty'}</span>
+              <span className="record-history-none">{v === undefined ? 'none' : uiText('empty')}</span>
             ) : (
               <Clamped className="record-history-plain">{textOf(v)}</Clamped>
             )}
@@ -279,7 +280,7 @@ export function RecordHistory({
           <p className="record-history-status panel-warning">
             Couldn’t load its history: {error}{' '}
             <button type="button" className="link-button" onClick={load}>
-              Try again
+              {uiText('Try again')}
             </button>
           </p>
         ) : history === null ? (
@@ -291,7 +292,7 @@ export function RecordHistory({
                 <Entry key={c.id} c={c} latest={i === 0} fields={history.fields} onNavigate={onNavigate} />
               ))}
             </ol>
-            {history.more && <p className="record-history-status">Only the latest {history.changes.length} changes are shown.</p>}
+            {history.more && <p className="record-history-status">{uiText('Only the latest')}{' '}{history.changes.length} changes are shown.</p>}
           </>
         )}
       </div>

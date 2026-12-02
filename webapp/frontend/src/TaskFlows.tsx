@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import type { BoardFlow, TaskColumn, TaskFlowProblem } from './api'
 import { AlertIcon, FlowIcon } from './icons'
 import { ASIDE, BOX, byState, CHIP, layout, PILL, type Layout, type StripItem } from './boardflows'
@@ -202,7 +204,7 @@ export function FlowStrip({
                 height: BOX,
               }}
               onClick={open}
-              title={`Pick the flow moving ${c.name}’s records on`}
+              title={uiText('Pick the flow moving {1}’s records on', [c.name])}
             >
               {it.out.kind === 'rest' ? 'rests here: no flow starts' : `no flow takes ${it.state}`}
             </button>
@@ -228,7 +230,7 @@ export function FlowStrip({
               title={
                 it.out.kind === 'flow'
                   ? `${it.out.named ? `${c.name} names ${nameOf(it.out.flow)}` : `${nameOf(it.out.flow)} takes ${it.state}`}; ${leavesText(it.out.flow, it.state)}. Pick another for ${c.name}`
-                  : `Pick the flow moving ${c.name}’s records on`
+                  : uiText('Pick the flow moving {1}’s records on', [c.name])
               }
             >
               {warn ? <AlertIcon /> : <FlowIcon />}
@@ -337,6 +339,7 @@ function FlowPicker({
   }, [])
 
   const keys = (e: KeyboardEvent) => {
+    if (composing(e.nativeEvent)) return
     if (e.key === 'Escape') {
       e.stopPropagation()
       onClose()
@@ -401,7 +404,7 @@ function FlowPicker({
     >
       <header className="panel-header">
         <h2>{title}</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
@@ -427,10 +430,10 @@ function FlowPicker({
       {error && <p className="panel-warning">{error}</p>}
       <div className="review-actions">
         <button type="button" onClick={onClose}>
-          Cancel
+          {uiText('Cancel')}
         </button>
         <button type="button" className="primary" disabled={saving || choice === was} onClick={save}>
-          Save
+          {uiText('Save')}
         </button>
       </div>
     </div>

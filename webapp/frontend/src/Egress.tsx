@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { uiText } from './i18n.ts'
 import { allowEgressHost, listEgressHosts, removeEgressHost, type EgressHost } from './api'
 import { PlusIcon } from './icons'
 import { SettingsEmpty, SettingsHead } from './SettingsHead'
@@ -37,9 +38,9 @@ export function EgressSection({ onError }: { onError: (err: unknown) => void }) 
   }
 
   return (
-    <section className="flow-section" aria-label="Internet access">
+    <section className="flow-section" aria-label={uiText('Internet access')}>
       <SettingsHead
-        title="Internet access"
+        title={uiText('Internet access')}
         lead={
           <>
             The hosts steps in containers may reach on the internet, besides their repositories': a name such as{' '}
@@ -56,14 +57,14 @@ export function EgressSection({ onError }: { onError: (err: unknown) => void }) 
         }
       />
       <form className="flow-new" onSubmit={onAllow}>
-        <input placeholder="Host, such as registry.npmjs.org" aria-label="Host" value={host} onChange={(e) => setHost(e.target.value)} />
-        <input placeholder="What for (optional)" aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} />
+        <input placeholder="Host, such as registry.npmjs.org" aria-label={uiText('Host')} value={host} onChange={(e) => setHost(e.target.value)} />
+        <input placeholder="What for (optional)" aria-label={uiText('Note')} value={note} onChange={(e) => setNote(e.target.value)} />
         <button type="submit" disabled={!host.trim()}>
           <PlusIcon /> Allow host
         </button>
       </form>
       {hosts === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : hosts.length === 0 ? (
         <SettingsEmpty>
           None yet, so steps in containers reach only the webapp and their repositories. Allow a host above for a
@@ -79,7 +80,7 @@ export function EgressSection({ onError }: { onError: (err: unknown) => void }) 
                   {h.note && <span className="flows-note">{h.note}</span>}
                 </span>
                 <button type="button" className="danger" onClick={() => onRemove(h)}>
-                  Remove
+                  {uiText('Remove')}
                 </button>
               </div>
             </li>

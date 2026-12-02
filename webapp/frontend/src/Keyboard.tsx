@@ -1,4 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { comboKeys, SCOPES, SHORTCUTS, shortcutOf, type ShortcutId } from './shortcuts'
 
 // Whether this is a Mac, where mod is Cmd and the keys are written as signs.
@@ -29,7 +31,7 @@ export function useShortcuts(handlers: ShortcutHandlers) {
   latest.current = handlers
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.isComposing) return
+      if (composing(e)) return
       const asked = Object.keys(latest.current) as ShortcutId[]
       const id = shortcutOf(e, asked, MAC, typing(e.target))
       if (id === null) return
@@ -72,13 +74,13 @@ export function ShortcutSheet({ onClose }: { onClose: () => void }) {
     <dialog
       ref={ref}
       className="shortcut-sheet"
-      aria-label="Keyboard shortcuts"
+      aria-label={uiText('Keyboard shortcuts')}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
     >
       <header className="panel-header">
-        <h2>Keyboard shortcuts</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <h2>{uiText('Keyboard shortcuts')}</h2>
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>

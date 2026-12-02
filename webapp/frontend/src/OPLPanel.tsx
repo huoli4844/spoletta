@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { getFlowOPL } from './api'
 
 // The flow in OPL, OPM's Object-Process Language: what the board shows, a
@@ -28,9 +30,9 @@ export default function OPLPanel({ flowId, onClose, onError }: { flowId: number;
   }
 
   return (
-    <aside className="panel opl-panel" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <aside className="panel opl-panel" onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onClose()}>
       <header className="panel-header">
-        <h2>Sentences (OPL)</h2>
+        <h2>{uiText('Sentences (OPL)')}</h2>
         <button className="panel-close" onClick={onClose} aria-label="Close the sentences">
           ×
         </button>
@@ -52,13 +54,13 @@ export default function OPLPanel({ flowId, onClose, onError }: { flowId: number;
       </details>
       <div className="opl-actions">
         <button className="panel-button" onClick={load}>
-          Refresh
+          {uiText('Refresh')}
         </button>
         <button className="panel-button" onClick={copy} disabled={text === null}>
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? uiText('Copied') : uiText('Copy')}
         </button>
       </div>
-      {text === null ? <p className="panel-note">Loading…</p> : <pre className="opl-text">{text || 'The board is empty.'}</pre>}
+      {text === null ? <p className="panel-note">{uiText('Loading…')}</p> : <pre className="opl-text">{text || 'The board is empty.'}</pre>}
     </aside>
   )
 }

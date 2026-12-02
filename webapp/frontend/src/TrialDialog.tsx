@@ -15,6 +15,7 @@ import {
   type TrialPlan,
   type TrialValue,
 } from './api'
+import { uiText } from './i18n.ts'
 import { formatTime, RUN_LABELS, STEP_LABELS } from './Runs'
 
 // How often the trials on every sample are asked how they go.
@@ -226,7 +227,7 @@ export default function TrialDialog({
     <>
       <header className="panel-header">
         <h2>{processName} on every sample</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
@@ -254,7 +255,7 @@ export default function TrialDialog({
       </div>
       <div className="review-actions">
         <button onClick={() => setSampleTrials(null)}>Back to the inputs</button>
-        <button onClick={onClose}>Close</button>
+        <button onClick={onClose}>{uiText('Close')}</button>
       </div>
     </>
   )
@@ -270,8 +271,8 @@ export default function TrialDialog({
       {trialsView || (
         <>
           <header className="panel-header">
-            <h2>Try {plan?.processName ?? '…'}</h2>
-            <button className="panel-close" onClick={onClose} aria-label="Close">
+            <h2>{uiText('Try')}{' '}{plan?.processName ?? '…'}</h2>
+            <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
               ×
             </button>
           </header>
@@ -313,12 +314,12 @@ export default function TrialDialog({
                       ))}
                     </optgroup>
                   )}
-                  <option value="none">Nothing</option>
+                  <option value="none">{uiText('Nothing')}</option>
                 </select>
               </label>
             )}
             {fetching && <p className="panel-note">Reading what the run gives it…</p>}
-            {plan && plan.takes.length === 0 && <p className="panel-note">It takes nothing.</p>}
+            {plan && plan.takes.length === 0 && <p className="panel-note">{uiText('It takes nothing.')}</p>}
             {plan?.takes.map((o) => {
               const v = values[o.object]
               if (!v) return null
@@ -335,11 +336,11 @@ export default function TrialDialog({
                     </label>
                     {v.given && o.states.length > 0 && (
                       <select
-                        aria-label={`${o.name}'s state`}
+                        aria-label={uiText('{1}\'s state', [o.name])}
                         value={v.state}
                         onChange={(e) => set(o.object, { state: e.target.value })}
                       >
-                        <option value="">In no state</option>
+                        <option value="">{uiText('In no state')}</option>
                         {o.states.map((st) => (
                           <option key={st} value={st}>
                             {st}
@@ -387,7 +388,7 @@ export default function TrialDialog({
             {error && <p className="panel-warning">{error}</p>}
           </div>
           <div className="review-actions">
-            <button onClick={onClose}>Cancel</button>
+            <button onClick={onClose}>{uiText('Cancel')}</button>
             {plan && plan.samples.length > 1 && (
               <button
                 onClick={startAll}
@@ -398,7 +399,7 @@ export default function TrialDialog({
               </button>
             )}
             <button onClick={start} disabled={!plan || busy || fetching}>
-              {busy ? 'Working…' : 'Try'}
+              {busy ? 'Working…' : uiText('Try')}
             </button>
           </div>
         </>

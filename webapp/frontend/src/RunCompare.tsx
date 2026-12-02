@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { uiText } from './i18n.ts'
 import { getFlow, getRun, runOrigin, type Flow, type FlowRunDetail, type RunInput, type RunObject, type RunStep } from './api'
 import { diffLines, fieldsOf, fieldText, outcomeOf, pairObjects, pairProcesses, pairSteps, type ObjectPair, type ProcessPair } from './compare'
 import { decisionText, formatTime, ORIGIN_LABELS, RUN_LABELS, STEP_LABELS } from './Runs'
@@ -61,19 +62,19 @@ export default function RunCompare({ flow, a: aId, b: bId }: { flow: number; a: 
           <span className="crumb-separator" aria-hidden>
             /
           </span>
-          Run #{aId} and #{bId}
+          {uiText('Run #')}{aId} and #{bId}
         </h1>
         <a className="compare-swap" href={pageHash(`#/flows/${flow}/compare/${bId}/${aId}`)} title="Put each run on the other side">
           Swap sides
         </a>
         <button onClick={load} title="Fetch both runs again">
-          Refresh
+          {uiText('Refresh')}
         </button>
       </header>
       <ErrorBanner error={error} />
       <main className="compare-main">
         {!a || !b ? (
-          !error && <p className="flows-note">Loading…</p>
+          !error && <p className="flows-note">{uiText('Loading…')}</p>
         ) : otherFlows ? (
           <p className="flows-note">
             Runs #{a.id} and #{b.id} are runs of different flows, which can't be compared.
@@ -99,19 +100,19 @@ function Comparison({ a, b }: { a: FlowRunDetail; b: FlowRunDetail }) {
           <span />
           {[a, b].map((r) => (
             <h2 key={r.id}>
-              <a href={pageHash(`#/flows/${r.flow}/runs/${r.id}`)} title="Open the run on the board">
-                Run #{r.id}
+              <a href={pageHash(`#/flows/${r.flow}/runs/${r.id}`)} title={uiText('Open the run on the board')}>
+                {uiText('Run #')}{r.id}
               </a>{' '}
-              <span className={`run-badge ${r.waiting ? 'waiting' : r.status}`}>{r.waiting ? 'Waiting' : RUN_LABELS[r.status]}</span>
+              <span className={`run-badge ${r.waiting ? 'waiting' : r.status}`}>{r.waiting ? uiText('Waiting') : RUN_LABELS[r.status]}</span>
             </h2>
           ))}
         </div>
-        <Row label="Started" a={formatTime(a.startedAt)} b={formatTime(b.startedAt)} plain />
-        <Row label="Started by" a={startedBy(a)} b={startedBy(b)} />
+        <Row label={uiText('Started')} a={formatTime(a.startedAt)} b={formatTime(b.startedAt)} plain />
+        <Row label={uiText('Started by')} a={startedBy(a)} b={startedBy(b)} />
         <Row label="Took" a={took(a)} b={took(b)} plain />
-        <Row label="Spent on models" a={formatCost(a.spent)} b={formatCost(b.spent)} plain />
+        <Row label={uiText('Spent on models')} a={formatCost(a.spent)} b={formatCost(b.spent)} plain />
         <Row
-          label="Version"
+          label={uiText('Version')}
           a={a.version === null ? 'none kept' : `v${a.version}`}
           b={b.version === null ? 'none kept' : `v${b.version}`}
         />
@@ -278,7 +279,7 @@ function StepCompare({
     }
   }
   // A run of another flow, a subflow's, opens on that flow's board.
-  const child = (s?: RunStep) => (s?.childRun ? <a href={pageHash(`#/flows/${flow}/runs/${s.childRun}`)}>run #{s.childRun}</a> : '')
+  const child = (s?: RunStep) => (s?.childRun ? <a href={pageHash(`#/flows/${flow}/runs/${s.childRun}`)}>{uiText('run #')}{s.childRun}</a> : '')
   return (
     <div className="compare-turn">
       {turns > 1 && (
@@ -286,7 +287,7 @@ function StepCompare({
           Step {turn} of {turns}
         </h3>
       )}
-      {(a?.try ?? 1) > 1 || (b?.try ?? 1) > 1 ? <Row label="Try" a={a?.try ?? '—'} b={b?.try ?? '—'} /> : null}
+      {(a?.try ?? 1) > 1 || (b?.try ?? 1) > 1 ? <Row label={uiText('Try')} a={a?.try ?? '—'} b={b?.try ?? '—'} /> : null}
       {[...inputs].map(([name, i]) => (
         <div key={name}>
           {(i.a?.state || i.b?.state) && <Row label={`Took ${name}: state`} a={i.a?.state || '—'} b={i.b?.state || '—'} />}

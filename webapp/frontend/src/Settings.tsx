@@ -8,6 +8,7 @@ import {
   type Me,
   type NotificationSettings,
 } from './api'
+import { uiText } from './i18n.ts'
 import { configures, inheritsInstance, levelIn, managesPeople, managesProjects, onlySees, useMe } from './Account'
 import { AccessSection } from './Access'
 import { HomeCrumb, LEVEL_WORDS } from './Projects'
@@ -26,11 +27,13 @@ import { GitAccessSection } from './GitAccess'
 import { AuditLogSection } from './Audit'
 import { SettingsHead } from './SettingsHead'
 import ErrorBanner from './ErrorBanner'
+import LanguageSettings from './LanguageSettings'
 
 // The parts of the settings, each a tab: #/settings/<tab>, in the project
 // the page is in.
 export type SettingsTab =
   | 'account'
+  | 'language'
   | 'access'
   | 'keys'
   | 'connectors'
@@ -57,10 +60,10 @@ const WIDE: SettingsTab[] = ['audit', 'events']
 type SettingsGroup = 'you' | 'runs' | 'oversight' | 'instance'
 
 const GROUPS: { id: SettingsGroup; label: string }[] = [
-  { id: 'you', label: 'You' },
-  { id: 'runs', label: 'What runs use' },
-  { id: 'oversight', label: 'Oversight' },
-  { id: 'instance', label: 'Instance' },
+  { id: 'you', label: uiText('You') },
+  { id: 'runs', label: uiText('What runs use') },
+  { id: 'oversight', label: uiText('Oversight') },
+  { id: 'instance', label: uiText('Instance') },
 ]
 
 // The tabs whoever is signed in sees: their own settings, the project's
@@ -74,22 +77,23 @@ const GROUPS: { id: SettingsGroup; label: string }[] = [
 // groups.
 export function tabsFor(me: Me): { id: SettingsTab; label: string; group: SettingsGroup }[] {
   const tabs: { id: SettingsTab; label: string; group: SettingsGroup }[] = []
-  if (me.user) tabs.push({ id: 'account', label: 'Account', group: 'you' })
-  tabs.push({ id: 'api', label: 'API keys', group: 'you' })
-  if (configures(me)) tabs.push({ id: 'keys', label: 'Model providers', group: 'runs' })
-  tabs.push({ id: 'connectors', label: 'Connectors', group: 'runs' })
-  tabs.push({ id: 'mcp', label: 'MCP servers', group: 'runs' })
-  tabs.push({ id: 'skills', label: 'Skills & commands', group: 'runs' })
-  if (configures(me)) tabs.push({ id: 'credentials', label: 'Credentials', group: 'runs' })
-  if (configures(me)) tabs.push({ id: 'git', label: 'Git access', group: 'runs' })
-  if (configures(me)) tabs.push({ id: 'egress', label: 'Internet access', group: 'runs' })
-  if (me.user && configures(me)) tabs.push({ id: 'access', label: 'Access', group: 'oversight' })
-  tabs.push({ id: 'spending', label: 'Spending & limits', group: 'oversight' })
-  if (me.user) tabs.push({ id: 'teams', label: 'Teams', group: 'oversight' })
-  if (configures(me)) tabs.push({ id: 'audit', label: 'Audit log', group: 'oversight' })
-  if (managesPeople(me)) tabs.push({ id: 'people', label: 'People', group: 'instance' })
-  if (managesProjects(me)) tabs.push({ id: 'ceilings', label: 'Ceilings', group: 'instance' })
-  if (managesProjects(me)) tabs.push({ id: 'events', label: 'Instance events', group: 'instance' })
+  if (me.user) tabs.push({ id: 'account', label: uiText('Account'), group: 'you' })
+  tabs.push({ id: 'language', label: uiText('Language'), group: 'you' })
+  tabs.push({ id: 'api', label: uiText('API keys'), group: 'you' })
+  if (configures(me)) tabs.push({ id: 'keys', label: uiText('Model providers'), group: 'runs' })
+  tabs.push({ id: 'connectors', label: uiText('Connectors'), group: 'runs' })
+  tabs.push({ id: 'mcp', label: uiText('MCP servers'), group: 'runs' })
+  tabs.push({ id: 'skills', label: uiText('Skills & commands'), group: 'runs' })
+  if (configures(me)) tabs.push({ id: 'credentials', label: uiText('Credentials'), group: 'runs' })
+  if (configures(me)) tabs.push({ id: 'git', label: uiText('Git access'), group: 'runs' })
+  if (configures(me)) tabs.push({ id: 'egress', label: uiText('Internet access'), group: 'runs' })
+  if (me.user && configures(me)) tabs.push({ id: 'access', label: uiText('Access'), group: 'oversight' })
+  tabs.push({ id: 'spending', label: uiText('Spending & limits'), group: 'oversight' })
+  if (me.user) tabs.push({ id: 'teams', label: uiText('Teams'), group: 'oversight' })
+  if (configures(me)) tabs.push({ id: 'audit', label: uiText('Audit log'), group: 'oversight' })
+  if (managesPeople(me)) tabs.push({ id: 'people', label: uiText('People'), group: 'instance' })
+  if (managesProjects(me)) tabs.push({ id: 'ceilings', label: uiText('Ceilings'), group: 'instance' })
+  if (managesProjects(me)) tabs.push({ id: 'events', label: uiText('Instance events'), group: 'instance' })
   return tabs
 }
 
@@ -117,7 +121,7 @@ export default function Settings({ tab }: { tab: SettingsTab | null }) {
 
   useEffect(() => {
     document.title =
-      shown === 'audit' ? 'Audit log · Spoletta' : shown === 'events' ? 'Instance events · Spoletta' : 'Settings · Spoletta'
+      shown === 'audit' ? uiText('Audit log · Spoletta') : shown === 'events' ? uiText('Instance events · Spoletta') : uiText('Settings · Spoletta')
   }, [shown])
   const sees = onlySees(me)
 
@@ -132,8 +136,8 @@ export default function Settings({ tab }: { tab: SettingsTab | null }) {
           {/* The tab shown ends the trail, after the settings it is one of. */}
           {shownLabel ? (
             <>
-              <a className="home" href={pageHash('#/settings')} title="The settings' first tab">
-                Settings
+              <a className="home" href={pageHash('#/settings')} title={uiText('The settings\' first tab')}>
+                {uiText('Settings')}
               </a>
               <span className="crumb-separator" aria-hidden>
                 /
@@ -141,14 +145,14 @@ export default function Settings({ tab }: { tab: SettingsTab | null }) {
               {shownLabel}
             </>
           ) : (
-            'Settings'
+            uiText('Settings')
           )}
         </h1>
       </header>
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
       {me && (
         <div className={shown && WIDE.includes(shown) ? 'settings wide' : 'settings'}>
-          <nav className="settings-tabs" aria-label="Settings">
+          <nav className="settings-tabs" aria-label={uiText('Settings')}>
             {GROUPS.filter((g) => tabs.some((t) => t.group === g.id) || (g.id === 'instance' && managesProjects(me))).map((g) => (
               <Fragment key={g.id}>
                 <div className="settings-tabs-group">{g.label}</div>
@@ -166,8 +170,8 @@ export default function Settings({ tab }: { tab: SettingsTab | null }) {
                   ))}
                 {/* The projects are kept on a page of their own, outside any. */}
                 {g.id === 'instance' && managesProjects(me) && (
-                  <a href={pageHash('#/projects')} title="Make, rename, archive and delete projects, and open each one's access">
-                    Projects
+                  <a href={pageHash('#/projects')} title={uiText('Make, rename, archive and delete projects, and open each one\'s access')}>
+                    {uiText('Projects')}
                   </a>
                 )}
               </Fragment>
@@ -180,6 +184,7 @@ export default function Settings({ tab }: { tab: SettingsTab | null }) {
                 <NotificationsSection onError={report} />
               </>
             )}
+            {shown === 'language' && <LanguageSettings onError={report} />}
             {shown === 'keys' && <ModelProvidersSection inherits={inheritsInstance(me)} onError={report} />}
             {shown === 'connectors' && <DirectorySection canConfigure={configures(me)} canConnect={!sees} onError={report} />}
             {shown === 'mcp' && <MCPSection me={me} onError={report} />}
@@ -216,34 +221,34 @@ function AccountSection({ me, onError }: { me: Me; onError: (err: unknown) => vo
   const u = here?.user ?? me.user!
   const level = levelIn(me)
   return (
-    <section className="flow-section" aria-label="Account">
+    <section className="flow-section" aria-label={uiText('Account')}>
       <h2>{u.name || u.email}</h2>
       <dl className="settings-facts">
-        <dt>Email</dt>
+        <dt>{uiText('Email')}</dt>
         <dd>{u.email}</dd>
-        <dt>Here</dt>
+        <dt>{uiText('Here')}</dt>
         <dd>
           {level === 'owner'
-            ? 'Own this project: its settings, who has access, and everything in it'
+            ? uiText('Own this project: its settings, who has access, and everything in it')
             : level === 'viewer'
-              ? 'See this project’s boards, runs and records'
-              : 'Work on the flows that are yours, your teams’ and everyone’s in this project'}
+              ? uiText('See this project’s boards, runs and records')
+              : uiText('Work on the flows that are yours, your teams’ and everyone’s in this project')}
           {level !== 'owner' && level !== 'viewer' && u.teamManager && '; make teams and say who is in them'}
         </dd>
-        <dt>Projects</dt>
+        <dt>{uiText('Projects')}</dt>
         <dd>
-          {me.projects.length > 0 ? me.projects.map((p) => `${p.name} (${LEVEL_WORDS[p.level].label.toLowerCase()})`).join(', ') : 'None'}
+          {me.projects.length > 0 ? me.projects.map((p) => `${p.name} (${LEVEL_WORDS[p.level].label.toLowerCase()})`).join(', ') : uiText('None')}
           {me.super && '; as an admin of Spoletta you make projects, enter each as an owner and manage people'}
         </dd>
-        <dt>Teams here</dt>
-        <dd>{here === null ? '…' : u.teams.length > 0 ? u.teams.map((t) => t.name).join(', ') : 'None'}</dd>
-        <dt>Roles here</dt>
+        <dt>{uiText('Teams here')}</dt>
+        <dd>{here === null ? '…' : u.teams.length > 0 ? u.teams.map((t) => t.name).join(', ') : uiText('None')}</dd>
+        <dt>{uiText('Roles here')}</dt>
         <dd>
           {here === null
             ? '…'
             : u.roles.length > 0
-              ? `${u.roles.join(', ')}: you decide the reviews of the processes these handle in this project`
-              : 'None'}
+              ? uiText('{1}: you decide the reviews of the processes these handle in this project', [u.roles.join(', ')])
+              : uiText('None')}
         </dd>
       </dl>
     </section>
@@ -262,11 +267,11 @@ function NotificationsSection({ onError }: { onError: (err: unknown) => void }) 
   const change = (patch: Parameters<typeof updateNotificationSettings>[0]) =>
     updateNotificationSettings(patch).then(setSettings, onError)
   return (
-    <section className="flow-section notification-settings" aria-label="Notifications">
-      <h2>Notifications</h2>
+    <section className="flow-section notification-settings" aria-label={uiText('Notifications')}>
+      <h2>{uiText('Notifications')}</h2>
       <p className="flows-note">
         You are told when a review, input or loop question starts waiting on you, and reminded when its process says;
-        what waits on you is in your <a href={pageHash('#/inbox')}>inbox</a> too. Each message links straight to it.
+        what waits on you is in your <a href={pageHash('#/inbox')}>{uiText('inbox')}</a> too. Each message links straight to it.
       </p>
       <label className="panel-check">
         <input
@@ -276,8 +281,8 @@ function NotificationsSection({ onError }: { onError: (err: unknown) => void }) 
           onChange={(e) => change({ email: e.target.checked })}
         />
         <span>
-          By email
-          {!settings.canEmail && <small className="panel-note"> (not set up here: an admin sets SMTP_HOST)</small>}
+          {uiText('By email')}
+          {!settings.canEmail && <small className="panel-note">{' '}{uiText('(not set up here: an admin sets SMTP_HOST)')}</small>}
         </span>
       </label>
       <label className="panel-check">
@@ -288,13 +293,13 @@ function NotificationsSection({ onError }: { onError: (err: unknown) => void }) 
           onChange={(e) => change({ slack: e.target.checked })}
         />
         <span>
-          On Slack, by a direct message
-          {!settings.canSlack && <small className="panel-note"> (not set up here: an admin installs the Slack connector)</small>}
+          {uiText('On Slack, by a direct message')}
+          {!settings.canSlack && <small className="panel-note">{' '}{uiText('(not set up here: an admin installs the Slack connector)')}</small>}
         </span>
       </label>
       <label className="panel-check">
         <input type="checkbox" checked={settings.failures} onChange={(e) => change({ failures: e.target.checked })} />
-        <span>Also tell me when a run I started fails</span>
+        <span>{uiText('Also tell me when a run I started fails')}</span>
       </label>
     </section>
   )
@@ -316,16 +321,16 @@ function MCPSection({ me, onError }: { me: Me; onError: (err: unknown) => void }
     return () => window.removeEventListener('message', onMessage)
   }, [refresh])
   return (
-    <section className="flow-section settings-mcp" aria-label="MCP servers">
+    <section className="flow-section settings-mcp" aria-label={uiText('MCP servers')}>
       <SettingsHead
-        title="MCP servers"
+        title={uiText('MCP servers')}
         lead="The servers agents reach tools through, each connected by signing in, or for one taking a token, by an owner of the project."
         more={
           <>
             Pick, in an agent process's panel, the servers it may use and, if you like, which of their tools. Agents use
             none unless picked, and reach them as whoever their run is for, with that person's connection. Services of
             the directory, and built-in connectors such as GitHub's, are installed from{' '}
-            <a href={pageHash('#/settings/connectors')}>Connectors</a>
+            <a href={pageHash('#/settings/connectors')}>{uiText('Connectors')}</a>
             {configures(me) ? '; add any other server by its URL below.' : '.'}
           </>
         }

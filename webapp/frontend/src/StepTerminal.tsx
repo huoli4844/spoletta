@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { locale, uiText } from './i18n.ts'
 import AnalysisDialog from './RunAnalysis'
 import { getRunLogs, getStepChanges, getStepOutput, recordsCut, type AgentMessage, type OutputChunk, type RunLogLine, type FileChange, type MessageBlock, type RepoChanges, type RunStep, type StepMessage } from './api'
 import { formatTime, formatUsage, STEP_LABELS, useStepMessages } from './Runs'
@@ -64,7 +65,7 @@ export default function StepTerminal({
           <span className="run-logs-live">
             {' '}
             · {STEP_LABELS[step.status]}
-            {t.going && ', following along'} · started {formatTime(step.startedAt)}
+            {t.going && ', following along'}{' '}{uiText('· started')}{' '}{formatTime(step.startedAt)}
             {step.model ? ` · ${withHarness(step.harness, step.model)}` : harnessOf(step.harness) === 'claude' && ' · Claude Code'}
             {step.usage && ` · ${formatUsage(step.usage)}`}
           </span>
@@ -81,10 +82,10 @@ export default function StepTerminal({
                   : 'Have a model read what the agent did, call by call, and suggest how its prompt could get there sooner, cheaper or more surely'
               }
             >
-              Analyze run
+              {uiText('Analyze run')}
             </button>
           )}
-          <button className="panel-close" onClick={onClose} aria-label="Close">
+          <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
             ×
           </button>
         </div>
@@ -109,7 +110,7 @@ export function StepScreen({ run, step, onEnlarge }: { run: number; step: RunSte
   return (
     <div className="step-screen">
       <div className="step-screen-bar">
-        <span>{step.kind === 'script' ? 'Script' : 'Agent'}</span>
+        <span>{step.kind === 'script' ? uiText('Script') : uiText('Agent')}</span>
         <button onClick={onEnlarge} title="Open in a large window, with the files it changed beside it" aria-label="Open in a large window">
           <ExpandIcon />
         </button>
@@ -160,7 +161,7 @@ function Screen({ step, t, className }: { step: RunStep; t: Terminal; className:
       ) : (
         <>
           {error && <p className="term-error">The conversation couldn't load: {error}</p>}
-          {!loaded && !error && <p className="term-dim">Loading…</p>}
+          {!loaded && !error && <p className="term-dim">{uiText('Loading…')}</p>}
           <WorkerLines lines={setup.get(1)} />
           {loaded && messages.length === 0 && !setup.has(1) && (
             <p className="term-dim">{going ? 'Nothing yet.' : 'No conversation was recorded for this step.'}</p>
@@ -221,7 +222,7 @@ function WorkerLines({ lines }: { lines?: RunLogLine[] }) {
   if (!lines) return null
   return lines.map((l) => (
     <div key={l.id} className={`term-log ${l.level}`}>
-      <time dateTime={l.time} title={new Date(l.time).toLocaleString()}>
+      <time dateTime={l.time} title={new Date(l.time).toLocaleString(locale)}>
         {formatLogTime(l.time)}
       </time>
       <pre>{l.message}</pre>
@@ -299,7 +300,7 @@ const OUTPUT_PAGE = 1000
 const OUTPUT_REFRESH_MS = 1000
 
 export const formatLogTime = (s: string) =>
-  new Date(s).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  new Date(s).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
 function ScriptScreen({
   step,
@@ -362,10 +363,10 @@ function ScriptScreen({
         </pre>
       )}
       {streamed && !going && (failure ? <pre className="term-error">{failure}</pre> : <p className="term-dim">⏺ It ended without an error.</p>)}
-      {!streamed && logs === null && !error && <p className="term-dim">Loading…</p>}
+      {!streamed && logs === null && !error && <p className="term-dim">{uiText('Loading…')}</p>}
       {!streamed && logs?.map((l) => (
         <div key={l.id} className={`term-log ${l.level}`}>
-          <time dateTime={l.time} title={new Date(l.time).toLocaleString()}>
+          <time dateTime={l.time} title={new Date(l.time).toLocaleString(locale)}>
             {formatLogTime(l.time)}
           </time>
           <pre>{l.message}</pre>
@@ -634,9 +635,9 @@ function ChangedFiles({ run, step, messages, going }: { run: number; step: RunSt
   const allOpen = keys.length > 0 && keys.every((k) => open.has(k))
 
   return (
-    <aside className="terminal-files" aria-label="Changed files">
+    <aside className="terminal-files" aria-label={uiText('Changed files')}>
       <header>
-        <h3>Changed files</h3>
+        <h3>{uiText('Changed files')}</h3>
         {keys.length > 0 && (
           <button className="link-button" onClick={() => setOpen(allOpen ? new Set() : new Set(keys))}>
             {allOpen ? 'Hide all diffs' : 'Show all diffs'}
@@ -705,7 +706,7 @@ function ChangedFiles({ run, step, messages, going }: { run: number; step: RunSt
                   ? 'No files yet. They show as the agent edits and writes them; what its commands change shows once it ends.'
                   : 'As the agent edits and writes them; what its commands change shows once it ends.'
                   : changes === null && !error
-                  ? 'Loading…'
+                  ? uiText('Loading…')
                   : live.length === 0
                     ? 'It changed nothing.'
                     : 'Nothing was committed; these are the files its edits and writes touched.'}

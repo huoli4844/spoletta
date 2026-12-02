@@ -20,6 +20,7 @@ import {
   type EdgeProps,
   type ReactFlowState,
 } from '@xyflow/react'
+import { uiText } from './i18n.ts'
 import { useBoardActions } from './actions'
 import type { Link, LinkRole } from './api'
 import { PlusIcon } from './icons'
@@ -307,7 +308,7 @@ export default function LinkEdge({
                 {role === 'consumption' && <span title={ROLE_WORDS.consumption.title}>{ROLE_WORDS.consumption.short}</span>}
                 {data?.link?.query && (
                   <span title="A query: the process takes what earlier runs stored of the object, as its panel says, rather than waiting for it">
-                    records
+                    {uiText('records')}
                   </span>
                 )}
               </>
@@ -365,8 +366,8 @@ export default function LinkEdge({
           <button
             className="edge-insert nodrag nopan"
             style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}
-            title="Insert a step"
-            aria-label="Insert a step"
+            title={uiText('Insert a step')}
+            aria-label={uiText('Insert a step')}
             onClick={() => actions.insert(id)}
           >
             <PlusIcon />

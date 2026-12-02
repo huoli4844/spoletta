@@ -20,6 +20,8 @@ import {
   type OnNodeDrag,
   type XYPosition,
 } from '@xyflow/react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { BoardActionsContext, StructFlowsContext, type BoardActions } from './actions'
 import { ColumnResizer, useColumnWidth } from './ColumnResizer'
 import ContextMenu, { type MenuItem } from './ContextMenu'
@@ -323,6 +325,15 @@ const newClient = () => `${Date.now().toString(36)}-${Math.random().toString(36)
 // Fitting the board into view; a board of a few nodes is not blown up past
 // its natural size.
 const FIT_VIEW = { duration: 300, maxZoom: 1 }
+
+// Labels for the canvas controls, which React Flow renders itself.
+const CANVAS_LABELS = {
+  'controls.ariaLabel': uiText('Canvas controls'),
+  'controls.zoomIn.ariaLabel': uiText('Zoom in'),
+  'controls.zoomOut.ariaLabel': uiText('Zoom out'),
+  'controls.fitView.ariaLabel': uiText('Zoom to fit'),
+  'controls.interactive.ariaLabel': uiText('Lock or unlock the canvas'),
+}
 
 // Going to what was found zooms in to at least this, to read it.
 const FIND_ZOOM = 0.75
@@ -2063,18 +2074,18 @@ export default function Board({
     return (
       !held.current ||
       confirm({
-        title: `Delete ${what}?`,
+        title: uiText('Delete {1}?', [what]),
         message: (
           <p>
-            {goes && `${goes} `}A run of the board is going on, so this can't be undone until it ends.
+            {goes && `${goes} `}{uiText('A run of the board is going on, so this can\'t be undone until it ends.')}
           </p>
         ),
-        confirm: 'Delete',
+        confirm: uiText('Delete'),
       })
     )
   }
   const deleted = (what: string) => {
-    if (!held.current) showUndo({ message: `Deleted ${what}`, undo: () => stepHistory(true) })
+    if (!held.current) showUndo({ message: uiText('Deleted {1}', [what]), undo: () => stepHistory(true) })
   }
   // While processes and objects are being deleted, the links deleted with
   // them are told of in their notice rather than one of their own.
@@ -2507,9 +2518,9 @@ export default function Board({
   }
 
   const menuItems = (id: string): MenuItem[] => isNote(id) ? noteMenuItems(id) : [
-    ...(zoomable(id) ? [{ label: isObject(id) ? 'Unfold' : 'Zoom in', icon: <ZoomInIcon />, onSelect: () => zoomIn(id) }] : []),
+    ...(zoomable(id) ? [{ label: isObject(id) ? uiText('Unfold') : uiText('Zoom in'), icon: <ZoomInIcon />, onSelect: () => zoomIn(id) }] : []),
     {
-      label: 'Rename',
+      label: uiText('Rename'),
       disabled: readOnly || nameFixed(id),
       icon: <PencilIcon />,
       onSelect: () => {
@@ -2521,7 +2532,7 @@ export default function Board({
     ...(isObject(id) && (!objectBoard || isStructRoot(id))
       ? [
           {
-            label: 'Add state',
+            label: uiText('Add state'),
             icon: <PlusIcon size={16} />,
             disabled: readOnly || isCopied(id),
             onSelect: () => updateObjectData(id, { addingState: true }),
@@ -2529,10 +2540,10 @@ export default function Board({
         ]
       : []),
     // Two objects making up one can't share a name.
-    { label: 'Duplicate', icon: <CopyIcon />, disabled: readOnly || objectBoard || structBoard, onSelect: () => duplicate(id) },
-    { label: 'Copy', icon: <CopyIcon />, disabled: readOnly || objectBoard || isBoundary(id), onSelect: () => copySelection(id) },
+    { label: uiText('Duplicate'), icon: <CopyIcon />, disabled: readOnly || objectBoard || structBoard, onSelect: () => duplicate(id) },
+    { label: uiText('Copy'), icon: <CopyIcon />, disabled: readOnly || objectBoard || isBoundary(id), onSelect: () => copySelection(id) },
     {
-      label: 'Delete',
+      label: uiText('Delete'),
       icon: <TrashIcon />,
       danger: true,
       disabled: readOnly || isBoundary(id) || isFixed(id) || isStructRoot(id),
@@ -2541,11 +2552,11 @@ export default function Board({
   ]
 
   const noteMenuItems = (id: string): MenuItem[] => [
-    { label: 'Copy', icon: <CopyIcon />, disabled: readOnly, onSelect: () => copySelection(id) },
+    { label: uiText('Copy'), icon: <CopyIcon />, disabled: readOnly, onSelect: () => copySelection(id) },
     ...(edges.some((e) => e.id === `${POINTER_PREFIX}${id}`)
-      ? [{ label: 'Point at nothing', icon: <PlugIcon />, disabled: readOnly, onSelect: () => pointNote(id, null) }]
+      ? [{ label: uiText('Point at nothing'), icon: <PlugIcon />, disabled: readOnly, onSelect: () => pointNote(id, null) }]
       : []),
-    { label: 'Delete', icon: <TrashIcon />, danger: true, disabled: readOnly, onSelect: () => remove(id) },
+    { label: uiText('Delete'), icon: <TrashIcon />, danger: true, disabled: readOnly, onSelect: () => remove(id) },
   ]
 
   const onStopStep = async (run: number, step: number) => {
@@ -3314,9 +3325,9 @@ export default function Board({
     if (
       held.current &&
       !(await confirm({
-        title: `Switch ${node.data.name} to ${kind}?`,
+        title: uiText('Switch {1} to {2}?', [node.data.name, kind]),
         message: <p>That deletes {what}. A run of the board is going on, so this can't be undone until it ends.</p>,
-        confirm: 'Switch',
+        confirm: uiText('Switch'),
       }))
     )
       return false
@@ -3480,39 +3491,39 @@ export default function Board({
     const add = (item: Omit<PaletteItem, 'group'>, group = 'Board') => items.push({ ...item, group })
     add({
       id: 'board:save',
-      title: 'Save a version…',
+      title: uiText('Save a version…'),
       shortcut: 'save',
       words: 'note',
-      disabled: readOnly ? cannotChange : versioning ? 'Saving…' : undefined,
+      disabled: readOnly ? cannotChange : versioning ? uiText('Saving…') : undefined,
       run: () => setNoting('save'),
     })
     if (!structBoard) {
       add({
         id: 'board:publish',
-        title: versions.published !== null && versions.draft ? 'Publish the changes…' : 'Publish…',
+        title: versions.published !== null && versions.draft ? uiText('Publish the changes…') : uiText('Publish…'),
         hint:
           versions.published === null
-            ? 'Have schedules, the API and records run the board as it is now'
-            : `Version ${versions.published} is published`,
-        disabled: readOnly ? cannotChange : versioning ? 'Saving…' : undefined,
+            ? uiText('Have schedules, the API and records run the board as it is now')
+            : uiText('Version {1} is published', [versions.published]),
+        disabled: readOnly ? cannotChange : versioning ? uiText('Saving…') : undefined,
         run: () => setNoting('publish'),
       })
       add({
         id: 'board:run',
-        title: 'Run the board as it is',
-        hint: 'Saved as a version first if it changed',
+        title: uiText('Run the board as it is'),
+        hint: uiText('Saved as a version first if it changed'),
         shortcut: 'run',
         words: 'start play flow',
-        disabled: runnable ? undefined : viewOnly ? cannotChange : 'Starting…',
+        disabled: runnable ? undefined : viewOnly ? cannotChange : uiText('Starting…'),
         run: () => void onRunClicked(),
       })
       if (versions.published !== null && !viewOnly) {
         add({
           id: 'board:run-published',
-          title: `Run the published version, ${versions.published}`,
-          hint: 'As schedules, the API and runs on records run it',
+          title: uiText('Run the published version, {1}', [versions.published]),
+          hint: uiText('As schedules, the API and runs on records run it'),
           words: 'start play',
-          disabled: starting ? 'Starting…' : undefined,
+          disabled: starting ? uiText('Starting…') : undefined,
           run: () => void onRunClicked(true),
         })
       }
@@ -3520,26 +3531,26 @@ export default function Board({
     if (!structBoard)
       add({
         id: 'board:start-with',
-        title: 'Start with inputs…',
-        hint: 'Give the run the objects the flow starts from',
+        title: uiText('Start with inputs…'),
+        hint: uiText('Give the run the objects the flow starts from'),
         words: 'run given objects',
-        disabled: runnable ? undefined : viewOnly ? cannotChange : 'Starting…',
+        disabled: runnable ? undefined : viewOnly ? cannotChange : uiText('Starting…'),
         run: () => setStartingWith(true),
       })
     if (triable)
       add({
         id: 'board:try',
-        title: `Try ${triable.data.name}…`,
-        hint: 'Run only this process, on inputs you give it',
+        title: uiText('Try {1}…', [triable.data.name]),
+        hint: uiText('Run only this process, on inputs you give it'),
         words: 'trial',
         run: () => setTrying(Number(triable.id)),
       })
-    add({ id: 'board:find', title: 'Find on the board…', shortcut: 'find', words: 'search process object state', run: openFind })
-    add({ id: 'board:fit', title: 'Zoom to fit', shortcut: 'fit', run: () => void fitView(FIT_VIEW) })
+    add({ id: 'board:find', title: uiText('Find on the board…'), shortcut: 'find', words: 'search process object state', run: openFind })
+    add({ id: 'board:fit', title: uiText('Zoom to fit'), shortcut: 'fit', run: () => void fitView(FIT_VIEW) })
     add({
       id: 'board:tidy',
-      title: 'Tidy up',
-      hint: 'Lay the board out from the top',
+      title: uiText('Tidy up'),
+      hint: uiText('Lay the board out from the top'),
       words: 'layout arrange',
       disabled: readOnly ? cannotChange : undefined,
       run: onTidy,
@@ -3547,25 +3558,25 @@ export default function Board({
     if (!structBoard && !objectBoard && selectedProcesses.length > 0 && !readOnly) {
       add({
         id: 'board:group',
-        title: 'Group into flow',
-        hint: 'Move the selected processes into a new flow process',
+        title: uiText('Group into flow'),
+        hint: uiText('Move the selected processes into a new flow process'),
         run: () => void onWrap(),
       })
     }
-    add({ id: 'board:select-all', title: 'Select every process and object', shortcut: 'selectAll', run: selectAll })
+    add({ id: 'board:select-all', title: uiText('Select every process and object'), shortcut: 'selectAll', run: selectAll })
     if (!readOnly && !objectBoard && !structBoard && nodes.some((n) => n.selected)) {
-      add({ id: 'board:duplicate', title: 'Duplicate the selection', shortcut: 'duplicate', run: () => void duplicateSelection() })
+      add({ id: 'board:duplicate', title: uiText('Duplicate the selection'), shortcut: 'duplicate', run: () => void duplicateSelection() })
     }
     add({
       id: 'board:undo',
-      title: 'Undo',
+      title: uiText('Undo'),
       shortcut: 'undo',
       disabled: readOnly ? cannotChange : undefined,
       run: () => void stepHistory(true),
     })
     add({
       id: 'board:redo',
-      title: 'Redo',
+      title: uiText('Redo'),
       shortcut: 'redo',
       disabled: readOnly ? cannotChange : undefined,
       run: () => void stepHistory(false),
@@ -3574,15 +3585,15 @@ export default function Board({
     const view = (item: Omit<PaletteItem, 'group'>) => add(item, 'Views')
     view({
       id: 'view:versions',
-      title: 'Versions',
-      hint: 'Every saved version, to go back to, publish or compare',
+      title: uiText('Versions'),
+      hint: uiText('Every saved version, to go back to, publish or compare'),
       words: 'history restore rollback',
       run: () => openVersions(true),
     })
     if (versions.published !== null) {
       view({
         id: 'view:changes-published',
-        title: `Changes since the published version, ${versions.published}`,
+        title: uiText('Changes since the published version, {1}', [versions.published]),
         words: 'diff compare draft',
         run: () => onCompare(versions.published!, null),
       })
@@ -3590,15 +3601,15 @@ export default function Board({
     if (versions.versions.length > 0) {
       view({
         id: 'view:changes',
-        title: 'Changes since a version…',
+        title: uiText('Changes since a version…'),
         words: 'diff compare',
         choose: {
-          title: 'Changes since',
+          title: uiText('Changes since'),
           items: () =>
             versions.versions.map((v) => ({
               id: `version:${v.id}`,
-              title: `Version ${v.id}`,
-              group: 'Versions',
+              title: uiText('Version {1}', [v.id]),
+              group: uiText('Versions'),
               hint: [v.id === versions.published ? 'published' : '', v.note, formatTime(v.createdAt)].filter(Boolean).join(' · '),
               words: v.savedBy,
               run: () => onCompare(v.id, null),
@@ -3608,30 +3619,30 @@ export default function Board({
     }
     view({
       id: 'view:code',
-      title: 'Code',
-      hint: 'The flow as its setup file',
+      title: uiText('Code'),
+      hint: uiText('The flow as its setup file'),
       words: 'yaml export import setup',
       run: () => openCode(true),
     })
     if (!structBoard) {
       view({
         id: 'view:mcp',
-        title: 'MCP servers',
-        hint: 'The MCP servers agents can use',
+        title: uiText('MCP servers'),
+        hint: uiText('The MCP servers agents can use'),
         words: 'tools',
         run: () => openMCPSettings(true),
       })
       view({
         id: 'view:opl',
-        title: 'Sentences (OPL)',
-        hint: "The flow said in sentences, in OPM's Object-Process Language",
+        title: uiText('Sentences (OPL)'),
+        hint: uiText('The flow said in sentences, in OPM\'s Object-Process Language'),
         words: 'opl language',
         run: () => openOPL(true),
       })
       view({
         id: 'view:settings',
-        title: 'Flow settings',
-        hint: 'The repositories the flow works on, its branches and owner',
+        title: uiText('Flow settings'),
+        hint: uiText('The repositories the flow works on, its branches and owner'),
         words: 'repositories branch owner spend',
         run: () => openFlowSettings(true),
       })
@@ -3639,8 +3650,8 @@ export default function Board({
     if (sharedRoot)
       view({
         id: 'view:records',
-        title: 'Records',
-        hint: 'The records every flow using the struct wrote',
+        title: uiText('Records'),
+        hint: uiText('The records every flow using the struct wrote'),
         hash: pageHash(`#/flows/${flowId}/records`),
       })
     for (const b of contents?.boards ?? []) {
@@ -3648,31 +3659,31 @@ export default function Board({
       if (p && b.process !== boardId)
         view({
           id: `board-of:${b.process}`,
-          title: `The board of ${p.name}`,
+          title: uiText('The board of {1}', [p.name]),
           words: 'flow process inside zoom',
           run: () => showProcessBoard(b.process),
         })
     }
     if (boardId !== null || unfolded !== null)
-      view({ id: 'view:top', title: 'The top board', words: 'flow back up', run: () => showProcessBoard(null) })
+      view({ id: 'view:top', title: uiText('The top board'), words: 'flow back up', run: () => showProcessBoard(null) })
 
     if (runDetail) {
       const run = (item: Omit<PaletteItem, 'group'>) => add(item, 'Run')
-      run({ id: 'run:timeline', title: `Timeline of run #${runDetail.id}`, words: 'steps time axis', run: () => setRunWindow('timeline') })
-      run({ id: 'run:logs', title: `Log of run #${runDetail.id}`, words: 'logs', run: () => setRunWindow('logs') })
+      run({ id: 'run:timeline', title: uiText('Timeline of run #{1}', [runDetail.id]), words: 'steps time axis', run: () => setRunWindow('timeline') })
+      run({ id: 'run:logs', title: uiText('Log of run #{1}', [runDetail.id]), words: 'logs', run: () => setRunWindow('logs') })
       run({
         id: 'run:compare',
-        title: `Compare run #${runDetail.id} with…`,
+        title: uiText('Compare run #{1} with…', [runDetail.id]),
         words: 'diff side by side',
         choose: {
-          title: `Compare run #${runDetail.id} with`,
+          title: uiText('Compare run #{1} with', [runDetail.id]),
           items: async () =>
             (await listRuns(flowId, undefined, undefined, COMPARE_RUNS))
               .filter((r) => r.id !== runDetail.id)
               .map((r) => runItem(r, flow.name, { hash: pageHash(`#/flows/${flowId}/compare/${runDetail.id}/${r.id}`) })),
         },
       })
-      run({ id: 'run:close', title: `Close run #${runDetail.id}`, hint: 'Back to the board', run: () => setRunId(null) })
+      run({ id: 'run:close', title: uiText('Close run #{1}', [runDetail.id]), hint: uiText('Back to the board'), run: () => setRunId(null) })
     }
 
     if (!readOnly && !(structBoard && !objectBoard)) {
@@ -3693,7 +3704,7 @@ export default function Board({
         add(
           {
             id: `add:${b.id}`,
-            title: `Add ${kind === 'Building block' ? `a ${b.label.toLowerCase()}` : b.label}`,
+            title: uiText('Add {1}', [kind === 'Building block' ? `a ${b.label.toLowerCase()}` : b.label]),
             hint: kind === 'Building block' ? b.title : kind,
             words: b.type === 'note' ? `new ${kind} comment markdown text` : `new ${kind}`,
             shortcut: b.type === 'note' ? 'addNote' : undefined,
@@ -3836,8 +3847,8 @@ export default function Board({
   const noteDialog =
     noting === 'save' ? (
       <NoteDialog
-        title="Save a version"
-        hint="Keeps the board as it is now as a version to come back to."
+        title={uiText('Save a version')}
+        hint={uiText('Keeps the board as it is now as a version to come back to.')}
         action="Save"
         onSubmit={(note) => {
           setNoting(null)
@@ -3847,7 +3858,7 @@ export default function Board({
       />
     ) : noting === 'publish' ? (
       <NoteDialog
-        title="Publish the board"
+        title={uiText('Publish the board')}
         hint="Schedules, the API and runs on records run the board as it is now, until you publish again; the board stays yours to edit, and Run runs it as it is."
         action="Publish"
         onSubmit={(note) => {
@@ -3860,7 +3871,7 @@ export default function Board({
   const viewItems: ToolbarItem[] = [
     {
       id: 'versions',
-      label: 'Versions',
+      label: uiText('Versions'),
       icon: <HistoryIcon />,
       hint: `${versionShown}. Every saved version, to go back to, publish or compare`,
       current: versionsOpen,
@@ -3868,9 +3879,9 @@ export default function Board({
     },
     {
       id: 'code',
-      label: 'Code',
+      label: uiText('Code'),
       icon: <CodeIcon />,
-      hint: 'The flow as its setup file, which Export writes and Import reads',
+      hint: uiText('The flow as its setup file, which Export writes and Import reads'),
       current: codeOpen,
       onSelect: () => openCode(!codeOpen),
     },
@@ -3879,33 +3890,33 @@ export default function Board({
       : [
           {
             id: 'opl',
-            label: 'Sentences (OPL)',
+            label: uiText('Sentences (OPL)'),
             icon: <SentencesIcon />,
-            hint: "The flow said in sentences, in OPM's Object-Process Language",
+            hint: uiText('The flow said in sentences, in OPM\'s Object-Process Language'),
             current: oplOpen,
             onSelect: () => openOPL(!oplOpen),
           },
           {
             id: 'settings',
-            label: 'Flow settings',
+            label: uiText('Flow settings'),
             icon: <GearIcon />,
-            hint: 'The repositories it works on, its branches and owner, and how other systems start it',
+            hint: uiText('The repositories it works on, its branches and owner, and how other systems start it'),
             current: settingsOpen,
             onSelect: () => openFlowSettings(!settingsOpen),
           },
           {
             id: 'mcp',
-            label: 'MCP servers',
+            label: uiText('MCP servers'),
             icon: <PlugIcon />,
-            hint: 'The MCP servers agents can use',
+            hint: uiText('The MCP servers agents can use'),
             current: mcpOpen,
             onSelect: () => openMCPSettings(!mcpOpen),
           },
           {
             id: 'data',
-            label: 'Data',
+            label: uiText('Data'),
             icon: <TableIcon />,
-            hint: 'What each run held of each object, a run per row, on a page of its own',
+            hint: uiText('What each run held of each object, a run per row, on a page of its own'),
             onSelect: () => (window.location.hash = pageHash(`#/flows/${flowId}/data`)),
           },
         ]),
@@ -3913,9 +3924,9 @@ export default function Board({
       ? [
           {
             id: 'records',
-            label: 'Records',
+            label: uiText('Records'),
             icon: <TableIcon />,
-            hint: 'The records every flow using the struct wrote, a record per row, on a page of its own',
+            hint: uiText('The records every flow using the struct wrote, a record per row, on a page of its own'),
             onSelect: () => (window.location.hash = pageHash(`#/flows/${flowId}/records`)),
           },
         ]
@@ -3924,11 +3935,11 @@ export default function Board({
   const versionItems: ToolbarItem[] = [
     {
       id: 'save',
-      label: 'Save a version…',
+      label: uiText('Save a version…'),
       icon: <SaveIcon />,
-      hint: 'Keep the board as it is now, with a note saying why if you like',
+      hint: uiText('Keep the board as it is now, with a note saying why if you like'),
       shortcut: 'save',
-      disabled: readOnly ? cannotChange : versioning ? 'Saving…' : undefined,
+      disabled: readOnly ? cannotChange : versioning ? uiText('Saving…') : undefined,
       onSelect: () => setNoting('save'),
     },
     ...(structBoard
@@ -3936,10 +3947,10 @@ export default function Board({
       : [
           {
             id: 'publish',
-            label: versions.published !== null && versions.draft ? 'Publish the changes…' : 'Publish…',
+            label: versions.published !== null && versions.draft ? uiText('Publish the changes…') : uiText('Publish…'),
             icon: <PublishIcon />,
             hint: publishTitle,
-            disabled: readOnly ? cannotChange : versioning ? 'Saving…' : undefined,
+            disabled: readOnly ? cannotChange : versioning ? uiText('Saving…') : undefined,
             onSelect: () => setNoting('publish'),
           },
         ]),
@@ -3950,24 +3961,24 @@ export default function Board({
       : [
           {
             id: 'group',
-            label: 'Group into flow',
+            label: uiText('Group into flow'),
             icon: <FlowIcon />,
-            hint: 'Move the selected processes into a new flow process',
+            hint: uiText('Move the selected processes into a new flow process'),
             disabled: readOnly
               ? cannotChange
               : objectBoard
-                ? 'Not on the board of an object'
+                ? uiText('Not on the board of an object')
                 : selectedProcesses.length === 0
-                  ? 'Select the processes first; shift-click or drag to select several'
+                  ? uiText('Select the processes first; shift-click or drag to select several')
                   : undefined,
             onSelect: () => void onWrap(),
           },
         ]),
     {
       id: 'tidy',
-      label: 'Tidy up',
+      label: uiText('Tidy up'),
       icon: <LayoutIcon />,
-      hint: 'Lay the board out from the top',
+      hint: uiText('Lay the board out from the top'),
       disabled: readOnly ? cannotChange : undefined,
       onSelect: onTidy,
     },
@@ -3982,36 +3993,36 @@ export default function Board({
   const runItems: ToolbarItem[] = [
     {
       id: 'run',
-      label: 'Run the board as it is',
+      label: uiText('Run the board as it is'),
       icon: <PlayIcon />,
-      hint: 'Saved as a version first if it changed',
+      hint: uiText('Saved as a version first if it changed'),
       shortcut: 'run',
       disabled: cannotRun,
       onSelect: () => void onRunClicked(),
     },
     {
       id: 'run-published',
-      label: versions.published === null ? 'Run the published version' : `Run the published version, ${versions.published}`,
+      label: versions.published === null ? uiText('Run the published version') : uiText('Run the published version, {1}', [versions.published]),
       icon: <PublishIcon />,
-      hint: 'As schedules, the API and runs on records run it',
-      disabled: cannotRun ?? (versions.published === null ? 'Nothing is published yet' : undefined),
+      hint: uiText('As schedules, the API and runs on records run it'),
+      disabled: cannotRun ?? (versions.published === null ? uiText('Nothing is published yet') : undefined),
       onSelect: () => void onRunClicked(true),
     },
     {
       id: 'start-with',
-      label: 'Start with inputs…',
+      label: uiText('Start with inputs…'),
       icon: <ObjectIcon />,
-      hint: 'Give the run the objects the flow starts from, as a request over the API does',
+      hint: uiText('Give the run the objects the flow starts from, as a request over the API does'),
       disabled: cannotRun,
       onSelect: () => setStartingWith(true),
     },
     {
       id: 'try',
-      label: triable ? `Try ${triable.data.name}…` : 'Try the selected process…',
+      label: triable ? uiText('Try {1}…', [triable.data.name]) : uiText('Try the selected process…'),
       icon: <ScriptIcon />,
-      hint: 'Run only that process, on inputs you give it',
+      hint: uiText('Run only that process, on inputs you give it'),
       disabled:
-        cannotRun ?? (readOnly ? cannotChange : triable ? undefined : 'Select an agent, script or connector process, or open its panel'),
+        cannotRun ?? (readOnly ? cannotChange : triable ? undefined : uiText('Select an agent, script or connector process, or open its panel')),
       onSelect: () => triable && setTrying(Number(triable.id)),
     },
   ]
@@ -4050,13 +4061,13 @@ export default function Board({
               <button
                 onClick={onWrap}
                 disabled={readOnly || objectBoard || selectedProcesses.length === 0}
-                title="Move the selected processes into a new flow process; shift-click or drag to select several"
+                title={uiText('Move the selected processes into a new flow process; shift-click or drag to select several')}
               >
-                <FlowIcon /> Group into flow
+                <FlowIcon />{' '}{uiText('Group into flow')}
               </button>
             )}
-            <button onClick={onTidy} disabled={readOnly} title="Lay the board out from the top">
-              <LayoutIcon /> Tidy up
+            <button onClick={onTidy} disabled={readOnly} title={uiText('Lay the board out from the top')}>
+              <LayoutIcon />{' '}{uiText('Tidy up')}
             </button>
           </div>
         )}
@@ -4067,7 +4078,7 @@ export default function Board({
             label={
               <>
                 <PanelIcon />
-                <span className="toolbar-menu-label">{openView ?? 'Views'}</span>
+                <span className="toolbar-menu-label">{openView ?? uiText('Views')}</span>
                 <ChevronDownIcon />
               </>
             }
@@ -4075,9 +4086,9 @@ export default function Board({
             ariaLabel="Views"
             active={openView !== null}
             sections={[
-              { title: 'Views', items: viewItems },
-              { title: 'Save and publish', items: narrowToolbar ? versionItems : [] },
-              { title: 'Arrange', items: compactToolbar ? arrangeItems : [] },
+              { title: uiText('Views'), items: viewItems },
+              { title: uiText('Save and publish'), items: narrowToolbar ? versionItems : [] },
+              { title: uiText('Arrange'), items: compactToolbar ? arrangeItems : [] },
             ]}
           >
             {narrowToolbar && noteDialog}
@@ -4088,9 +4099,9 @@ export default function Board({
                 onClick={() => setNoting(noting === 'save' ? null : 'save')}
                 disabled={versioning || readOnly}
                 aria-expanded={noting === 'save'}
-                title={`Save the board as a new version, with a note saying why if you like (${shortcutText('save', MAC)})`}
+                title={uiText('Save the board as a new version, with a note saying why if you like ({1})', [shortcutText('save', MAC)])}
               >
-                <SaveIcon /> Save
+                <SaveIcon />{' '}{uiText('Save')}
               </button>
               {noting === 'save' && noteDialog}
             </span>
@@ -4105,7 +4116,7 @@ export default function Board({
                 title={publishTitle}
               >
                 <PublishIcon />
-                {versions.published === null ? 'Publish' : versions.draft ? 'Publish changes' : 'Published'}
+                {versions.published === null ? uiText('Publish') : versions.draft ? uiText('Publish changes') : uiText('Published')}
               </button>
               {noting === 'publish' && noteDialog}
             </span>
@@ -4119,24 +4130,24 @@ export default function Board({
             disabled={!canRun}
             title={
               starting
-                ? 'Starting…'
+                ? uiText('Starting…')
                 : viewOnly
                   ? cannotRun!
                   : runErrors > 0
                     ? `Run the board as it is: it has ${runErrors === 1 ? 'an error' : `${runErrors} errors`} to fix first, which clicking lists`
-                    : `Run the board as it is (${shortcutText('run', MAC)})`
+                    : uiText('Run the board as it is ({1})', [shortcutText('run', MAC)])
             }
             onRun={() => void onRunClicked()}
             sections={[{ items: runItems }]}
           />
         )}
       </header>
-      <ErrorBanner error={error} onDismiss={() => setError(null)} reload={{ label: 'Reload board', onClick: reloadLost }} />
+      <ErrorBanner error={error} onDismiss={() => setError(null)} reload={{ label: uiText('Reload board'), onClick: reloadLost }} />
       <div className="workspace" style={{ '--panel-width': `${panelColumn.width}px` } as CSSProperties}>
         {(addsBlocks || showsRecords || !structBoard) && (
           <Sidebar>
             {addsBlocks && (
-              <SidebarGroup id="blocks" title="Building blocks">
+              <SidebarGroup id="blocks" title={uiText('Building blocks')}>
                 <BlocksHint />
                 <BlockPalette
                   blocks={objectBoard ? BUILDING_BLOCKS.filter((b) => b.type === 'object' && !b.human) : BUILDING_BLOCKS}
@@ -4146,19 +4157,19 @@ export default function Board({
             )}
             {addsBlocks && !objectBoard && (
               <>
-                <SidebarGroup id="connectors" title="Connectors">
+                <SidebarGroup id="connectors" title={uiText('Connectors')}>
                   <ConnectorPalette blocks={connectorTiles} onAdd={addAtViewportCenter} />
                 </SidebarGroup>
-                <SidebarGroup id="flows" title="Procedures" gloss={PROCEDURE_WORDS.gloss}>
+                <SidebarGroup id="flows" title={uiText('Procedures')} gloss={PROCEDURE_WORDS.gloss}>
                   <FlowPalette blocks={flowBlocks} onAdd={addAtViewportCenter} />
                 </SidebarGroup>
-                <SidebarGroup id="structs" title="Structs" gloss={STRUCT_WORDS.gloss}>
+                <SidebarGroup id="structs" title={uiText('Structs')} gloss={STRUCT_WORDS.gloss}>
                   <StructPalette blocks={structBlocks} onAdd={addAtViewportCenter} />
                 </SidebarGroup>
               </>
             )}
             {showsRecords && sharedRoot && (
-              <SidebarGroup id="records" title="Records" fill>
+              <SidebarGroup id="records" title={uiText('Records')} fill>
                 <SharedRecords
                   struct={flow.id}
                   keyName={sharedRoot.data.attributes.find((a) => a.unique)?.name ?? null}
@@ -4166,7 +4177,7 @@ export default function Board({
               </SidebarGroup>
             )}
             {!structBoard && (
-              <SidebarGroup id="runs" title="Runs" fill>
+              <SidebarGroup id="runs" title={uiText('Runs')} fill>
                 <RunList
                   flow={flowId}
                   runs={listedRuns}
@@ -4209,6 +4220,7 @@ export default function Board({
                 <ReactFlow
                   nodes={shownNodes}
                   edges={shownEdges}
+                  ariaLabelConfig={CANVAS_LABELS}
                   nodeTypes={nodeTypes}
                   edgeTypes={edgeTypes}
                   onNodesChange={onNodesChange}
@@ -4250,7 +4262,7 @@ export default function Board({
             </div>
           )}
           {trail.length > 1 && (
-            <nav className="breadcrumb" aria-label="Boards">
+            <nav className="breadcrumb" aria-label={uiText('Boards')}>
               {trail.map((b, i) =>
                 i === trail.length - 1 ? (
                   <span key={b.key} aria-current="page">
@@ -4275,8 +4287,9 @@ export default function Board({
               place={(() => {
                 const m = finding.at === null ? undefined : matches[finding.at]
                 if (!m || !contents) return null
-                const what = { process: 'Process', object: 'Object', state: 'State' }[m.kind]
-                return `${what} ${m.name}${m.of ? ` of ${m.of}` : ''}, ${placeOf(m, contents)}`
+                const what = { process: uiText('Process'), object: uiText('Object'), state: uiText('State') }[m.kind]
+                const name = m.of ? uiText('{1} of {2}', [m.name, m.of]) : m.name
+                return uiText('{1} {2}, {3}', [what, name, placeOf(m, contents)])
               })()}
               focus={finding.focus}
               onQuery={findQuery}
@@ -4299,21 +4312,21 @@ export default function Board({
           {compare && shownVersion === compare.to && (
             <div className="review-banner diff-banner" role="status">
               {compare.assistant
-                ? 'Highlighted is what the assistant changed.'
+                ? uiText('Highlighted is what the assistant changed.')
                 : compare.to === null
-                  ? `Highlighted is what changed since version ${compare.from}.`
-                  : `This is version ${compare.to}, highlighting what changed since version ${compare.from}.`}
+                  ? uiText('Highlighted is what changed since version {1}.', [compare.from])
+                  : uiText('This is version {1}, highlighting what changed since version {2}.', [compare.to, compare.from])}
               {diff && ` ${changesText(diffCount(diff))}.`}
-              {!diffListed && <button onClick={() => setDiffListed(true)}>List the changes</button>}
-              <button onClick={() => setCompare(null)}>{compare.to === null ? 'Dismiss' : 'Back to the board'}</button>
+              {!diffListed && <button onClick={() => setDiffListed(true)}>{uiText('List the changes')}</button>}
+              <button onClick={() => setCompare(null)}>{compare.to === null ? uiText('Dismiss') : uiText('Back to the board')}</button>
             </div>
           )}
           {reviewing && openRun && !compare && (
             <div className="review-banner" role="status">
               {openRun.status === 'running'
-                ? `Run #${openRun.id} is running on version ${shownVersion}.`
-                : `Run #${openRun.id} ran on version ${shownVersion}; this is the board as it was then.`}
-              <button onClick={() => setRunId(null)}>Back to the board</button>
+                ? uiText('Run #{1} is running on version {2}.', [openRun.id, shownVersion])
+                : uiText('Run #{1} ran on version {2}; this is the board as it was then.', [openRun.id, shownVersion])}
+              <button onClick={() => setRunId(null)}>{uiText('Back to the board')}</button>
             </div>
           )}
           <Assistant
@@ -4334,15 +4347,15 @@ export default function Board({
               x={paneMenu.x}
               y={paneMenu.y}
               items={[
-                { label: 'Paste', icon: <PasteIcon />, disabled: copied === null, onSelect: () => pasteAt(paneMenu) },
-                ...(hints.anyHidden ? [{ label: 'Show the hints again', icon: <span aria-hidden>?</span>, onSelect: hints.showAll }] : []),
+                { label: uiText('Paste'), icon: <PasteIcon />, disabled: copied === null, onSelect: () => pasteAt(paneMenu) },
+                ...(hints.anyHidden ? [{ label: uiText('Show the hints again'), icon: <span aria-hidden>?</span>, onSelect: hints.showAll }] : []),
               ]}
               onClose={() => setPaneMenu(null)}
             />
           )}
         </div>
         {panelOpen && (
-          <ColumnResizer label="Resize panel" {...panelColumn} />
+          <ColumnResizer label={uiText('Resize panel')} {...panelColumn} />
         )}
         {panelNode && (
           <ProcessPanel
@@ -4514,10 +4527,10 @@ export default function Board({
             diff={diff}
             title={
               compare.assistant
-                ? `What the assistant changed, against version ${compare.from}, saved before.`
+                ? uiText('What the assistant changed, against version {1}, saved before.', [compare.from])
                 : compare.to === null
-                  ? `What changed from version ${compare.from} to the board as it is.`
-                  : `What changed from version ${compare.from} to version ${compare.to}, which the board shows.`
+                  ? uiText('What changed from version {1} to the board as it is.', [compare.from])
+                  : uiText('What changed from version {1} to version {2}, which the board shows.', [compare.from, compare.to])
             }
             boardName={(board) => contents?.processes.find((p) => p.id === board)?.name ?? 'a flow process'}
             onBack={
@@ -4657,7 +4670,7 @@ function FlowName({
           {name}
         </span>
         {onRename && (
-          <button className="icon-button" onClick={() => setDraft(name)} aria-label="Rename flow" title="Rename flow">
+          <button className="icon-button" onClick={() => setDraft(name)} aria-label={uiText('Rename flow')} title={uiText('Rename flow')}>
             <PencilIcon />
           </button>
         )}
@@ -4672,12 +4685,13 @@ function FlowName({
   return (
     <input
       className="flow-name-input"
-      aria-label="Flow name"
+      aria-label={uiText('Flow name')}
       autoFocus
       value={draft}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={save}
       onKeyDown={(e) => {
+        if (composing(e.nativeEvent)) return
         if (e.key === 'Enter') save()
         if (e.key === 'Escape') setDraft(null)
       }}

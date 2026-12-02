@@ -15,6 +15,7 @@ import {
   type WebhookList,
   type WebhookVerify,
 } from './api'
+import { uiText } from './i18n.ts'
 import { formatTime } from './Runs'
 import { useConfirm } from './Confirm'
 import { pageHash } from './address'
@@ -22,7 +23,7 @@ import { pageHash } from './address'
 const KIND_LABELS: Record<WebhookKind, string> = { github: 'GitHub', slack: 'Slack', generic: 'Generic' }
 
 const OUTCOME_LABELS: Record<WebhookDelivery['outcome'], string> = {
-  started: 'Started',
+  started: uiText('Started'),
   repeat: 'Sent again',
   ignored: 'Ignored',
   refused: 'Refused',
@@ -93,7 +94,7 @@ export function FlowWebhooksSection({ flowId, onError }: { flowId: number; onErr
     const yes = await confirm({
       title: `Remove the webhook ${h.name}?`,
       message: <p>Its deliveries are turned away from then on; its runs stay. This can't be undone.</p>,
-      confirm: 'Remove',
+      confirm: uiText('Remove'),
     })
     if (!yes) return
     try {
@@ -111,7 +112,7 @@ export function FlowWebhooksSection({ flowId, onError }: { flowId: number; onErr
   return (
     <>
       {confirmDialog}
-      <h3 className="panel-subheading">Webhooks</h3>
+      <h3 className="panel-subheading">{uiText('Webhooks')}</h3>
       <p className="panel-note">
         GitHub, Slack and other systems start it with their events, each at a URL of its own, signed with its secret.
         Each event it takes starts a run once, however often it comes, on the version the flow published, or its board as
@@ -127,10 +128,10 @@ export function FlowWebhooksSection({ flowId, onError }: { flowId: number; onErr
           </p>
           <code>{made.secret}</code>
           <button type="button" onClick={() => copy(made.secret!)}>
-            Copy
+            {uiText('Copy')}
           </button>
           <button type="button" onClick={() => setMade(null)}>
-            Done
+            {uiText('Done')}
           </button>
         </div>
       )}
@@ -150,7 +151,7 @@ export function FlowWebhooksSection({ flowId, onError }: { flowId: number; onErr
                   {h.url}
                 </span>
                 <button type="button" className="link-button" onClick={() => copy(h.url)}>
-                  Copy
+                  {uiText('Copy')}
                 </button>
               </div>
               <span className="panel-note">
@@ -183,7 +184,7 @@ export function FlowWebhooksSection({ flowId, onError }: { flowId: number; onErr
                   Deliveries
                 </button>
                 <button type="button" onClick={() => setEditing(h)}>
-                  Edit
+                  {uiText('Edit')}
                 </button>
                 <button
                   type="button"
@@ -193,7 +194,7 @@ export function FlowWebhooksSection({ flowId, onError }: { flowId: number; onErr
                   {h.enabled ? 'Turn off' : 'Turn on'}
                 </button>
                 <button type="button" className="danger" onClick={() => remove(h)}>
-                  Remove
+                  {uiText('Remove')}
                 </button>
               </div>
             </li>
@@ -201,7 +202,7 @@ export function FlowWebhooksSection({ flowId, onError }: { flowId: number; onErr
         </ul>
       )}
       <button type="button" className="panel-button" onClick={() => setEditing('new')}>
-        Add a webhook
+        {uiText('Add a webhook')}
       </button>
       {editing && (
         <WebhookDialog
@@ -350,14 +351,14 @@ function WebhookDialog({
     <dialog
       ref={ref}
       className="review-dialog webhook-dialog"
-      aria-label={webhook ? `Change the webhook ${webhook.name}` : 'Add a webhook'}
+      aria-label={webhook ? `Change the webhook ${webhook.name}` : uiText('Add a webhook')}
       onClose={onClose}
       // Escape closes the dialog, not the settings it opened from.
       onKeyDown={(e) => e.stopPropagation()}
     >
       <header className="panel-header">
-        <h2>{webhook ? `Change ${webhook.name}` : 'Add a webhook'}</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <h2>{webhook ? uiText('Change {1}', [webhook.name]) : uiText('Add a webhook')}</h2>
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
@@ -369,7 +370,7 @@ function WebhookDialog({
           </p>
         )}
         <label className="panel-field">
-          <span>Name</span>
+          <span>{uiText('Name')}</span>
           <input value={name} placeholder="What sends it, such as Issues labeled" onChange={(e) => setName(e.target.value)} />
         </label>
         <div className="panel-field" role="radiogroup" aria-label="Kind">
@@ -441,13 +442,13 @@ function WebhookDialog({
               <input
                 value={header}
                 spellCheck={false}
-                placeholder={verify === 'hmac' ? 'X-Signature' : 'Authorization'}
+                placeholder={verify === 'hmac' ? 'X-Signature' : uiText('Authorization')}
                 onChange={(e) => setHeader(e.target.value)}
               />
             </label>
             <label className="panel-field">
               <span>Its id in the header</span>
-              <input value={idHeader} spellCheck={false} placeholder="None" onChange={(e) => setIDHeader(e.target.value)} />
+              <input value={idHeader} spellCheck={false} placeholder={uiText('None')} onChange={(e) => setIDHeader(e.target.value)} />
               <small className="panel-note">
                 A delivery sent again with the same id gets the run the first started; without one, each starts a run.
                 {verify === 'hmac' && ' Its HMAC covers the id, so nobody can send a delivery again under another.'}
@@ -459,7 +460,7 @@ function WebhookDialog({
                 <input
                   value={timestampHeader}
                   spellCheck={false}
-                  placeholder="None"
+                  placeholder={uiText('None')}
                   onChange={(e) => setTimestampHeader(e.target.value)}
                 />
                 <small className="panel-note">
@@ -493,8 +494,8 @@ function WebhookDialog({
             </small>
           </label>
         )}
-        <div className="panel-field" role="radiogroup" aria-label="Secret">
-          <span>{kind === 'slack' ? 'Signing secret' : 'Secret'}</span>
+        <div className="panel-field" role="radiogroup" aria-label={uiText('Secret')}>
+          <span>{kind === 'slack' ? 'Signing secret' : uiText('Secret')}</span>
           <div className="segmented">
             {(
               [
@@ -602,9 +603,9 @@ function WebhookDialog({
         {error && <p className="panel-warning">{error}</p>}
       </div>
       <div className="review-actions">
-        <button onClick={onClose}>Cancel</button>
+        <button onClick={onClose}>{uiText('Cancel')}</button>
         <button onClick={save} disabled={saving || !name.trim() || (mode === 'paste' && !secret.trim())}>
-          {saving ? 'Saving…' : webhook ? 'Save' : 'Add'}
+          {saving ? uiText('Saving…') : webhook ? uiText('Save') : uiText('Add')}
         </button>
       </div>
     </dialog>
@@ -641,18 +642,18 @@ function DeliveriesDialog({ webhook, onClose }: { webhook: Webhook; onClose: () 
     >
       <header className="panel-header">
         <h2>Deliveries to {webhook.name}</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       <div className="rerun-body">
         {error && <p className="panel-warning">{error}</p>}
-        {data && data.deliveries.length === 0 && <p className="panel-note">None yet.</p>}
+        {data && data.deliveries.length === 0 && <p className="panel-note">{uiText('None yet.')}</p>}
         {data && data.deliveries.length > 0 && (
           <table className="webhook-deliveries">
             <thead>
               <tr>
-                <th>When</th>
+                <th>{uiText('When')}</th>
                 <th>Event</th>
                 <th>What came of it</th>
               </tr>
@@ -671,7 +672,7 @@ function DeliveriesDialog({ webhook, onClose }: { webhook: Webhook; onClose: () 
                       <>
                         {' '}
                         <a href={pageHash(`#/flows/${webhook.flow}/runs/${d.run}`)} onClick={onClose}>
-                          run #{d.run}
+                          {uiText('run #')}{d.run}
                         </a>
                       </>
                     )}
@@ -693,8 +694,8 @@ function DeliveriesDialog({ webhook, onClose }: { webhook: Webhook; onClose: () 
         )}
       </div>
       <div className="review-actions">
-        <button onClick={load}>Refresh</button>
-        <button onClick={onClose}>Close</button>
+        <button onClick={load}>{uiText('Refresh')}</button>
+        <button onClick={onClose}>{uiText('Close')}</button>
       </div>
     </dialog>
   )

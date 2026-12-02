@@ -26,6 +26,8 @@ import {
   type ThinkingLevel,
   type LinkQuery,
 } from './api'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { Data } from './Data'
 import { formatTime } from './Runs'
 import { quantityWords, type Quantity } from './quantity'
@@ -65,12 +67,12 @@ curl -sf -H "Authorization: Bearer $CREDENTIALS_TOKEN" \\
 const HARNESSES: ('' | 'claude')[] = ['', 'claude']
 
 const KINDS: { value: ProcessKind; label: string }[] = [
-  { value: 'agent', label: 'Agent' },
-  { value: 'script', label: 'Script' },
-  { value: 'human', label: 'Human' },
-  { value: 'flow', label: 'Flow' },
-  { value: 'subflow', label: 'Procedure' },
-  { value: 'connector', label: 'Connector' },
+  { value: 'agent', label: uiText('Agent') },
+  { value: 'script', label: uiText('Script') },
+  { value: 'human', label: uiText('Human') },
+  { value: 'flow', label: uiText('Flow') },
+  { value: 'subflow', label: uiText('Procedure') },
+  { value: 'connector', label: uiText('Connector') },
 ]
 
 // What each kind of process is, as its panel says above what it edits.
@@ -331,9 +333,9 @@ export default function ProcessPanel({
   const tries = onTry !== undefined && !readOnly && (kind === 'agent' || kind === 'script' || kind === 'connector')
 
   return (
-    <aside className="panel" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <aside className="panel" onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onClose()}>
       <header className="panel-header">
-        <h2>Process{readOnly && <span className="run-badge">read-only</span>}</h2>
+        <h2>{uiText('Process')}{readOnly && <span className="run-badge">{uiText('read-only')}</span>}</h2>
         <div className="panel-header-actions">
           {tries && (
             <button
@@ -345,10 +347,10 @@ export default function ProcessPanel({
               }}
               title="Run only this process, on inputs you give it, without running the flow before or after it"
             >
-              Try this process…
+              {uiText('Try this process…')}
             </button>
           )}
-          <button className="panel-close" onClick={onClose} aria-label="Close panel">
+          <button className="panel-close" onClick={onClose} aria-label={uiText('Close panel')}>
             ×
           </button>
         </div>
@@ -370,12 +372,12 @@ export default function ProcessPanel({
       ) : (
         <>
           <label className="panel-field">
-            <span>Name</span>
+            <span>{uiText('Name')}</span>
             <input value={name} onChange={(e) => setName(e.target.value)} />
-            {name.trim() === '' && <small className="panel-warning">Name can't be empty.</small>}
+            {name.trim() === '' && <small className="panel-warning">{uiText('Name can\'t be empty.')}</small>}
           </label>
-          <div className="panel-field" role="radiogroup" aria-label="Type">
-            <span>Type</span>
+          <div className="panel-field" role="radiogroup" aria-label={uiText('Type')}>
+            <span>{uiText('Type')}</span>
             <div className="segmented process-kinds">
               {KINDS.map((k) => (
                 <button
@@ -394,7 +396,7 @@ export default function ProcessPanel({
             <>
               <div className="panel-field">
                 <span className="help-head">
-                  <span id="process-harness">Runs with</span>
+                  <span id="process-harness">{uiText('Runs with')}</span>
                   {help.button('harness', 'Runs with')}
                 </span>
                 <div className="segmented" role="radiogroup" aria-labelledby="process-harness">
@@ -430,13 +432,13 @@ export default function ProcessPanel({
           {kind === 'agent' && (
             <div className="panel-row">
               <div className="panel-field">
-                <span id="process-model">Model</span>
+                <span id="process-model">{uiText('Model')}</span>
                 <ModelPicker models={models} value={model} used={usedModels} harness={harness} labelledBy="process-model" onChange={setModel} />
               </div>
               <label className="panel-field">
-                <span>{claude ? 'Effort' : 'Thinking'}</span>
+                <span>{claude ? uiText('Effort') : uiText('Thinking')}</span>
                 <select value={thinking} onChange={(e) => setThinking(e.target.value as ThinkingLevel | '')}>
-                  <option value="">Default</option>
+                  <option value="">{uiText('Default')}</option>
                   {/* A level Claude Code doesn't take, such as one imported, shows as it runs it. */}
                   {claude && thinking !== '' && !CLAUDE_EFFORTS.includes(thinking) && (
                     <option value={thinking}>
@@ -477,11 +479,11 @@ export default function ProcessPanel({
           ) : (
             <label className="panel-check">
               <input type="checkbox" checked={recording} onChange={(e) => setRecording(e.target.checked)} />
-              <span>Record each time it runs as a run of its own</span>
+              <span>{uiText('Record each time it runs as a run of its own')}</span>
             </label>
           )}
           <button className="panel-button" onClick={onZoomIn}>
-            Open its board
+            {uiText('Open its board')}
           </button>
         </div>
       ) : kind === 'subflow' ? (
@@ -500,16 +502,16 @@ export default function ProcessPanel({
         />
       ) : kind === 'agent' ? (
         readOnly ? (
-          <BodyText key="agent" label="Prompt" text={prompt} />
+          <BodyText key="agent" label={uiText('Prompt')} text={prompt} />
         ) : (
           <label key="agent" className="panel-field panel-body">
-            <span>Prompt</span>
+            <span>{uiText('Prompt')}</span>
             <PromptEditor
               textareaRef={bodyRef}
               readOnly={false}
               value={prompt}
               commands={commands}
-              placeholder={commands?.length ? 'Describe what this process should do… Type / for a command.' : 'Describe what this process should do…'}
+              placeholder={commands?.length ? uiText('Describe what this process should do… Type / for a command.') : uiText('Describe what this process should do…')}
               onChange={setPrompt}
             />
           </label>
@@ -517,23 +519,23 @@ export default function ProcessPanel({
       ) : kind === 'human' ? (
         // The prompt doubles as the person's instructions; switching kinds keeps it.
         readOnly ? (
-          <BodyText key="human" label="Instructions for the person" text={prompt} />
+          <BodyText key="human" label={uiText('Instructions for the person')} text={prompt} />
         ) : (
           <label key="human" className="panel-field panel-body">
-            <span>Instructions for the person</span>
+            <span>{uiText('Instructions for the person')}</span>
             <textarea
               ref={bodyRef}
               value={prompt}
-              placeholder="What should the person check before deciding, or fill in?"
+              placeholder={uiText('What should the person check before deciding, or fill in?')}
               onChange={(e) => setPrompt(e.target.value)}
             />
           </label>
         )
       ) : readOnly ? (
-        <BodyText key="script" label="Script" text={script} code />
+        <BodyText key="script" label={uiText('Script')} text={script} code />
       ) : (
         <label key="script" className="panel-field panel-body">
-          <span>Script</span>
+          <span>{uiText('Script')}</span>
           <textarea
             ref={bodyRef}
             value={script}
@@ -562,7 +564,7 @@ export default function ProcessPanel({
         </small>
       )}
       {(kind === 'agent' || kind === 'script') && (
-        <SettingsGroup key={`uses-${kind}`} title="Can use" summary={canUseSummary(kind, settings, names, repositories.length)}>
+        <SettingsGroup key={`uses-${kind}`} title={uiText('Can use')} summary={canUseSummary(kind, settings, names, repositories.length)}>
           {readOnly ? (
             <SettingLines rows={canUseRows(kind, settings, names, repositories.length)} />
           ) : (
@@ -604,7 +606,7 @@ export default function ProcessPanel({
                       setSettings(({ describeFlow: _, ...rest }) => (e.target.checked ? { ...rest, describeFlow: true } : rest))
                     }
                   />
-                  <span>Describe the whole flow in its prompt</span>
+                  <span>{uiText('Describe the whole flow in its prompt')}</span>
                 </label>
               )}
             </>
@@ -614,7 +616,7 @@ export default function ProcessPanel({
       {(((kind === 'agent' || kind === 'script') && queries.length > 0) || keeps.length > 0) &&
         (readOnly ? (
           <div className="panel-queries">
-            <span className="panel-label">Stored records</span>
+            <span className="panel-label">{uiText('Stored records')}</span>
             <SettingLines
               rows={[
                 ...(kind === 'agent' || kind === 'script' ? queries.map((q): [string, string] => [q.object, queryText(q)]) : []),
@@ -624,7 +626,7 @@ export default function ProcessPanel({
           </div>
         ) : (
           <div className="panel-queries">
-            <span className="panel-label">Stored records</span>
+            <span className="panel-label">{uiText('Stored records')}</span>
             {(kind === 'agent' || kind === 'script') &&
               queries.map((q) => <QueryLinkFields key={q.link} q={q} process={name} readOnly={false} onQuery={onQuery} />)}
             {keeps.map((k) => (
@@ -635,7 +637,7 @@ export default function ProcessPanel({
       {kind === 'human' && (
         <SettingsGroup
           key="waits"
-          title="While it waits"
+          title={uiText('While it waits')}
           summary={changedSummary(waits, 'no reminders, time limit or handing on')}
         >
           {readOnly ? (
@@ -643,7 +645,7 @@ export default function ProcessPanel({
           ) : (
             <div className="panel-row panel-durations">
               <DurationSetting
-                label="Remind every"
+                label={uiText('Remind every')}
                 title="How often whoever may decide it is reminded while it waits, such as 4h or 1d, but never once it fails; never when empty"
                 value={settings.remindAfter}
                 readOnly={false}
@@ -652,7 +654,7 @@ export default function ProcessPanel({
                 }
               />
               <DurationSetting
-                label="Fail after"
+                label={uiText('Fail after')}
                 title="The longest it waits with nobody deciding before it fails, such as 2d; never when empty. Drag from this process onto another to run that one when it fails."
                 value={settings.waitAtMost}
                 readOnly={false}
@@ -661,7 +663,7 @@ export default function ProcessPanel({
                 }
               />
               <DurationSetting
-                label="Hand on after"
+                label={uiText('Hand on after')}
                 title="How long it waits with nobody deciding before the roles below may decide it too, and are told so, such as 1d; never when empty"
                 value={settings.escalateAfter}
                 readOnly={false}
@@ -670,7 +672,7 @@ export default function ProcessPanel({
                 }
               />
               <RolesSetting
-                label="Hand on to"
+                label={uiText('Hand on to')}
                 title="The roles that may decide it too once it has waited that long, such as Lead, Finance; those who decide it now still may"
                 value={settings.escalateTo}
                 readOnly={false}
@@ -685,7 +687,7 @@ export default function ProcessPanel({
       {kind !== 'human' && (
         <SettingsGroup
           key={`limits-${kind}`}
-          title="Limits"
+          title={uiText('Limits')}
           summary={changedSummary(limits, 'all at their defaults')}
         >
           {readOnly ? (
@@ -694,7 +696,7 @@ export default function ProcessPanel({
             <div className="panel-limits">
               {kind === 'agent' && (
                 <NumberSetting
-                  label="Rounds"
+                  label={uiText('Rounds')}
                   title="When this agent decides states of what it reviews: how many times it runs in a run before sending the work back fails it"
                   value={settings.rounds}
                   fallback={DEFAULT_ROUNDS}
@@ -707,7 +709,7 @@ export default function ProcessPanel({
               {(kind === 'agent' || kind === 'script' || kind === 'connector') && (
                 <>
                   <NumberSetting
-                    label="Loops"
+                    label={uiText('Loops')}
                     title="How many times it may run round a loop with no person deciding in between, such as a failure connection leading back to it, before someone is asked whether it goes on"
                     value={settings.loops}
                     fallback={DEFAULT_LOOPS}
@@ -717,7 +719,7 @@ export default function ProcessPanel({
                     onChange={(loops) => setSettings(({ loops: _, ...rest }) => (loops === undefined ? rest : { ...rest, loops }))}
                   />
                   <NumberSetting
-                    label="Timeout (s)"
+                    label={uiText('Timeout (s)')}
                     title="How long a step may take before it fails, in seconds; the worker's own limit when empty"
                     value={settings.timeout}
                     fallback="the worker's"
@@ -727,7 +729,7 @@ export default function ProcessPanel({
                     onChange={(timeout) => setSettings(({ timeout: _, ...rest }) => (timeout === undefined ? rest : { ...rest, timeout }))}
                   />
                   <NumberSetting
-                    label="Retries"
+                    label={uiText('Retries')}
                     title="How many more times a failed step is tried before it fails for good; a stopped step isn't. Drag from this process onto another to run that one when it fails."
                     value={settings.retries}
                     fallback={0}
@@ -739,7 +741,7 @@ export default function ProcessPanel({
                 </>
               )}
               <NumberSetting
-                label="Needs"
+                label={uiText('Needs')}
                 title="How many of the objects it takes without waiting for a state must come, holding their conditions, before it runs; all of them when empty. The rest that come later are left."
                 value={settings.quorum}
                 fallback="all inputs"
@@ -753,21 +755,21 @@ export default function ProcessPanel({
         </SettingsGroup>
       )}
       {review && <ReviewForm review={review} />}
-      {run?.status === 'active' && <p className="panel-note">{run.id === undefined ? 'Running…' : `Running in run #${run.id}; its step there says for how long.`}</p>}
+      {run?.status === 'active' && <p className="panel-note">{run.id === undefined ? uiText('Running…') : uiText('Running in run #{1}; its step there says for how long.', [run.id])}</p>}
       {run?.error &&
         (run.status === 'duplicate' ? (
           <div className="panel-run">
-            <span>Already processed; the run was terminated</span>
+            <span>{uiText('Already processed; the run was terminated')}</span>
             <pre>{run.error}</pre>
           </div>
         ) : run.status === 'skipped' ? (
           <div className="panel-run">
-            <span>Skipped</span>
+            <span>{uiText('Skipped')}</span>
             <pre>{run.error}</pre>
           </div>
         ) : (
           <div className="panel-run">
-            <span>{run.id === undefined ? 'Last run failed' : `Failed in run #${run.id}`}</span>
+            <span>{run.id === undefined ? uiText('Last run failed') : uiText('Failed in run #{1}', [run.id])}</span>
             <pre className="failed">{run.error}</pre>
           </div>
         ))}
@@ -777,9 +779,9 @@ export default function ProcessPanel({
             label={
               run.id === undefined
                 ? kind === 'human'
-                  ? 'Last decision'
-                  : 'Last run output'
-                : `${kind === 'human' ? 'Decision' : 'Output'} in run #${run.id}`
+                  ? uiText('Last decision')
+                  : uiText('Last run output')
+                : uiText('{1} in run #{2}', [kind === 'human' ? 'Decision' : 'Output', run.id])
             }
             text={run.output}
           />
@@ -837,7 +839,7 @@ function BodyText({ label, text, code = false }: { label: string; text: string; 
   return (
     <div className="panel-field">
       <span>{label}</span>
-      {text.trim() === '' ? <p className="panel-note">None written.</p> : <pre className={`panel-text${code ? ' code' : ''}`}>{text}</pre>}
+      {text.trim() === '' ? <p className="panel-note">{uiText('None written.')}</p> : <pre className={`panel-text${code ? ' code' : ''}`}>{text}</pre>}
     </div>
   )
 }
@@ -855,10 +857,10 @@ function TakesLine({ kind, takes, generates }: { kind: 'agent' | 'script'; takes
   return (
     <p className="panel-io">
       {takes.length === 0 ? (
-        'Takes nothing'
+        uiText('Takes nothing')
       ) : (
         <>
-          Takes {list(takes)}
+          {uiText('Takes')}{' '}{list(takes)}
           {kind === 'script' && (
             <>
               {' '}
@@ -872,7 +874,7 @@ function TakesLine({ kind, takes, generates }: { kind: 'agent' | 'script'; takes
         'hands in nothing; link it to an object for it to generate'
       ) : (
         <>
-          {kind === 'script' ? 'prints' : 'hands in'} {list(generates)}
+          {kind === 'script' ? uiText('prints') : uiText('hands in')} {list(generates)}
         </>
       )}
     </p>
@@ -1005,7 +1007,7 @@ function QueryTextField({
           readOnly={readOnly || onOpen !== undefined}
           title={onOpen && 'Write it beside the records it finds'}
           onClick={onOpen}
-          onKeyDown={(e) => onOpen && e.key === 'Enter' && (e.preventDefault(), onOpen())}
+          onKeyDown={(e) => !composing(e.nativeEvent) && onOpen && e.key === 'Enter' && (e.preventDefault(), onOpen())}
           onChange={(e) => setText(e.target.value)}
           onBlur={() => !onOpen && text.trim() !== (value ?? '') && onSave(text.trim() || undefined)}
         />
@@ -1046,7 +1048,7 @@ function QueryLinkFields({
       {query && (
         <>
           <QueryTextField
-            label="Where"
+            label={uiText('Where')}
             placeholder='score >= 4 and kind == "bug"'
             value={query.where}
             readOnly={readOnly}
@@ -1065,7 +1067,7 @@ function QueryLinkFields({
           />
           {q.shared && (
             <QueryTextField
-              label="Search"
+              label={uiText('Search')}
               placeholder="state:open @created:>now-7d"
               value={query.search}
               readOnly={readOnly}
@@ -1091,7 +1093,7 @@ function QueryLinkFields({
             />
           )}
           <QueryTextField
-            label="Most like"
+            label={uiText('Most like')}
             placeholder="{@Incoming.summary} {@Incoming.description}"
             value={query.like}
             readOnly={readOnly}
@@ -1110,8 +1112,8 @@ function QueryLinkFields({
             }
           />
           <div className="panel-row">
-            <select aria-label="In which state" value={query.state ?? ''} disabled={readOnly} onChange={(e) => set({ state: e.target.value || undefined })}>
-              <option value="">In any state</option>
+            <select aria-label={uiText('In which state')} value={query.state ?? ''} disabled={readOnly} onChange={(e) => set({ state: e.target.value || undefined })}>
+              <option value="">{uiText('In any state')}</option>
               {q.states.map((s) => (
                 <option key={s} value={s}>
                   In {s}
@@ -1120,18 +1122,18 @@ function QueryLinkFields({
             </select>
             {!ranked && (
               <select
-                aria-label="Which first"
+                aria-label={uiText('Which first')}
                 value={query.oldest ? 'oldest' : 'newest'}
                 disabled={readOnly}
                 onChange={(e) => set({ oldest: e.target.value === 'oldest' || undefined })}
               >
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
+                <option value="newest">{uiText('Newest first')}</option>
+                <option value="oldest">{uiText('Oldest first')}</option>
               </select>
             )}
             <NumberSetting
-              label="At most"
-              title="How many records it takes"
+              label={uiText('At most')}
+              title={uiText('How many records it takes')}
               value={query.limit}
               fallback={20}
               min={1}
@@ -1142,7 +1144,7 @@ function QueryLinkFields({
           </div>
           {tryIt && (
             <button className="link-button query-try" onClick={tryIt} title="See the records the query hands in, as you write it">
-              Try it on the stored records…
+              {uiText('Try it on the stored records…')}
             </button>
           )}
           {trying && query && (
@@ -1193,7 +1195,7 @@ function NumberSetting({
         min={min}
         max={max}
         value={text}
-        placeholder={`${fallback} (default)`}
+        placeholder={uiText('{1} (default)', [fallback])}
         readOnly={readOnly}
         onChange={(e) => {
           setText(e.target.value)
@@ -1286,13 +1288,13 @@ function DurationSetting({
           onChange(e.target.value === '' ? undefined : Number(e.target.value))
         }}
       >
-        <option value="">Never</option>
+        <option value="">{uiText('Never')}</option>
         {DURATION_CHOICES.map(([s, name]) => (
           <option key={s} value={s}>
             {name}
           </option>
         ))}
-        <option value="own">Other…</option>
+        <option value="own">{uiText('Other…')}</option>
       </select>
       {own && (
         <>
@@ -1300,7 +1302,7 @@ function DurationSetting({
             type="text"
             aria-label={`${label}, written out`}
             value={text}
-            placeholder="Such as 90m, 4h or 1d 12h"
+            placeholder={uiText('Such as 90m, 4h or 1d 12h')}
             readOnly={readOnly}
             autoFocus={!readOnly && value === undefined}
             aria-invalid={invalid || undefined}
@@ -1316,7 +1318,7 @@ function DurationSetting({
             }}
           />
           <small className={invalid ? 'panel-warning' : 'panel-note'}>
-            {invalid ? `Not a duration from 1 second to a year. ${DURATION_HELP}` : DURATION_HELP}
+            {invalid ? uiText('Not a duration from 1 second to a year. {1}', [DURATION_HELP]) : DURATION_HELP}
           </small>
         </>
       )}
@@ -1353,14 +1355,14 @@ function RolesSetting({
     <label className="panel-field" title={title}>
       <span>
         {label}{' '}
-        <span className="panel-help" title={`${title}. Roles separated by commas.`} aria-hidden="true">
+        <span className="panel-help" title={uiText('{1}. Roles separated by commas.', [title])} aria-hidden="true">
           ?
         </span>
       </span>
       <input
         type="text"
         value={text}
-        placeholder="Roles such as Lead"
+        placeholder={uiText('Roles such as Lead')}
         readOnly={readOnly}
         onChange={(e) => {
           setText(e.target.value)
@@ -1415,8 +1417,8 @@ function LoopForm({ review, loop }: { review: Review; loop: NonNullable<Review['
     setSending(false)
   }
   return (
-    <section className="review" aria-label="Loop">
-      <span className="review-title">Going round a loop</span>
+    <section className="review" aria-label={uiText('Loop')}>
+      <span className="review-title">{uiText('Going round a loop')}</span>
       <div className="review-body">
         {review.inputs.length > 0 && (
           <div className="review-inputs">
@@ -1433,13 +1435,13 @@ function LoopForm({ review, loop }: { review: Review; loop: NonNullable<Review['
             Going on lets it run as many more times round the loop, and on what it took before. Stopping ends its
             branch and fails the run.
           </small>
-          {!review.canDecide && <small className="panel-note">Only those who may edit this flow answer this.</small>}
+          {!review.canDecide && <small className="panel-note">{uiText('Only those who may edit this flow answer this.')}</small>}
           <div className="review-actions">
             <button disabled={!review.canDecide || sending} onClick={() => answer(true)}>
-              Go on
+              {uiText('Go on')}
             </button>
             <button disabled={!review.canDecide || sending} onClick={() => answer(false)}>
-              Stop
+              {uiText('Stop')}
             </button>
           </div>
         </div>
@@ -1474,9 +1476,9 @@ function DecisionForm({ review }: { review: Review }) {
   }
 
   return (
-    <section className="review" aria-label={entering ? 'Input' : 'Review'}>
+    <section className="review" aria-label={entering ? uiText('Input') : uiText('Review')}>
       <span className="review-title">
-        {!review.canDecide ? `Waiting for ${handlers}` : entering ? 'Waiting for your input' : 'Waiting for your review'}
+        {!review.canDecide ? uiText('Waiting for {1}', [handlers]) : entering ? uiText('Waiting for your input') : uiText('Waiting for your review')}
       </span>
       {/* What the process takes, to read before deciding, beside the form when there's room. */}
       <div className="review-body">
@@ -1491,7 +1493,7 @@ function DecisionForm({ review }: { review: Review }) {
         )}
         <div className="review-form">
           {review.inputs.length === 0 && !entering && (
-            <p className="panel-note">This process has no generated inputs to review.</p>
+            <p className="panel-note">{uiText('This process has no generated inputs to review.')}</p>
           )}
           {review.entries.map((o) => (
             <EntryFields
@@ -1503,12 +1505,12 @@ function DecisionForm({ review }: { review: Review }) {
           ))}
           {files.length > 0 && (
             <small className="panel-note">
-              Files can't be filled in by hand, so this can't be sent: {files.join(', ')}. Turn those attributes into text.
+              {uiText('Files can\'t be filled in by hand, so this can\'t be sent:')}{' '}{files.join(', ')}. Turn those attributes into text.
             </small>
           )}
           {(!entering || review.options.length > 0) && (
             <label className="panel-field">
-              <span>Instructions</span>
+              <span>{uiText('Instructions')}</span>
               <textarea
                 rows={3}
                 value={instructions}
@@ -1525,15 +1527,15 @@ function DecisionForm({ review }: { review: Review }) {
               </small>
             )
           ) : (
-            <span className="panel-note">Set to:</span>
+            <span className="panel-note">{uiText('Set to:')}</span>
           )}
           {!review.canDecide && (
-            <small className="panel-note">Only {handlers} decides this. Ask an admin for the role to decide it yourself.</small>
+            <small className="panel-note">{uiText('Only')}{' '}{handlers} decides this. Ask an admin for the role to decide it yourself.</small>
           )}
           <div className="review-actions">
             {review.options.length === 0 && (
               <button disabled={!review.canDecide || (entering && !ready)} onClick={() => decide(null)}>
-                {entering ? 'Submit' : 'Done'}
+                {entering ? uiText('Submit') : uiText('Done')}
               </button>
             )}
             {review.options.map((o) => (
@@ -1574,8 +1576,8 @@ function ReviewComments({ comments }: { comments: NonNullable<Review['comments']
   }
   if (list.length === 0 && !comments.canComment) return null
   return (
-    <div className="review-comments" aria-label="Comments">
-      <span className="panel-note">Comments</span>
+    <div className="review-comments" aria-label={uiText('Comments')}>
+      <span className="panel-note">{uiText('Comments')}</span>
       {list.map((c) => (
         <div key={c.id} className="review-comment">
           <span className="review-comment-head">
@@ -1589,10 +1591,11 @@ function ReviewComments({ comments }: { comments: NonNullable<Review['comments']
           <textarea
             rows={2}
             value={text}
-            aria-label="Comment"
-            placeholder="Say something to the others deciding it; nobody is told"
+            aria-label={uiText('Comment')}
+            placeholder={uiText('Say something to the others deciding it; nobody is told')}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
+              if (composing(e.nativeEvent)) return
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault()
                 void send()
@@ -1601,7 +1604,7 @@ function ReviewComments({ comments }: { comments: NonNullable<Review['comments']
           />
           <div className="review-actions">
             <button onClick={send} disabled={sending || !text.trim()}>
-              Comment
+              {uiText('Comment')}
             </button>
           </div>
         </div>
@@ -1654,10 +1657,10 @@ function EntryValueFields({
       {items.map((item, i) => (
         <div key={i} className="entry-item">
           <div className="entry-item-header">
-            <span>Item {i + 1}</span>
+            <span>{uiText('Item')}{' '}{i + 1}</span>
             <button
-              aria-label={`Remove item ${i + 1}`}
-              title={fewest ? `It holds ${words} items` : 'Remove item'}
+              aria-label={uiText('Remove item {1}', [i + 1])}
+              title={fewest ? uiText('It holds {1} items', [words]) : uiText('Remove item')}
               disabled={fewest}
               onClick={() => onChange(items.filter((_, j) => j !== i))}
             >
@@ -1670,10 +1673,10 @@ function EntryValueFields({
       <button
         className="entry-add"
         disabled={most}
-        title={most ? `It holds ${words} items` : undefined}
+        title={most ? uiText('It holds {1} items', [words]) : undefined}
         onClick={() => onChange([...items, emptyOne(fields)])}
       >
-        Add item
+        {uiText('Add item')}
       </button>
     </>
   )
@@ -1744,7 +1747,7 @@ function EntryInput({ field: f, value, onChange }: { field: Field; value: Draft 
         step={type === 'integer' ? 1 : number ? 'any' : undefined}
         value={shown}
         disabled={f.file}
-        placeholder={f.file ? "A file; can't be filled in by hand" : f.definition || hint}
+        placeholder={f.file ? uiText('A file; can\'t be filled in by hand') : f.definition || hint}
         title={[f.definition, hint].filter(Boolean).join('. ') || undefined}
         // A number is sent as one, and nothing typed as nothing.
         onChange={(e) => onChange(number && e.target.value !== '' ? Number(e.target.value) : e.target.value)}
@@ -1838,12 +1841,12 @@ function SubflowFields({
         />
       ) : (
         <label className="panel-field">
-          <span>Procedure it runs</span>
+          <span>{uiText('Procedure it runs')}</span>
           <select value={flow ?? ''} onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}>
-            <option value="">Pick a procedure…</option>
+            <option value="">{uiText('Pick a procedure…')}</option>
             {flow !== undefined && (flows === null || gone) && (
               <option value={flow}>
-                {trashed !== undefined ? `${trashed} (in the trash)` : gone ? `Flow #${flow} (deleted)` : `Flow #${flow}`}
+                {trashed !== undefined ? uiText('{1} (in the trash)', [trashed]) : gone ? uiText('Flow #{1} (deleted)', [flow]) : uiText('Flow #{1}', [flow])}
               </option>
             )}
             {flows
@@ -1870,7 +1873,7 @@ function SubflowFields({
       {matches('Generates', generates)}
       {flow !== undefined && !gone && (
         <button className="panel-button" onClick={onOpen}>
-          Open the flow
+          {uiText('Open the flow')}
         </button>
       )}
     </>

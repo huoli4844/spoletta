@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { getRerun, rerun, type FlowRun, type RerunPlan } from './api'
 
 // Re-runs a run from the process of one of its steps, in the middle of the
@@ -64,14 +65,14 @@ export default function RerunDialog({
     <dialog
       ref={ref}
       className="review-dialog rerun-dialog"
-      aria-label="Re-run"
+      aria-label={uiText('Re-run')}
       onClose={onClose}
       // Escape closes the dialog, not the run's panel it opened from.
       onKeyDown={(e) => e.stopPropagation()}
     >
       <header className="panel-header">
         <h2>Re-run from {plan?.processName ?? '…'}</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
@@ -86,7 +87,7 @@ export default function RerunDialog({
             there; for that, re-run run #{within.run} from {within.name}.
           </p>
         )}
-        {plan && plan.inputs.length === 0 && <p className="panel-note">It takes nothing.</p>}
+        {plan && plan.inputs.length === 0 && <p className="panel-note">{uiText('It takes nothing.')}</p>}
         {plan?.inputs.map((i) => (
           <label key={i.object} className="panel-field">
             <span>
@@ -113,9 +114,9 @@ export default function RerunDialog({
         {error && <p className="panel-warning">{error}</p>}
       </div>
       <div className="review-actions">
-        <button onClick={onClose}>Cancel</button>
+        <button onClick={onClose}>{uiText('Cancel')}</button>
         <button onClick={start} disabled={!plan || starting}>
-          {starting ? 'Starting…' : 'Re-run'}
+          {starting ? uiText('Starting…') : uiText('Re-run')}
         </button>
       </div>
     </dialog>

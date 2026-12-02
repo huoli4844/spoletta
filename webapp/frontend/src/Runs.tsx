@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { composing } from './composing'
+import { locale, uiText } from './i18n.ts'
 import { Data, MarkdownFields } from './Data'
 import {
   fileUrl,
@@ -38,20 +40,20 @@ const CONVERSATION_REFRESH_MS = 1500
 const SLOT_WAIT_SHOWN_MS = 1000
 
 export const RUN_LABELS: Record<FlowRunStatus, string> = {
-  running: 'Running',
-  done: 'Done',
-  failed: 'Failed',
-  interrupted: 'Interrupted',
-  terminated: 'Terminated',
+  running: uiText('Running'),
+  done: uiText('Done'),
+  failed: uiText('Failed'),
+  interrupted: uiText('Interrupted'),
+  terminated: uiText('Terminated'),
 }
 
 export const STEP_LABELS: Record<StepStatus, string> = {
-  active: 'Running',
-  waiting: 'Waiting for a person',
-  done: 'Done',
-  error: 'Failed',
-  duplicate: 'Already processed',
-  skipped: 'Skipped',
+  active: uiText('Running'),
+  waiting: uiText('Waiting for a person'),
+  done: uiText('Done'),
+  error: uiText('Failed'),
+  duplicate: uiText('Already processed'),
+  skipped: uiText('Skipped'),
 }
 
 // Tokens, in thousands once there are many.
@@ -71,7 +73,7 @@ const totalUsage = (steps: RunStep[]): StepUsage | undefined =>
   )
 
 export const formatTime = (s: string) =>
-  new Date(s).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
+  new Date(s).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'medium' })
 
 export function formatDuration(start: string, end: string | null): string {
   if (!end) return ''
@@ -90,24 +92,24 @@ export function decisionText(outcome: string, object: string | undefined, instru
 }
 
 export const STANDING_LABELS: Record<RunStanding, string> = {
-  running: 'Running',
-  waiting: 'Waiting',
-  done: 'Done',
-  failed: 'Failed',
-  interrupted: 'Interrupted',
-  terminated: 'Terminated',
+  running: uiText('Running'),
+  waiting: uiText('Waiting'),
+  done: uiText('Done'),
+  failed: uiText('Failed'),
+  interrupted: uiText('Interrupted'),
+  terminated: uiText('Terminated'),
 }
 
 export const ORIGIN_LABELS: Record<RunOrigin, string> = {
-  person: 'A person',
-  schedule: 'A schedule',
-  api: 'The API',
-  webhook: 'A webhook',
-  behaviour: 'A behaviour',
-  rerun: 'A re-run',
-  record: 'Records',
-  run: 'Another run',
-  trial: 'A trial',
+  person: uiText('A person'),
+  schedule: uiText('A schedule'),
+  api: uiText('The API'),
+  webhook: uiText('A webhook'),
+  behaviour: uiText('A behaviour'),
+  rerun: uiText('A re-run'),
+  record: uiText('Records'),
+  run: uiText('Another run'),
+  trial: uiText('A trial'),
 }
 
 const STANDINGS = Object.keys(STANDING_LABELS) as RunStanding[]
@@ -181,13 +183,13 @@ export function RunList({
       >
         <span className="run-item-title">
           <span className={`status-dot ${r.waiting ? 'waiting' : r.status}`} aria-hidden="true" />
-          Run #{r.id}
+          {uiText('Run #')}{r.id}
           {r.schedule !== null && (
-            <span className="run-item-scheduled" title="Started by a schedule">
+            <span className="run-item-scheduled" title={uiText('Started by a schedule')}>
               <ClockIcon />
             </span>
           )}
-          <span className="run-item-status" title={r.waiting ? 'A step waits for a person' : undefined}>
+          <span className="run-item-status" title={r.waiting ? uiText('A step waits for a person') : undefined}>
             {r.waiting ? STANDING_LABELS.waiting : RUN_LABELS[r.status]}
           </span>
         </span>
@@ -198,12 +200,12 @@ export function RunList({
         )}
         {r.rerunOf !== null && (
           <span className="run-item-process">
-            {nested ? 'Re-run' : `Re-run of #${r.rerunOf}`} from {r.rerunFromName}
+            {nested ? uiText('Re-run') : uiText('Re-run of #{1}', [r.rerunOf])} from {r.rerunFromName}
           </span>
         )}
         {r.trialOf !== null && (
           <span className="run-item-process run-item-trial" title="Only this process ran, on inputs given it; what it generated stays in the trial">
-            Trial of {r.trialOfName} alone
+            {uiText('Trial of')}{' '}{r.trialOfName} alone
           </span>
         )}
         {r.parent !== null && (
@@ -223,7 +225,7 @@ export function RunList({
   )
 
   return (
-    <div className="run-finder" onKeyDown={(e) => e.key === 'Escape' && picking !== null && onCancelPick()}>
+    <div className="run-finder" onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && picking !== null && onCancelPick()}>
       {/* The search goes to the Data page, unlike Filter beside it, which
           narrows the list in place; the arrow in the box says so. */}
       <form className="run-search" role="search" onSubmit={search}>
@@ -232,11 +234,11 @@ export function RunList({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search what runs held…"
-            aria-label="Search the flow's runs on its Data page"
+            placeholder={uiText('Search what runs held…')}
+            aria-label={uiText('Search the flow\'s runs on its Data page')}
             title="Opens the flow's Data page with this search, e.g. status:failed -@Bug.state:fixed timeout"
           />
-          <button type="submit" className="run-search-go" aria-label="Search on the Data page" title="Search on the Data page">
+          <button type="submit" className="run-search-go" aria-label={uiText('Search on the Data page')} title={uiText('Search on the Data page')}>
             <ExternalIcon />
           </button>
         </span>
@@ -245,15 +247,15 @@ export function RunList({
           className={`run-filter-button${filtering ? ' open' : ''}${filtered ? ' active' : ''}`}
           aria-expanded={filtering}
           onClick={() => setFiltering(!filtering)}
-          title="Show only runs in some states, or started some ways"
+          title={uiText('Show only runs in some states, or started some ways')}
         >
-          Filter{filtered && ` · ${filter.status.length + filter.started.length}`}
+          {uiText('Filter')}{filtered && ` · ${filter.status.length + filter.started.length}`}
         </button>
       </form>
       {filtering && (
         <div className="run-filters">
           <fieldset>
-            <legend>Status</legend>
+            <legend>{uiText('Status')}</legend>
             {STANDINGS.map((s) => (
               <label key={s} className={`run-chip${filter.status.includes(s) ? ' on' : ''}`}>
                 <input type="checkbox" checked={filter.status.includes(s)} onChange={() => toggle('status', s)} />
@@ -263,7 +265,7 @@ export function RunList({
             ))}
           </fieldset>
           <fieldset>
-            <legend>Started by</legend>
+            <legend>{uiText('Started by')}</legend>
             {ORIGINS.map((o) => (
               <label key={o} className={`run-chip${filter.started.includes(o) ? ' on' : ''}`}>
                 <input type="checkbox" checked={filter.started.includes(o)} onChange={() => toggle('started', o)} />
@@ -282,7 +284,7 @@ export function RunList({
             .filter(Boolean)
             .join(', ')}{' '}
           <button className="link-button" onClick={() => onFilter({ status: [], started: [] })}>
-            Show all
+            {uiText('Show all')}
           </button>
         </p>
       )}
@@ -290,20 +292,20 @@ export function RunList({
         <p className="run-picking" role="status">
           Pick the run to compare run #{picking} with.{' '}
           <button className="link-button" onClick={onCancelPick}>
-            Cancel
+            {uiText('Cancel')}
           </button>
         </p>
       )}
       {runs.length === 0 ? (
         <p className="panel-note">
-          {loading ? 'Loading…' : filtered ? 'No runs match the filter.' : 'No runs yet. Press play to run the flow.'}
+          {loading ? uiText('Loading…') : filtered ? uiText('No runs match the filter.') : uiText('No runs yet. Press play to run the flow.')}
         </p>
       ) : (
         <ol className="run-list">{top.map((r) => item(r, false))}</ol>
       )}
       {more && (
         <button className="run-more" onClick={onMore} disabled={loading}>
-          {loading ? 'Loading…' : 'Load older runs'}
+          {loading ? uiText('Loading…') : uiText('Load older runs')}
         </button>
       )}
     </div>
@@ -427,17 +429,17 @@ export function RunPanel({
     <aside
       ref={panel}
       className="panel run-panel"
-      onKeyDown={(e) => e.key === 'Escape' && !(e.target instanceof Element && e.target.closest('input, textarea, select')) && onClose()}
+      onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && !(e.target instanceof Element && e.target.closest('input, textarea, select')) && onClose()}
     >
       <header className="panel-header">
         <h2>
           {/* Waiting for a person, as the run list says it, in its colour. */}
-          Run #{run.id}{' '}
-          <span className={`run-badge ${run.waiting ? 'waiting' : run.status}`} title={run.waiting ? 'A step waits for a person' : undefined}>
+          {uiText('Run #')}{run.id}{' '}
+          <span className={`run-badge ${run.waiting ? 'waiting' : run.status}`} title={run.waiting ? uiText('A step waits for a person') : undefined}>
             {run.waiting ? STANDING_LABELS.waiting : RUN_LABELS[run.status]}
           </span>
         </h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close run">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close run')}>
           ×
         </button>
       </header>
@@ -445,7 +447,7 @@ export function RunPanel({
         <p className="panel-note">
           The run of {run.processName} in{' '}
           <button className="link-button" onClick={() => onOpenRun(run.parent!)}>
-            run #{run.parent}
+            {uiText('run #')}{run.parent}
           </button>
           .
         </p>
@@ -454,14 +456,14 @@ export function RunPanel({
         <p className="panel-note">
           A re-run of{' '}
           <button className="link-button" onClick={() => onOpenRun(run.rerunOf!)}>
-            run #{run.rerunOf}
+            {uiText('run #')}{run.rerunOf}
           </button>{' '}
           from {run.rerunFromName}.
         </p>
       )}
       {run.trialOf !== null && <TrialSummary run={run} onTryAgain={onTryAgain} />}
       <p className="panel-note">
-        Started {formatTime(run.startedAt)}
+        {uiText('Started')}{' '}{formatTime(run.startedAt)}
         {run.startedBy && ` by ${run.startedBy}`}
         {run.apiKey && ` through the API key ${run.apiKey}`}
         {run.webhook !== null && ` for a delivery to ${webhookLabel(run.webhook)}`}
@@ -470,10 +472,10 @@ export function RunPanel({
             ? ` by a behaviour of ${run.behaviour}${run.behaviourRecord !== null ? ` as its record #${run.behaviourRecord} changed` : ''}, storing nothing`
             : ' by a behaviour since removed, storing nothing')}
         {run.finishedAt ? (
-          ` · took ${formatDuration(run.startedAt, run.finishedAt)}`
+          uiText(' · took {1}', [formatDuration(run.startedAt, run.finishedAt)])
         ) : (
           <>
-            {' · running for '}
+            {uiText(' · running for ')}
             <Elapsed since={run.startedAt} />
           </>
         )}
@@ -488,15 +490,15 @@ export function RunPanel({
       {run.version === null && <p className="panel-note">Ran before versions were kept, so the board shows it as the board is now.</p>}
       {run.moves.length > 0 && <RunMoves moves={run.moves} onOpenStep={(step) => onOpenStep(run.id, step)} />}
       <div className="run-actions">
-        <button className="run-logs-button" onClick={onLogs} title="Read what happened in the run, step by step">
-          Logs
+        <button className="run-logs-button" onClick={onLogs} title={uiText('Read what happened in the run, step by step')}>
+          {uiText('Logs')}
         </button>
         <button
           className="run-logs-button"
           onClick={onTimeline}
           title="See the run's steps on a time axis: what ran at once, and how long each took and waited"
         >
-          Timeline
+          {uiText('Timeline')}
         </button>
         <button
           className={`run-logs-button${comparing ? ' on' : ''}`}
@@ -504,7 +506,7 @@ export function RunPanel({
           aria-pressed={comparing}
           title="Put this run beside another of the flow's, to see where they differ"
         >
-          Compare…
+          {uiText('Compare…')}
         </button>
         {onAsk && (
           <button
@@ -512,12 +514,12 @@ export function RunPanel({
             onClick={() => onAsk(run.status === 'failed' ? `Why did run #${run.id} fail?` : `About run #${run.id}: `)}
             title="Ask the flow's assistant about this run, which it is told: its steps, what they took and handed back, decisions, errors and log"
           >
-            Ask the assistant
+            {uiText('Ask the assistant')}
           </button>
         )}
         {run.status === 'running' && onStop && (
-          <button className="run-stop" onClick={onStop} title="End the run where it is; steps still going are cancelled">
-            Stop run
+          <button className="run-stop" onClick={onStop} title={uiText('End the run where it is; steps still going are cancelled')}>
+            {uiText('Stop run')}
           </button>
         )}
       </div>
@@ -525,7 +527,7 @@ export function RunPanel({
         <p className="run-picking" role="status">
           Pick the run to compare it with in the list of runs.{' '}
           <button className="link-button" onClick={onCompare}>
-            Cancel
+            {uiText('Cancel')}
           </button>
         </p>
       )}
@@ -534,12 +536,12 @@ export function RunPanel({
         <p className="panel-note run-focus">
           {focus.name} didn't run in this run.{' '}
           <button className="link-button" onClick={onClearFocus}>
-            Show all
+            {uiText('Show all')}
           </button>
         </p>
       )}
       {run.steps.length === 0 ? (
-        <p className="panel-note">No process has run yet.</p>
+        <p className="panel-note">{uiText('No process has run yet.')}</p>
       ) : (
         <ol className="steps">
           {run.steps.map((s) => (
@@ -599,13 +601,13 @@ function RunMoves({ moves, onOpenStep }: { moves: RunMove[]; onOpenStep: (step: 
     <div className="run-moves">
       <details>
         <summary>
-          Moved to another server {moves.length === 1 ? 'once' : `${moves.length} times`}, as the one running it stopped; it
+          {uiText('Moved to another server')}{' '}{moves.length === 1 ? 'once' : uiText('{1} times', [moves.length])}, as the one running it stopped; it
           went on {moves.length === 1 ? '' : 'each time '}from what it had stored.
         </summary>
         <ol>
           {moves.map((m, i) => (
             <li key={i}>
-              {formatTime(m.movedAt)}: to {m.host ? `the server on ${m.host}` : 'another server'} (replica {m.to.slice(0, 8)})
+              {formatTime(m.movedAt)}: to {m.host ? `the server on ${m.host}` : uiText('another server')} (replica {m.to.slice(0, 8)})
               {m.from && `, from replica ${m.from.slice(0, 8)}`}
             </li>
           ))}
@@ -638,13 +640,13 @@ function TrialSummary({ run, onTryAgain }: { run: FlowRunDetail; onTryAgain?: (p
       </p>
       {run.status !== 'running' && (
         <p>
-          {handed.length > 0 ? `It handed back ${handed.join(', ')}` : 'It handed back nothing'}
-          {cost > 0 ? `, and cost ${formatDollars(cost)} on models` : usage ? '' : ', and used no models'}.
+          {handed.length > 0 ? uiText('It handed back {1}', [handed.join(', ')]) : uiText('It handed back nothing')}
+          {cost > 0 ? uiText(', and cost {1} on models', [formatDollars(cost)]) : usage ? '' : uiText(', and used no models')}.
         </p>
       )}
       {onTryAgain && (
         <button className="panel-button" onClick={() => onTryAgain(run.trialOf!)} title="Try the process again, on the inputs this trial took or a sample">
-          Try again…
+          {uiText('Try again…')}
         </button>
       )}
     </div>
@@ -732,15 +734,15 @@ function Step({
               <Elapsed since={s.startedAt} limit={limit} />
             </>
           )}{' '}
-          · started {formatTime(s.startedAt)}
+          {uiText('· started')}{' '}{formatTime(s.startedAt)}
           {s.slotWaitMs !== null && s.slotWaitMs >= SLOT_WAIT_SHOWN_MS && ` after waiting ${formatSpan(s.slotWaitMs)} for a slot`}
           {s.try !== null && s.try > 1 && ` · try ${s.try}`}
           {s.process === null && ' · process since deleted'}
           {s.usage && ` · ${formatUsage(s.usage)}`}
         </p>
         {onStop && (
-          <button className="run-stop" onClick={onStop} title="Stop this step; its branch ends, the rest of the run goes on">
-            Stop step
+          <button className="run-stop" onClick={onStop} title={uiText('Stop this step; its branch ends, the rest of the run goes on')}>
+            {uiText('Stop step')}
           </button>
         )}
         {/* An agent or a script going shows its terminal, a connector the
@@ -751,18 +753,18 @@ function Step({
         {going && s.kind === 'connector' && <StepActivity run={run} step={s.id} />}
         {reviewForm ??
           s.inputs.map((input, i) => (
-            <Block key={i} label={`Input: ${input.name}${input.state ? ` (${input.state})` : ''}${recordsCut(input) ? ` · ${recordsCut(input)} records` : ''}`} text={input.content} data />
+            <Block key={i} label={uiText('Input: {1}{2}{3}', [input.name, input.state ? ` (${input.state})` : '', recordsCut(input) ? ` · ${recordsCut(input)} records` : ''])} text={input.content} data />
           ))}
         {s.changeRequest && (
           <>
             {s.changeRequest.reviewed.map((input, i) => (
-              <Block key={i} label={`Reviewed: ${input.name}`} text={input.content} data />
+              <Block key={i} label={uiText('Reviewed: {1}', [input.name])} text={input.content} data />
             ))}
             <Block
               label={
                 s.changeRequest.state
-                  ? `Marked ${s.changeRequest.state} by ${s.changeRequest.reviewer}`
-                  : `Changes requested by ${s.changeRequest.reviewer}`
+                  ? uiText('Marked {1} by {2}', [s.changeRequest.state, s.changeRequest.reviewer])
+                  : uiText('Changes requested by {1}', [s.changeRequest.reviewer])
               }
               text={s.changeRequest.instructions}
             />
@@ -770,13 +772,13 @@ function Step({
         )}
         {s.kind === 'loop' && !reviewForm && (
           <Block
-            label={s.decidedBy && s.status !== 'waiting' ? `Asked · answered by ${s.decidedBy}` : 'Asked'}
+            label={s.decidedBy && s.status !== 'waiting' ? uiText('Asked · answered by {1}', [s.decidedBy]) : uiText('Asked')}
             text={s.prompt}
           />
         )}
         {s.kind === 'human' && s.outcome && (
           <Block
-            label={s.decidedBy ? `Decision · ${s.decidedBy}` : 'Decision'}
+            label={s.decidedBy ? uiText('Decision · {1}', [s.decidedBy]) : uiText('Decision')}
             text={decisionText(s.outcome, objects[0]?.name, s.instructions)}
           />
         )}
@@ -786,22 +788,22 @@ function Step({
         )}
         {s.kind === 'human' && s.status !== 'waiting' && (s.comments ?? []).length > 0 && (
           <Block
-            label="Comments"
+            label={uiText('Comments')}
             text={(s.comments ?? []).map((c) => `${c.author || 'Someone'}, ${formatTime(c.at)}:\n${c.text}`).join('\n\n')}
           />
         )}
         {s.error && (
           <Block
-            label={s.status === 'duplicate' ? 'Duplicate' : s.status === 'skipped' ? 'Skipped' : 'Error'}
+            label={s.status === 'duplicate' ? uiText('Duplicate') : s.status === 'skipped' ? uiText('Skipped') : uiText('Error')}
             text={s.error}
             failed={s.status !== 'duplicate' && s.status !== 'skipped'}
           />
         )}
-        {showsOutput && <Block label={generated ? `Output: ${generated}` : 'Output'} text={s.output || '(empty)'} data />}
-        {s.kind !== 'human' && !showsOutput && generated && <p className="panel-note">Generated {generated}</p>}
+        {showsOutput && <Block label={generated ? uiText('Output: {1}', [generated]) : uiText('Output')} text={s.output || '(empty)'} data />}
+        {s.kind !== 'human' && !showsOutput && generated && <p className="panel-note">{uiText('Generated')}{' '}{generated}</p>}
         {s.kind !== 'human' && objects.some((o) => o.files.length > 0) && (
           <div className="panel-run">
-            <span>Files</span>
+            <span>{uiText('Files')}</span>
             <ul className="step-files">
               {[...new Set(objects.flatMap((o) => o.files))].map((f) => (
                 <li key={f}>
@@ -817,27 +819,27 @@ function Step({
           <p className="panel-note">
             Ran its board as{' '}
             <button className="link-button" onClick={() => onOpenRun(s.childRun!)}>
-              run #{s.childRun}
+              {uiText('run #')}{s.childRun}
             </button>
             .
           </p>
         )}
         {s.branch && (
-          <p className="panel-note" title={s.named ? `Kept in the worker as ${s.branch}` : undefined}>
-            Worked on the branch <code>{s.named || s.branch}</code>
+          <p className="panel-note" title={s.named ? uiText('Kept in the worker as {1}', [s.branch]) : undefined}>
+            {uiText('Worked on the branch')}{' '}<code>{s.named || s.branch}</code>
           </p>
         )}
         {s.commits.length > 0 && <StepCommits commits={s.commits} />}
         {(onOpenReview || onAsk || onRerun) && (
           <div className="step-actions">
             {onOpenReview && (
-              <button className="step-rerun" onClick={onOpenReview} title="Open what it waits for in the middle of the screen">
-                {reviewForm ? 'Show it larger' : s.kind === 'loop' ? 'Answer it' : 'Open the review'}
+              <button className="step-rerun" onClick={onOpenReview} title={uiText('Open what it waits for in the middle of the screen')}>
+                {reviewForm ? uiText('Show it larger') : s.kind === 'loop' ? uiText('Answer it') : uiText('Open the review')}
               </button>
             )}
             {onAsk && (
               <button className="step-rerun" onClick={onAsk} title="Ask the flow's assistant why this step failed, with the run told it">
-                Ask the assistant why
+                {uiText('Ask the assistant why')}
               </button>
             )}
             {onRerun && (
@@ -846,7 +848,7 @@ function Step({
                 onClick={onRerun}
                 title="Run the flow again from this process, with what came before it copied from this run"
               >
-                Re-run from here
+                {uiText('Re-run from here')}
               </button>
             )}
           </div>
@@ -854,14 +856,14 @@ function Step({
         {(s.kind === 'agent' || s.session || showsPrompt || (settings ?? []).length > 0) && (
           <section className="step-how">
             <header>
-              <h4>How it got there</h4>
+              <h4>{uiText('How it got there')}</h4>
               {(s.kind === 'agent' || s.kind === 'script') && s.prompt && (
                 <button
                   className="terminal-button"
                   onClick={() => setTerminal(true)}
                   title={`Follow what the ${s.kind === 'agent' ? 'agent does' : 'script does'} as in a terminal, with the files it changed beside it`}
                 >
-                  <TerminalIcon /> Terminal
+                  <TerminalIcon />{' '}{uiText('Terminal')}
                 </button>
               )}
             </header>
@@ -874,7 +876,7 @@ function Step({
                 {s.kind === 'agent' && s.session && ' · '}
                 {s.session && (
                   <>
-                    {harnessName(s.harness)} session <code className="step-session">{s.session}</code>
+                    {harnessName(s.harness)}{' '}{uiText('session')}{' '}<code className="step-session">{s.session}</code>
                   </>
                 )}
               </p>
@@ -882,7 +884,7 @@ function Step({
             {settings && settings.length > 0 && (
               <details className="step-prompt">
                 <summary>
-                  {version === null ? 'Settings' : `Settings (version ${version})`}
+                  {version === null ? uiText('Settings') : uiText('Settings (version {1})', [version])}
                   <span className="step-fold-note">{changedSummary(settings.flatMap((g) => g.rows), 'all at their defaults')}</span>
                 </summary>
                 <div className="step-settings">
@@ -905,7 +907,7 @@ function Step({
             {showsPrompt && (
               <details className="step-prompt">
                 <summary>
-                  {s.kind === 'script' ? 'Script it ran' : s.kind === 'connector' ? 'Operation it carried out' : 'Prompt sent to the agent'}
+                  {s.kind === 'script' ? uiText('Script it ran') : s.kind === 'connector' ? uiText('Operation it carried out') : uiText('Prompt sent to the agent')}
                 </summary>
                 <pre>{s.prompt}</pre>
               </details>
@@ -936,15 +938,15 @@ function StepActivity({ run, step }: { run: number; step: number }) {
   const shown = (lines ?? []).filter((l) => l.source === 'webapp' && CALL_LINE.test(l.message)).slice(-ACTIVITY_LINES)
   return (
     <div className="step-activity" aria-live="polite">
-      <span>Calls</span>
+      <span>{uiText('Calls')}</span>
       {error ? (
-        <p className="term-error">Its log couldn't load: {error}</p>
+        <p className="term-error">{uiText('Its log couldn\'t load:')}{' '}{error}</p>
       ) : shown.length === 0 ? (
-        <p className="term-dim">No call sent yet…</p>
+        <p className="term-dim">{uiText('No call sent yet…')}</p>
       ) : (
         shown.map((l) => (
           <div key={l.id} className={`term-log ${l.level}`}>
-            <time dateTime={l.time} title={new Date(l.time).toLocaleString()}>
+            <time dateTime={l.time} title={new Date(l.time).toLocaleString(locale)}>
               {formatLogTime(l.time)}
             </time>
             <pre>{l.message.replace(CALL_LINE, '')}</pre>
@@ -961,7 +963,7 @@ function ScreenFold({ run, step, onEnlarge }: { run: number; step: RunStep; onEn
   const [open, setOpen] = useState(false)
   return (
     <details className="step-prompt" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{step.kind === 'script' ? 'What the script did' : 'What the agent did'}</summary>
+      <summary>{step.kind === 'script' ? uiText('What the script did') : uiText('What the agent did')}</summary>
       {open && <StepScreen run={run} step={step} onEnlarge={onEnlarge} />}
     </details>
   )
@@ -1022,11 +1024,11 @@ function ObjectInRun({
       <header>
         <h3>{name}</h3>
         <button className="link-button" onClick={onClose}>
-          Show all
+          {uiText('Show all')}
         </button>
       </header>
       {objects.length === 0 ? (
-        <p className="panel-note">Nothing made it in this run.</p>
+        <p className="panel-note">{uiText('Nothing made it in this run.')}</p>
       ) : (
         objects.map((o) => (
           <div key={o.id} className="run-focus-instance">
@@ -1049,7 +1051,7 @@ function ObjectInRun({
           </div>
         ))
       )}
-      {takers.length > 0 && <p className="panel-note">Taken by {[...new Set(takers.map((s) => s.processName))].join(', ')}</p>}
+      {takers.length > 0 && <p className="panel-note">{uiText('Taken by')}{' '}{[...new Set(takers.map((s) => s.processName))].join(', ')}</p>}
     </section>
   )
 }
@@ -1078,20 +1080,20 @@ function FollowUpItem({
   }
   return (
     <div className="follow-up">
-      <Block label={`You asked · ${formatTime(f.startedAt)}`} text={f.message} />
+      <Block label={uiText('You asked · {1}', [formatTime(f.startedAt)])} text={f.message} />
       {f.status === 'active' ? (
         <>
-          <p className="panel-note">The agent is working on it…</p>
+          <p className="panel-note">{uiText('The agent is working on it…')}</p>
           {changes && (
             <button className="run-stop" onClick={stop}>
-              Stop
+              {uiText('Stop')}
             </button>
           )}
         </>
       ) : (
         <>
           {f.commits.length > 0 && <StepCommits commits={f.commits} />}
-          {f.error ? <Block label="Error" text={f.error} failed /> : <Block label="The agent replied" text={f.output || '(nothing)'} />}
+          {f.error ? <Block label={uiText('Error')} text={f.error} failed /> : <Block label={uiText('The agent replied')} text={f.output || '(nothing)'} />}
         </>
       )}
     </div>
@@ -1124,13 +1126,14 @@ function FollowUpForm({ run, step, busy, onSent }: { run: number; step: number; 
   return (
     <div className="follow-up-form">
       <label className="panel-field">
-        <span>Message the agent</span>
+        <span>{uiText('Message the agent')}</span>
         <textarea
           rows={3}
           value={message}
           placeholder="Carries on its conversation, in the same workspace and branch. E.g. push the branch, or change something."
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => {
+            if (composing(e.nativeEvent)) return
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
               e.preventDefault()
               send()
@@ -1138,11 +1141,11 @@ function FollowUpForm({ run, step, busy, onSent }: { run: number; step: number; 
           }}
         />
       </label>
-      {busy && <p className="panel-note">Wait until what is going in this run is over.</p>}
+      {busy && <p className="panel-note">{uiText('Wait until what is going in this run is over.')}</p>}
       {error && <p className="panel-warning">{error}</p>}
       <div className="review-actions">
-        <button onClick={send} disabled={disabled} title="Send (⌘/Ctrl+Enter)">
-          {sending ? 'Sending…' : 'Send'}
+        <button onClick={send} disabled={disabled} title={uiText('Send (⌘/Ctrl+Enter)')}>
+          {sending ? uiText('Sending…') : uiText('Send')}
         </button>
       </div>
     </div>
@@ -1158,9 +1161,9 @@ function StepCommits({ commits }: { commits: RepoCommits[] }) {
           <span className="step-commits-repo">{c.name}</span>{' '}
           <span className="panel-note">
             from <code>{c.before.slice(0, 7)}</code>
-            {c.after === c.before ? ', no commits' : <> to <code>{c.after.slice(0, 7)}</code></>}
+            {c.after === c.before ? uiText(', no commits') : <> to <code>{c.after.slice(0, 7)}</code></>}
           </span>
-          {c.uncommitted && <span className="panel-warning"> · left changes uncommitted</span>}
+          {c.uncommitted && <span className="panel-warning">{' '}{uiText('· left changes uncommitted')}</span>}
           {c.commits.length > 0 && (
             <ul>
               {c.commits.map((line) => (

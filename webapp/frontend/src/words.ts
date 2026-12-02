@@ -1,3 +1,4 @@
+import { uiText } from './i18n.ts'
 import type { LinkRole } from './api'
 
 // OPM's words, said plainly. Where the UI names a link's role or a kind of
@@ -10,31 +11,31 @@ import type { LinkRole } from './api'
 // How an input link's process takes its object: the picker's label, the
 // short word a link shows, and what it means.
 export const ROLE_WORDS: Record<LinkRole, { label: string; short: string; title: string }> = {
-  '': { label: 'takes', short: 'takes', title: 'Takes the object and leaves it for other processes' },
+  '': { label: uiText('takes'), short: uiText('takes'), title: uiText('Takes the object and leaves it for other processes') },
   instrument: {
-    label: 'uses (instrument)',
-    short: 'uses',
-    title: 'Uses the object as a reference, without changing it: an instrument link, in OPM',
+    label: uiText('uses (instrument)'),
+    short: uiText('uses'),
+    title: uiText('Uses the object as a reference, without changing it: an instrument link, in OPM'),
   },
   consumption: {
-    label: 'uses up (consumption)',
-    short: 'uses up',
-    title: 'Uses the object up: once taken, it is gone. A consumption link, in OPM',
+    label: uiText('uses up (consumption)'),
+    short: uiText('uses up'),
+    title: uiText('Uses the object up: once taken, it is gone. A consumption link, in OPM'),
   },
 }
 
 // When a link from a state runs its process.
 export const EVENT_WORDS = {
-  label: 'when it enters (event)',
-  title: 'The process runs when the object enters the state: an event, in OPM',
+  label: uiText('when it enters (event)'),
+  title: uiText('The process runs when the object enters the state: an event, in OPM'),
 }
 
 export const CONDITION_WORDS = {
-  label: 'only if in it (condition)',
-  title: 'The process runs only if the object is in the state once it is ready, and is skipped otherwise: a condition, in OPM',
+  label: uiText('only if in it (condition)'),
+  title: uiText('The process runs only if the object is in the state once it is ready, and is skipped otherwise: a condition, in OPM'),
 }
 
 // The kinds of flow other flows reuse, one and many, and what they are
 // after a list's name.
-export const PROCEDURE_WORDS = { one: 'Procedure (reused flow)', many: 'Procedures (reused flows)', gloss: 'reused flows' }
-export const STRUCT_WORDS = { one: 'Struct (reused object)', many: 'Structs (reused objects)', gloss: 'reused objects' }
+export const PROCEDURE_WORDS = { one: uiText('Procedure (reused flow)'), many: uiText('Procedures (reused flows)'), gloss: uiText('reused flows') }
+export const STRUCT_WORDS = { one: uiText('Struct (reused object)'), many: uiText('Structs (reused objects)'), gloss: uiText('reused objects') }

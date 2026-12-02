@@ -1,4 +1,5 @@
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
+import { uiText } from './i18n.ts'
 import { EndIcon } from './icons'
 
 export type EndNodeType = Node<{ connectable: boolean }, 'end'>
@@ -15,7 +16,7 @@ export default function EndNode({ data, selected }: NodeProps<EndNodeType>) {
       <span className="node-icon">
         <EndIcon />
       </span>
-      <span className="node-name">End</span>
+      <span className="node-name">{uiText('End')}</span>
     </div>
   )
 }

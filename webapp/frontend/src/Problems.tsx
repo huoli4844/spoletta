@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import type { FlowProblems, Problem } from './api'
 import { AlertIcon, CheckIcon } from './icons'
 
@@ -49,7 +51,7 @@ export function ProblemCount({
       <button
         className={`problems-toggle${errors.length > 0 ? ' errors' : warnings.length > 0 || published ? ' warnings' : ' none'}${open ? ' open' : ''}`}
         aria-expanded={open}
-        aria-label={none ? (published ? 'Problems: the version published has errors' : 'No problems') : `Problems: ${said}`}
+        aria-label={none ? (published ? uiText('Problems: the version published has errors') : uiText('No problems')) : uiText('Problems: {1}', [said])}
         title={title}
         onClick={() => onOpen(!open)}
       >
@@ -68,21 +70,21 @@ export function ProblemCount({
           ref={list}
           className="note-dialog problems-list"
           role="dialog"
-          aria-label="Problems"
+          aria-label={uiText('Problems')}
           tabIndex={-1}
-          onKeyDown={(e) => e.key === 'Escape' && onOpen(false)}
+          onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && onOpen(false)}
         >
-          <h3>{refusing === 'published' ? 'The published version can’t run' : refusing ? 'Run can’t start yet' : 'Problems'}</h3>
+          <h3>{refusing === 'published' ? uiText('The published version can’t run') : refusing ? uiText('Run can’t start yet') : uiText('Problems')}</h3>
           {none && <p>Nothing is wrong with the board that can be seen before it runs.</p>}
           {errors.length > 0 && (
             <>
-              <p>{refusing === 'board' ? 'Fix these first; Run refuses the board until then.' : 'Run refuses the board until these are fixed.'}</p>
+              <p>{refusing === 'board' ? uiText('Fix these first; Run refuses the board until then.') : uiText('Run refuses the board until these are fixed.')}</p>
               <ProblemItems items={errors} onPick={onPick} />
             </>
           )}
           {warnings.length > 0 && (
             <>
-              <p>A run may get past these, or fail once it reaches them.</p>
+              <p>{uiText('A run may get past these, or fail once it reaches them.')}</p>
               <ProblemItems items={warnings} onPick={onPick} />
             </>
           )}
@@ -113,7 +115,7 @@ function ProblemItems({ items, onPick }: { items: Problem[]; onPick: (p: Problem
     <ul className="problems-items">
       {items.map((p, i) => (
         <li key={i} className={`problem ${p.level}`}>
-          <button type="button" onClick={() => onPick(p)} title={p.process !== undefined || p.object !== undefined ? 'Show it on the board' : 'Show the start'}>
+          <button type="button" onClick={() => onPick(p)} title={p.process !== undefined || p.object !== undefined ? uiText('Show it on the board') : uiText('Show the start')}>
             {p.message}
           </button>
         </li>

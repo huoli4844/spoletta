@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { analyzeStep, applyStepAnalysis, getStepAnalysis, type RunStep, type StepAnalysis } from './api'
 import { unified } from './compare'
 import { Elapsed, formatTime } from './Runs'
@@ -148,12 +149,12 @@ export default function AnalysisDialog({ run, step, onApplied, onClose }: { run:
             {analysis?.createdBy && ` by ${analysis.createdBy}`}
           </span>
         </h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       <div className="analysis-body">
-        {!loaded && <p className="panel-note">Loading…</p>}
+        {!loaded && <p className="panel-note">{uiText('Loading…')}</p>}
         {(going || (starting && !analysis)) && (
           <div className="analysis-going" role="status">
             <p>
@@ -187,7 +188,7 @@ export default function AnalysisDialog({ run, step, onApplied, onClose }: { run:
                     )}
                     {f.advice && (
                       <p>
-                        <span className="analysis-label">Change</span> {f.advice}
+                        <span className="analysis-label">{uiText('Change')}</span> {f.advice}
                       </p>
                     )}
                   </li>
@@ -201,13 +202,13 @@ export default function AnalysisDialog({ run, step, onApplied, onClose }: { run:
             ) : (
               <section className="analysis-prompt">
                 <header>
-                  <h3>Suggested prompt</h3>
+                  <h3>{uiText('Suggested prompt')}</h3>
                   <div className="analysis-modes" role="group" aria-label="Show the suggested prompt">
                     <button className={editing ? undefined : 'on'} aria-pressed={!editing} onClick={() => setEditing(false)}>
-                      Changes
+                      {uiText('Changes')}
                     </button>
                     <button className={editing ? 'on' : undefined} aria-pressed={editing} onClick={() => setEditing(true)}>
-                      Edit
+                      {uiText('Edit')}
                     </button>
                   </div>
                 </header>
@@ -233,7 +234,7 @@ export default function AnalysisDialog({ run, step, onApplied, onClose }: { run:
                 {editing ? (
                   <textarea
                     className="analysis-draft"
-                    aria-label="Suggested prompt"
+                    aria-label={uiText('Suggested prompt')}
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                     rows={Math.min(24, Math.max(6, draft.split('\n').length + 1))}
@@ -282,16 +283,16 @@ export default function AnalysisDialog({ run, step, onApplied, onClose }: { run:
         {error && <p className="panel-warning">{error}</p>}
       </div>
       <div className="review-actions">
-        <button onClick={onClose}>Close</button>
+        <button onClick={onClose}>{uiText('Close')}</button>
         {analysis && !going && (
           <button onClick={() => void start()} disabled={starting} title="Have the model read the step again, for a new analysis">
-            {starting ? 'Starting…' : analysis.status === 'error' ? 'Try again' : 'Analyze again'}
+            {starting ? uiText('Starting…') : analysis.status === 'error' ? uiText('Try again') : 'Analyze again'}
           </button>
         )}
-        {!analysis && loaded && !starting && error && <button onClick={() => void start()}>Try again</button>}
+        {!analysis && loaded && !starting && error && <button onClick={() => void start()}>{uiText('Try again')}</button>}
         {done && analysis?.prompt && (
           <button onClick={copy} disabled={draft.trim() === ''}>
-            {copied ? 'Copied' : 'Copy prompt'}
+            {copied ? uiText('Copied') : 'Copy prompt'}
           </button>
         )}
         {done && analysis?.prompt && analysis.process !== null && (

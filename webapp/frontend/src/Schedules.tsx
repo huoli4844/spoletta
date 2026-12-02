@@ -10,6 +10,7 @@ import {
   type Schedule,
   type ScheduleFields,
 } from './api'
+import { uiText } from './i18n.ts'
 import { ClockIcon, PencilIcon, PlusIcon, TrashIcon } from './icons'
 import { formatTime, RUN_LABELS } from './Runs'
 import { useConfirm } from './Confirm'
@@ -62,7 +63,7 @@ export default function Schedules() {
   const refresh = useCallback(() => listSchedules().then(setSchedules).catch(report), [report])
 
   useEffect(() => {
-    document.title = 'Schedules · Spoletta'
+    document.title = uiText('Schedules · Spoletta')
     listFlows().then(setFlows).catch(report)
     refresh()
     const t = window.setInterval(refresh, REFRESH_MS)
@@ -86,7 +87,7 @@ export default function Schedules() {
     const yes = await confirm({
       title: `Delete the schedule running ${s.flowName}?`,
       message: <p>Its runs stay. This can't be undone.</p>,
-      confirm: 'Delete',
+      confirm: uiText('Delete'),
     })
     if (!yes) return
     try {
@@ -105,15 +106,15 @@ export default function Schedules() {
           <span className="crumb-separator" aria-hidden>
             /
           </span>
-          Schedules
+          {uiText('Schedules')}
         </h1>
       </header>
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
       <HomeFrame at="schedules">
         <main className="flows">
-          <section className="flow-section" aria-label="Schedules">
+          <section className="flow-section" aria-label={uiText('Schedules')}>
             <h2>
-              <ClockIcon /> Schedules
+              <ClockIcon />{' '}{uiText('Schedules')}
             </h2>
             <p className="flows-note">
               Each runs a flow on its own whenever its time comes round: the version the flow published, or its board as it
@@ -126,7 +127,7 @@ export default function Schedules() {
                 initial={{ flow: runnable[0]?.id ?? 0, cron: PRESETS[0].cron, timezone: localZone() }}
                 submitLabel={
                   <>
-                    <PlusIcon /> New schedule
+                    <PlusIcon />{' '}{uiText('New schedule')}
                   </>
                 }
                 onSubmit={onCreate}
@@ -134,7 +135,7 @@ export default function Schedules() {
               />
             )}
             {schedules === null ? (
-              <p className="flows-note">Loading…</p>
+              <p className="flows-note">{uiText('Loading…')}</p>
             ) : schedules.length === 0 ? (
               <p className="flows-note">No schedules yet. Pick a flow and when it should run above.</p>
             ) : (
@@ -194,28 +195,28 @@ function ScheduleRow({
           <a href={pageHash(`#/flows/${s.flow}`)}>{s.flowName}</a>
         </span>
         <span className="schedule-when">
-          {presetLabel(s.cron) ?? 'Custom'} · <code>{s.cron}</code> · {s.timezone}
+          {presetLabel(s.cron) ?? uiText('Custom')} · <code>{s.cron}</code> · {s.timezone}
         </span>
         <span className="flow-card-run">
-          {s.enabled && s.nextRunAt ? `Next ${formatTime(s.nextRunAt)}` : 'Disabled'}
+          {s.enabled && s.nextRunAt ? `Next ${formatTime(s.nextRunAt)}` : uiText('Disabled')}
           {s.lastRun && (
             <>
               {' · '}
               <a className="schedule-last-run" href={pageHash(`#/flows/${s.lastRun.flow}/runs/${s.lastRun.id}`)}>
                 <span className={`status-dot ${s.lastRun.status}`} aria-hidden />
-                Last run {RUN_LABELS[s.lastRun.status].toLowerCase()} · {formatTime(s.lastRun.startedAt)}
+                {uiText('Last run')}{' '}{RUN_LABELS[s.lastRun.status].toLowerCase()} · {formatTime(s.lastRun.startedAt)}
               </a>
             </>
           )}
         </span>
         {running && s.enabled && <span className="schedule-skipping">Skipping its times until this run ends.</span>}
       </div>
-      <label className="schedule-toggle" title={onToggle ? (s.enabled ? 'Disable' : 'Enable') : s.enabled ? 'Enabled' : 'Disabled'}>
+      <label className="schedule-toggle" title={onToggle ? (s.enabled ? uiText('Disable') : uiText('Enable')) : s.enabled ? uiText('Enabled') : uiText('Disabled')}>
         <input type="checkbox" checked={s.enabled} disabled={!onToggle} onChange={onToggle} aria-label={`Run ${s.flowName} on schedule`} />
         <span aria-hidden />
       </label>
       {onEdit && (
-        <button className="icon-button" onClick={onEdit} aria-label={`Edit the schedule of ${s.flowName}`} title="Edit">
+        <button className="icon-button" onClick={onEdit} aria-label={`Edit the schedule of ${s.flowName}`} title={uiText('Edit')}>
           <PencilIcon />
         </button>
       )}
@@ -300,7 +301,7 @@ function ScheduleForm({
     <form className="schedule-form" onSubmit={submit}>
       <div className="schedule-fields">
         <label>
-          Flow
+          {uiText('Flow')}
           <select value={flow} onChange={(e) => setFlow(Number(e.target.value))}>
             {flows.map((f) => (
               <option key={f.id} value={f.id}>
@@ -311,14 +312,14 @@ function ScheduleForm({
           </select>
         </label>
         <label>
-          When
+          {uiText('When')}
           <select value={preset} onChange={(e) => e.target.value !== CUSTOM && setCron(e.target.value)}>
             {PRESETS.map((p) => (
               <option key={p.cron} value={p.cron}>
                 {p.label}
               </option>
             ))}
-            <option value={CUSTOM}>Custom</option>
+            <option value={CUSTOM}>{uiText('Custom')}</option>
           </select>
         </label>
         <label>
@@ -332,7 +333,7 @@ function ScheduleForm({
           />
         </label>
         <label>
-          Time zone
+          {uiText('Time zone')}
           <input value={timezone} onChange={(e) => setTimezone(e.target.value)} list="schedule-zones" spellCheck={false} />
         </label>
       </div>
@@ -351,7 +352,7 @@ function ScheduleForm({
         </p>
         {onCancel && (
           <button type="button" className="secondary" onClick={onCancel}>
-            Cancel
+            {uiText('Cancel')}
           </button>
         )}
         <button type="submit" disabled={busy || !valid}>

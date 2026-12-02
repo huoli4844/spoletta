@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { deleteForGood, listTrash, restoreFlow, type TrashedFlow } from './api'
 import { ObjectIcon, SubflowIcon, TrashIcon } from './icons'
 import { formatTime } from './Runs'
@@ -29,7 +31,7 @@ export default function Trash() {
   const refresh = useCallback(() => listTrash().then(setItems).catch(report), [report])
 
   useEffect(() => {
-    document.title = 'Trash · Spoletta'
+    document.title = uiText('Trash · Spoletta')
     refresh()
   }, [refresh])
 
@@ -57,14 +59,14 @@ export default function Trash() {
           ? `The copies of its object in ${flowsLabel(t.usedBy)} stay theirs for good.`
           : `${capitalized(flowsLabel(t.usedBy))} running it will fail to run it for good.`
     const yes = await confirm({
-      title: `Delete ${t.name} for good?`,
+      title: uiText('Delete {1} for good?', [t.name]),
       message: (
         <>
-          <p>It goes with {runs}. This can't be undone.</p>
+          <p>It goes with {runs}{uiText('. This can\'t be undone.')}</p>
           {used && <p>{used}</p>}
         </>
       ),
-      confirm: 'Delete for good',
+      confirm: uiText('Delete for good'),
     })
     if (!yes) return
     setError(null)
@@ -84,7 +86,7 @@ export default function Trash() {
           <span className="crumb-separator" aria-hidden>
             /
           </span>
-          Trash
+          {uiText('Trash')}
         </h1>
       </header>
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
@@ -95,9 +97,9 @@ export default function Trash() {
       )}
       <HomeFrame at="trash" changed={restores}>
         <main className="flows">
-          <section className="flow-section" aria-label="Trash">
+          <section className="flow-section" aria-label={uiText('Trash')}>
             <h2>
-              <TrashIcon /> Trash
+              <TrashIcon />{' '}{uiText('Trash')}
             </h2>
             <p className="flows-note">
               The flows, procedures and structs deleted, which you may restore or delete for good; each goes for good on its
@@ -105,7 +107,7 @@ export default function Trash() {
               a procedure here fail to; the flows using a struct here have its copies as their own.
             </p>
             {items === null ? (
-              <p className="flows-note">Loading…</p>
+              <p className="flows-note">{uiText('Loading…')}</p>
             ) : items.length === 0 ? (
               <p className="flows-note">The trash is empty.</p>
             ) : (
@@ -180,13 +182,13 @@ function TrashRow({
               aria-label={`The name ${t.name} comes back under`}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Escape' && setRenaming(false)}
+              onKeyDown={(e) => !composing(e.nativeEvent) && e.key === 'Escape' && setRenaming(false)}
             />
             <button type="submit" disabled={busy || !name.trim()}>
-              Restore
+              {uiText('Restore')}
             </button>
             <button type="button" onClick={() => setRenaming(false)}>
-              Cancel
+              {uiText('Cancel')}
             </button>
           </form>
         )}
@@ -194,10 +196,10 @@ function TrashRow({
       {!renaming && changes && (
         <span className="trash-actions">
           <button type="button" disabled={busy} onClick={() => (t.nameTaken ? setRenaming(true) : void restore())}>
-            {t.nameTaken ? 'Restore as…' : 'Restore'}
+            {t.nameTaken ? 'Restore as…' : uiText('Restore')}
           </button>
           <button type="button" className="danger" disabled={busy} onClick={onDelete}>
-            Delete for good
+            {uiText('Delete for good')}
           </button>
         </span>
       )}

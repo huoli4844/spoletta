@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { composing } from './composing'
+import { uiText } from './i18n.ts'
 import { inProject, listFlows, listRuns, listTaskBoards, runOrigin, type Flow, type FlowRun, type TaskBoard } from './api'
 import { configures, managesProjects, projectHere, useMe } from './Account'
 import { LEVEL_WORDS } from './Projects'
@@ -88,19 +90,19 @@ const RUNS_LISTED = 20
 
 // The groups in the order they are listed in with nothing typed.
 const GROUPS = [
-  'Board',
-  'Task board',
-  'Views',
-  'Run',
-  'Add to the board',
-  'Runs',
-  'Pages',
-  'Projects',
-  'Task boards',
-  'Flows',
+  uiText('Board'),
+  uiText('Task board'),
+  uiText('Views'),
+  uiText('Run'),
+  uiText('Add to the board'),
+  uiText('Runs'),
+  uiText('Pages'),
+  uiText('Projects'),
+  uiText('Task boards'),
+  uiText('Flows'),
   PROCEDURE_WORDS.many,
   STRUCT_WORDS.many,
-  'Settings',
+  uiText('Settings'),
 ]
 
 // The flow the page in the address is about, if any.
@@ -112,8 +114,8 @@ const flowInHash = () => {
 // A run as the palette lists it.
 export const runItem = (r: FlowRun, flowName: string, extra: Partial<PaletteItem> = {}): PaletteItem => ({
   id: `run:${r.id}`,
-  title: `Run #${r.id}`,
-  group: 'Runs',
+  title: uiText('Run #{1}', [r.id]),
+  group: uiText('Runs'),
   hint: `${RUN_LABELS[r.status]}${r.waiting ? ', waiting for a person' : ''} · ${formatTime(r.startedAt)}${r.startedBy ? ` · ${r.startedBy}` : ''}`,
   words: `${flowName} ${RUN_LABELS[r.status]} ${ORIGIN_LABELS[runOrigin(r)]} ${r.startedBy}`,
   hash: pageHash(`#/flows/${r.flow}/runs/${r.id}`),
@@ -178,33 +180,33 @@ export default function CommandPalette({
     if (here !== null) all.push(
       {
         id: 'page:flows',
-        title: 'Home',
-        group: 'Pages',
-        hint: 'Every flow, task board, procedure and struct',
+        title: uiText('Home'),
+        group: uiText('Pages'),
+        hint: uiText('Every flow, task board, procedure and struct'),
         words: 'flows list procedures structs task boards',
         hash: pageHash('#/'),
       },
       {
         id: 'page:inbox',
-        title: 'Inbox',
-        group: 'Pages',
-        hint: 'The reviews, inputs and loop questions waiting on you',
+        title: uiText('Inbox'),
+        group: uiText('Pages'),
+        hint: uiText('The reviews, inputs and loop questions waiting on you'),
         words: 'reviews waiting',
         hash: pageHash('#/inbox'),
       },
       {
         id: 'page:activity',
-        title: 'Activity',
-        group: 'Pages',
-        hint: 'What runs and fails across the flows, and what they spend',
+        title: uiText('Activity'),
+        group: uiText('Pages'),
+        hint: uiText('What runs and fails across the flows, and what they spend'),
         words: 'failures spending reviews',
         hash: pageHash('#/activity'),
       },
-      { id: 'page:schedules', title: 'Schedules', group: 'Pages', hint: 'When flows run on their own', words: 'cron', hash: pageHash('#/schedules') },
+      { id: 'page:schedules', title: uiText('Schedules'), group: uiText('Pages'), hint: uiText('When flows run on their own'), words: 'cron', hash: pageHash('#/schedules') },
       {
         id: 'page:trash',
-        title: 'Trash',
-        group: 'Pages',
+        title: uiText('Trash'),
+        group: uiText('Pages'),
         hint: 'Flows, procedures and structs deleted, to restore or delete for good',
         words: 'deleted restore bin',
         hash: pageHash('#/trash'),
@@ -213,9 +215,9 @@ export default function CommandPalette({
     if (here !== null && configures(me)) {
       all.push({
         id: 'page:audit',
-        title: 'Audit log',
-        group: 'Pages',
-        hint: 'Tokens handed to steps, calls refused, changes to limits',
+        title: uiText('Audit log'),
+        group: uiText('Pages'),
+        hint: uiText('Tokens handed to steps, calls refused, changes to limits'),
         words: 'security',
         hash: pageHash('#/settings/audit'),
       })
@@ -223,9 +225,9 @@ export default function CommandPalette({
     if (flow !== null && flowName && !flows?.find((f) => f.id === flow)?.struct) {
       all.push({
         id: `data:${flow}`,
-        title: `Data of ${flowName}`,
-        group: 'Pages',
-        hint: 'What each run held of each object, a run per row',
+        title: uiText('Data of {1}', [flowName]),
+        group: uiText('Pages'),
+        hint: uiText('What each run held of each object, a run per row'),
         words: 'search table',
         hash: pageHash(`#/flows/${flow}/data`),
       })
@@ -237,7 +239,7 @@ export default function CommandPalette({
       all.push({
         id: `project:${p.id}`,
         title: p.name,
-        group: 'Projects',
+        group: uiText('Projects'),
         hint: `${LEVEL_WORDS[p.level].label}${p.archived ? ', archived' : ''}`,
         words: 'project switch',
         hash: pageHash('#/', p.id),
@@ -246,22 +248,22 @@ export default function CommandPalette({
     if (managesProjects(me)) {
       all.push({
         id: 'page:projects',
-        title: 'Every project',
-        group: 'Projects',
-        hint: 'Make, rename, archive and delete projects, and say who enters each',
+        title: uiText('Every project'),
+        group: uiText('Projects'),
+        hint: uiText('Make, rename, archive and delete projects, and say who enters each'),
         words: 'projects tenants admin',
         hash: pageHash('#/projects'),
       })
     }
     // The audit log is among the pages above, with what it holds.
     for (const t of me && here !== null ? tabsFor(me).filter((t) => t.id !== 'audit') : []) {
-      all.push({ id: `settings:${t.id}`, title: t.label, group: 'Settings', words: 'settings', hash: pageHash(`#/settings/${t.id}`) })
+      all.push({ id: `settings:${t.id}`, title: t.label, group: uiText('Settings'), words: 'settings', hash: pageHash(`#/settings/${t.id}`) })
     }
     for (const b of boards) {
       all.push({
         id: `taskboard:${b.id}`,
         title: b.name,
-        group: 'Task boards',
+        group: uiText('Task boards'),
         hint: b.columns.map((c) => c.name).join(' · ') || undefined,
         words: `task board kanban ${b.columns.map((c) => `${c.name} ${c.structName}`).join(' ')}`,
         hash: pageHash(`#/taskboards/${b.id}`),
@@ -325,7 +327,7 @@ export default function CommandPalette({
 
   // Its own keys, from the registry; Escape closes the dialog by itself.
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.nativeEvent.isComposing) return
+    if (composing(e.nativeEvent)) return
     const id = shortcutOf(e, ['paletteMove', 'palettePick', 'paletteBack'], MAC, false)
     if (id === 'paletteMove') {
       e.preventDefault()
@@ -346,7 +348,7 @@ export default function CommandPalette({
     <dialog
       ref={ref}
       className="command-palette"
-      aria-label="Command palette"
+      aria-label={uiText('Command palette')}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
     >
@@ -358,8 +360,8 @@ export default function CommandPalette({
           aria-expanded="true"
           aria-controls="palette-list"
           aria-activedescendant={shown[active] ? `palette-${active}` : undefined}
-          aria-label={choosing ? choosing.title : 'Go to or do'}
-          placeholder={choosing ? 'Type to narrow the choices' : 'Go to a flow, a run, a page or a setting, or do something on the board'}
+          aria-label={choosing ? choosing.title : uiText('Go to or do')}
+          placeholder={choosing ? uiText('Type to narrow the choices') : uiText('Go to a flow, a run, a page or a setting, or do something on the board')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
@@ -372,9 +374,9 @@ export default function CommandPalette({
           {error}
         </p>
       )}
-      <ul ref={list} id="palette-list" className="palette-list" role="listbox" aria-label="What it finds">
+      <ul ref={list} id="palette-list" className="palette-list" role="listbox" aria-label={uiText('What it finds')}>
         {shown.length === 0 && (
-          <li className="palette-empty">{flows === null && here !== null && !choosing ? 'Loading…' : 'Nothing matches.'}</li>
+          <li className="palette-empty">{flows === null && here !== null && !choosing ? uiText('Loading…') : uiText('Nothing matches.')}</li>
         )}
         {shown.map(({ item, hits }, i) => {
           const heading = !headed || choosing ? '' : item.disabled ? 'Not now' : i < leading ? 'Lately' : item.group
@@ -405,13 +407,13 @@ export default function CommandPalette({
       <footer className="palette-footer">
         <span>
           <kbd>↑</kbd>
-          <kbd>↓</kbd> to move, <kbd>↵</kbd> to open,{' '}
+          <kbd>↓</kbd>{' '}{uiText('to move,')}{' '}<kbd>↵</kbd>{' '}{uiText('to open,')}{' '}
           {choosing && (
             <>
-              <kbd>⌫</kbd> to go back,{' '}
+              <kbd>⌫</kbd>{' '}{uiText('to go back,')}{' '}
             </>
           )}
-          <kbd>Esc</kbd> to close
+          <kbd>Esc</kbd>{' '}{uiText('to close')}
         </span>
         <button
           type="button"
@@ -421,7 +423,7 @@ export default function CommandPalette({
             onShortcuts()
           }}
         >
-          Every shortcut
+          {uiText('Every shortcut')}
         </button>
       </footer>
     </dialog>

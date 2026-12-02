@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { uiText } from './i18n.ts'
 import { listRecordFlows, startRecordRuns, type FlowRun, type RecordFlow, type RecordRun } from './api'
 import { pageHash } from './address'
 
@@ -85,25 +86,25 @@ export function RecordRunDialog({
     <dialog ref={ref} className="review-dialog record-run-dialog" aria-label={title} onClose={onClose} onKeyDown={(e) => e.stopPropagation()}>
       <header className="panel-header">
         <h2>{title}</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       {started ? (
         <div className="record-form">
           <p>
-            Started {started.length === 1 ? 'run' : 'runs'} {joined(started.map(runLink))} of {picked?.name}.
+            {uiText('Started')}{' '}{started.length === 1 ? 'run' : 'runs'} {joined(started.map(runLink))} of {picked?.name}.
           </p>
           <div className="review-actions">
             <button type="button" onClick={onClose}>
-              Close
+              {uiText('Close')}
             </button>
           </div>
         </div>
       ) : (
         <div className="record-form">
           {flows === null ? (
-            !error && <p className="panel-note">Loading…</p>
+            !error && <p className="panel-note">{uiText('Loading…')}</p>
           ) : flows.length === 0 ? (
             <p className="panel-note">
               No flow you may run queries {name}'s records. A flow does once one of its agents or scripts takes {name} by a query link.
@@ -116,7 +117,7 @@ export function RecordRunDialog({
                 {taskBoard?.retries && ' Its column on the task board starts its retries anew from this run.'}
               </p>
               <fieldset className="record-run-flows">
-                <legend>Flow</legend>
+                <legend>{uiText('Flow')}</legend>
                 {flows.map((f) => (
                   <label key={f.id}>
                     <input type="radio" name="record-run-flow" checked={flow === f.id} onChange={() => setFlow(f.id)} />
@@ -149,7 +150,7 @@ export function RecordRunDialog({
           {error && <p className="panel-warning">{error}</p>}
           <div className="review-actions">
             <button type="button" onClick={onClose}>
-              Cancel
+              {uiText('Cancel')}
             </button>
             <button type="button" disabled={flow === null || starting} onClick={start}>
               {one ? 'Start the run' : `Start ${records.length} runs`}

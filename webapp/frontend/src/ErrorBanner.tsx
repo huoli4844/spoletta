@@ -5,11 +5,12 @@
 // never by clicking the banner, so its text can be selected and copied.
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { uiText } from './i18n.ts'
 import { connectionText, currentConnection, dismissConnection, errorText, onConnection, unreachable } from './api'
 
 function Dismiss({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" className="banner-dismiss" aria-label="Dismiss" title="Dismiss" onClick={onClick}>
+    <button type="button" className="banner-dismiss" aria-label={uiText('Dismiss')} title={uiText('Dismiss')} onClick={onClick}>
       ×
     </button>
   )

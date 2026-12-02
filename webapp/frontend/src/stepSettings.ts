@@ -8,6 +8,7 @@
 // can't be changed (agentRows). A setting left at its default says so.
 // scripts/run-views.ts checks it.
 
+import { uiText } from './i18n.ts'
 import type { ProcessKind, ProcessSettings } from './api'
 
 // The names of what settings pick by id, null while they load. An id
@@ -132,9 +133,9 @@ export type SettingGroup = { title: string; rows: [string, string][] }
 
 export function settingGroups(kind: ProcessKind, s: ProcessSettings, names: SettingNames, defaults: SettingDefaults): SettingGroup[] {
   return [
-    { title: 'Can use', rows: canUseRows(kind, s, names, defaults.repositories) },
-    { title: 'Limits', rows: limitRows(kind, s, defaults) },
-    { title: 'While it waits', rows: waitRows(kind, s) },
+    { title: uiText('Can use'), rows: canUseRows(kind, s, names, defaults.repositories) },
+    { title: uiText('Limits'), rows: limitRows(kind, s, defaults) },
+    { title: uiText('While it waits'), rows: waitRows(kind, s) },
   ].filter((g) => g.rows.length > 0)
 }
 

@@ -24,6 +24,7 @@ import {
   type ColumnRetry,
   type TaskStruct,
 } from './api'
+import { uiText } from './i18n.ts'
 import { type Json } from './Data'
 import { isMarkdown, plainText } from './markdown'
 import {
@@ -210,7 +211,7 @@ export default function TaskBoardPage({ id }: { id: number }) {
   }, [load, busy])
 
   useEffect(() => {
-    if (board) document.title = `${board.name} · Task board · Spoletta`
+    if (board) document.title = uiText('{1} · Task board · Spoletta', [board.name])
   }, [board])
 
   // Answers what changes the board, which comes back with its records.
@@ -292,24 +293,24 @@ export default function TaskBoardPage({ id }: { id: number }) {
   const changeItems = (board: TaskBoard) => [
     {
       id: 'taskboard:add-column',
-      title: 'Add a column',
-      group: 'Task board',
-      hint: `To ${board.name}`,
+      title: uiText('Add a column'),
+      group: uiText('Task board'),
+      hint: uiText('To {1}', [board.name]),
       words: 'task board new column',
       run: () => setEditing('new'),
     },
     {
       id: 'taskboard:states',
-      title: 'Add columns from states',
-      group: 'Task board',
+      title: uiText('Add columns from states'),
+      group: uiText('Task board'),
       hint: `A column for each state of a struct, to ${board.name}`,
       words: 'task board columns states lifecycle',
       run: () => setLaying(true),
     },
     {
       id: 'taskboard:settings',
-      title: 'Task board settings',
-      group: 'Task board',
+      title: uiText('Task board settings'),
+      group: uiText('Task board'),
       hint: `Rename ${board.name}, and pick what its cards show`,
       words: 'task board settings rename name cards fields id url link',
       run: () => setSetting(true),
@@ -317,17 +318,17 @@ export default function TaskBoardPage({ id }: { id: number }) {
     board.playing
       ? {
           id: 'taskboard:pause',
-          title: 'Pause the task board',
-          group: 'Task board',
-          hint: 'Stop starting runs; those going go on',
+          title: uiText('Pause the task board'),
+          group: uiText('Task board'),
+          hint: uiText('Stop starting runs; those going go on'),
           words: 'task board pause stop',
           run: pause,
         }
       : {
           id: 'taskboard:play',
-          title: 'Play the task board',
-          group: 'Task board',
-          hint: 'Start each column’s flow on the records it holds',
+          title: uiText('Play the task board'),
+          group: uiText('Task board'),
+          hint: uiText('Start each column’s flow on the records it holds'),
           words: 'task board play start run flows',
           run: play,
         },
@@ -339,8 +340,8 @@ export default function TaskBoardPage({ id }: { id: number }) {
           ...(changes ? changeItems(board) : []),
           {
             id: 'taskboard:flows',
-            title: flowsShown ? 'Hide the flows moving records on' : 'Show the flows moving records on',
-            group: 'Task board',
+            title: flowsShown ? uiText('Hide the flows moving records on') : uiText('Show the flows moving records on'),
+            group: uiText('Task board'),
             hint: flowsShown
               ? `Over ${board.name}’s columns`
               : `Which flow moves each column’s records on, and to which state, over ${board.name}’s columns`,
@@ -349,8 +350,8 @@ export default function TaskBoardPage({ id }: { id: number }) {
           },
           {
             id: 'taskboard:rail',
-            title: railHidden ? 'Show the side menu' : 'Hide the side menu',
-            group: 'Task board',
+            title: railHidden ? uiText('Show the side menu') : uiText('Hide the side menu'),
+            group: uiText('Task board'),
             hint: railHidden ? 'Beside the task board' : 'Giving the task board’s columns the window’s width',
             words: 'task board side menu sidebar rail hide show width',
             run: toggleRail,
@@ -388,26 +389,26 @@ export default function TaskBoardPage({ id }: { id: number }) {
         </h1>
         <button
           onClick={toggleRail}
-          aria-label={railHidden ? 'Show the side menu' : 'Hide the side menu'}
+          aria-label={railHidden ? uiText('Show the side menu') : uiText('Hide the side menu')}
           aria-pressed={!railHidden}
-          title={railHidden ? 'Show the side menu' : 'Hide the side menu, giving the columns the window’s width'}
+          title={railHidden ? uiText('Show the side menu') : 'Hide the side menu, giving the columns the window’s width'}
         >
           <SidebarIcon />
         </button>
         {changes && (
           <>
-            <button onClick={() => setSetting(true)} disabled={!board} title="Rename the task board, and pick what its cards show">
-              <GearIcon /> Settings
+            <button onClick={() => setSetting(true)} disabled={!board} title={uiText('Rename the task board, and pick what its cards show')}>
+              <GearIcon />{' '}{uiText('Settings')}
             </button>
-            <button onClick={() => setEditing('new')} disabled={!board} title="Add a column of a shared struct's records">
-              <PlusIcon /> Add column
+            <button onClick={() => setEditing('new')} disabled={!board} title={uiText('Add a column of a shared struct\'s records')}>
+              <PlusIcon />{' '}{uiText('Add column')}
             </button>
             <button
               onClick={() => setLaying(true)}
               disabled={!board}
               title="Add a column for each state of a shared struct, its records going to the flow taking that state"
             >
-              Columns from states
+              {uiText('Columns from states')}
             </button>
           </>
         )}
@@ -421,11 +422,11 @@ export default function TaskBoardPage({ id }: { id: number }) {
             (conflicting > 0 ? `; several flows take the state of ${conflicting === 1 ? 'a column' : `${conflicting} columns`}, starting none` : '')
           }
         >
-          <TransitionIcon /> Flows
+          <TransitionIcon />{' '}{uiText('Flows')}
           {conflicting > 0 && <span className="task-board-flows-count">{conflicting}</span>}
         </button>
-        <button onClick={load} title="Fetch the latest records">
-          Refresh
+        <button onClick={load} title={uiText('Fetch the latest records')}>
+          {uiText('Refresh')}
         </button>
         {board && changes && (
           <PlayControls
@@ -444,7 +445,7 @@ export default function TaskBoardPage({ id }: { id: number }) {
       )}
       <HomeFrame at="taskboard" rail={!railHidden}>
         {board === null ? (
-          !error && <p className="flows-note task-board-note">Loading…</p>
+          !error && <p className="flows-note task-board-note">{uiText('Loading…')}</p>
         ) : board.columns.length === 0 ? (
           <div className="task-board-empty">
             <TaskBoardIcon />
@@ -454,7 +455,7 @@ export default function TaskBoardPage({ id }: { id: number }) {
             </p>
             {changes && (
               <button onClick={() => setEditing('new')}>
-                <PlusIcon /> Add a column
+                <PlusIcon />{' '}{uiText('Add a column')}
               </button>
             )}
           </div>
@@ -538,7 +539,7 @@ export default function TaskBoardPage({ id }: { id: number }) {
       )}
       {opened !== null && column?.cards && struct !== null && (
         <RecordDialog
-          title={opened.record ? `${column.structName} · ${keyOf(opened.record, column.cards)}` : `Add a record to ${column.structName}`}
+          title={opened.record ? `${column.structName} · ${keyOf(opened.record, column.cards)}` : uiText('Add a record to {1}', [column.structName])}
           struct={struct}
           tab={opened.tab}
           fields={column.cards.fields}
@@ -730,7 +731,7 @@ function BoardWork({ columns }: { columns: TaskColumn[] }) {
       {waiting > 0 && <span className="waiting">{waiting} waiting for a person</span>}
       {retrying > 0 && <span className="retrying">{retrying} retrying</span>}
       {stuck > 0 && <span className="stuck">{stuck} stuck</span>}
-      {running + waiting + retrying + stuck === 0 && <span>Nothing running</span>}
+      {running + waiting + retrying + stuck === 0 && <span>{uiText('Nothing running')}</span>}
     </p>
   )
 }
@@ -787,7 +788,7 @@ function Column({
           <button
             className="icon-button"
             onClick={onEdit}
-            aria-label={`Change ${c.name}`}
+            aria-label={uiText('Change {1}', [c.name])}
             title="Change the column: its name, struct, query, order, flow and place"
           >
             <PencilIcon />
@@ -798,7 +799,7 @@ function Column({
         {cards ? (
           <>
             {cards.records.length === 0 ? (
-              <p className="task-column-empty">No records match.</p>
+              <p className="task-column-empty">{uiText('No records match.')}</p>
             ) : (
               <ol className="task-cards">
                 {cards.records.map((r) => (
@@ -824,8 +825,8 @@ function Column({
               <p className="task-column-note">Of the latest records written only, as there are more than a search reads.</p>
             )}
             {onEdit && (
-              <button className="task-column-add" onClick={() => onOpen(null)} title="Add a record by hand">
-                <PlusIcon size={12} /> Add a record
+              <button className="task-column-add" onClick={() => onOpen(null)} title={uiText('Add a record by hand')}>
+                <PlusIcon size={12} />{' '}{uiText('Add a record')}
               </button>
             )}
           </>
@@ -868,8 +869,8 @@ function CardWork({
   onRetry?: () => void
 }) {
   const link = (
-    <a href={pageHash(`#/flows/${run.flow}/runs/${run.run}`)} title="Open the run on its flow's board">
-      run #{run.run}
+    <a href={pageHash(`#/flows/${run.flow}/runs/${run.run}`)} title={uiText('Open the run on its flow\'s board')}>
+      {uiText('run #')}{run.run}
     </a>
   )
   if (run.status === 'running' || run.status === 'waiting') {
@@ -878,7 +879,7 @@ function CardWork({
       <div className={`task-card-work ${run.status}`}>
         <span className="task-card-work-status">
           <span className="task-card-work-dot" aria-hidden />
-          {run.status === 'waiting' ? 'Waiting for a person' : 'Running'}
+          {run.status === 'waiting' ? uiText('Waiting for a person') : uiText('Running')}
         </span>
         {run.flowName && (
           <span className="task-card-work-what" title={steps.length > 0 ? `${run.flowName}, at ${listOf(steps)}` : run.flowName}>
@@ -915,7 +916,7 @@ function CardWork({
       {link}
       {onRetry && (
         <button className="task-card-retry" onClick={onRetry} title="Start its column's flow on it again, from the board's next turn">
-          Try again
+          {uiText('Try again')}
         </button>
       )}
     </div>
@@ -960,7 +961,7 @@ function RetryWork({
     <div className="task-card-work retrying">
       <span className="task-card-work-status" title={`${why} ${when}`}>
         <RerunIcon />
-        {playing && left > 0 && <>Retry in {clock}</>}
+        {playing && left > 0 && <>{uiText('Retry in')}{' '}{clock}</>}
         {playing && left === 0 && 'Retrying…'}
         {!playing && left > 0 && <>Paused · retry due in {clock}</>}
         {!playing && left === 0 && 'Paused · retry due now'}
@@ -971,7 +972,7 @@ function RetryWork({
       {link}
       {onRetry && (
         <button className="task-card-retry" onClick={onRetry} title="Start its column's flow on it now, from the board's next turn">
-          Retry now
+          {uiText('Retry now')}
         </button>
       )}
     </div>
@@ -1079,10 +1080,10 @@ function Card({
           {run &&
             (record.runFlow !== null ? (
               <a href={pageHash(`#/flows/${record.runFlow}/runs/${record.run}`)} title="Open the run that last moved it on, on its flow's board">
-                run #{record.run}
+                {uiText('run #')}{record.run}
               </a>
             ) : (
-              <span>run #{record.run}</span>
+              <span>{uiText('run #')}{record.run}</span>
             ))}
         </div>
       )}
@@ -1103,11 +1104,11 @@ function Card({
       )}
       {work && <CardWork run={work} retry={retry} playing={playing} onRetry={onRetry} />}
       <div className="task-card-actions">
-        <button className="icon-button" aria-label={`Show how ${id} got here`} title="Show how this record got here" onClick={onHistory}>
+        <button className="icon-button" aria-label={`Show how ${id} got here`} title={uiText('Show how this record got here')} onClick={onHistory}>
           <HistoryIcon />
         </button>
         {onRun && (
-          <button className="icon-button" aria-label={`Run a flow on ${id}`} title="Run a flow on this record" onClick={onRun}>
+          <button className="icon-button" aria-label={`Run a flow on ${id}`} title={uiText('Run a flow on this record')} onClick={onRun}>
             <PlayIcon />
           </button>
         )}
@@ -1254,19 +1255,19 @@ function BoardSettings({
     <dialog
       ref={ref}
       className="review-dialog task-column-dialog"
-      aria-label="Task board settings"
+      aria-label={uiText('Task board settings')}
       onClose={onClose}
       onKeyDown={(e) => e.stopPropagation()}
     >
       <header className="panel-header">
-        <h2>Task board settings</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <h2>{uiText('Task board settings')}</h2>
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       <form className="task-column-form" onSubmit={submit}>
         <label className="panel-field">
-          Name
+          {uiText('Name')}
           <input autoFocus value={name} maxLength={255} onChange={(e) => setName(e.target.value)} />
         </label>
         {structs === null && !error && <p className="panel-note">Looking up the fields of its records…</p>}
@@ -1285,10 +1286,10 @@ function BoardSettings({
         {error && <p className="panel-warning">{error}</p>}
         <div className="review-actions">
           <button type="button" onClick={onClose}>
-            Cancel
+            {uiText('Cancel')}
           </button>
           <button type="submit" disabled={saving || !name.trim()}>
-            Save
+            {uiText('Save')}
           </button>
         </div>
       </form>
@@ -1468,19 +1469,19 @@ function ColumnDialog({
     >
       <header className="panel-header">
         <h2>{title}</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       <form className="task-column-form" onSubmit={submit}>
         <label className="panel-field">
-          Name
+          {uiText('Name')}
           <input autoFocus value={name} maxLength={255} placeholder={state || 'Such as To do'} onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="panel-field">
-          Records of
+          {uiText('Records of')}
           <select value={struct ?? ''} onChange={(e) => pick(e.target.value ? Number(e.target.value) : null)}>
-            <option value="">Pick a shared struct</option>
+            <option value="">{uiText('Pick a shared struct')}</option>
             {structs?.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -1496,18 +1497,18 @@ function ColumnDialog({
           </p>
         )}
         <div className="task-column-matching">
-          Matching
+          {uiText('Matching')}
           <QueryBar facets={facets} query={query} onChange={setQuery} placeholder="Every record, or such as state:new -@priority:low" />
           <span className="panel-note">
             {found
               ? `${found.matched} of the ${found.searched} records match${query.trim() ? '' : ', as nothing narrows them'}.`
               : seen
-                ? 'Searching…'
+                ? uiText('Searching…')
                 : 'Written as on the struct’s Records page: state:open, @field:value, words anywhere.'}
           </span>
         </div>
         <label className="panel-field">
-          Order
+          {uiText('Order')}
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
             {sortsOf(found?.facets ?? [], sort).map(([key, label]) => (
               <option key={key} value={key}>
@@ -1519,7 +1520,7 @@ function ColumnDialog({
         {picked && (
           <div className="task-column-moving">
             <label className="panel-field">
-              Moved on by
+              {uiText('Moved on by')}
               <select value={rests ? REST : (flow ?? '')} onChange={(e) => pickFlow(e.target.value)}>
                 <FlowOptions
                   flows={flows ?? []}
@@ -1535,7 +1536,7 @@ function ColumnDialog({
                   <option value="">As many as the board runs</option>
                   {LIMITS.map((n) => (
                     <option key={n} value={n}>
-                      {n} {n === 1 ? 'record' : 'records'}
+                      {n} {n === 1 ? uiText('record') : uiText('records')}
                     </option>
                   ))}
                 </select>
@@ -1609,21 +1610,21 @@ function ColumnDialog({
               disabled={saving}
               onClick={async () => {
                 const yes = await confirm({
-                  title: `Take ${column?.name} off the board?`,
+                  title: uiText('Take {1} off the board?', [column?.name]),
                   message: <p>Its records stay as they are, on their struct's Records page. This can't be undone.</p>,
-                  confirm: 'Take it off',
+                  confirm: uiText('Take it off'),
                 })
                 if (yes) run(onRemove)
               }}
             >
-              Take off the board
+              {uiText('Take off the board')}
             </button>
           )}
           <button type="button" onClick={onClose}>
-            Cancel
+            {uiText('Cancel')}
           </button>
           <button type="submit" disabled={saving || !named || struct === null}>
-            {column ? 'Save' : 'Add'}
+            {column ? uiText('Save') : uiText('Add')}
           </button>
         </div>
       </form>
@@ -1661,7 +1662,7 @@ function PlayControls({
       {board.playing && (
         <span className="task-board-playing" title="Its runs going, of as many as it runs at once">
           <span className="task-board-playing-dot" aria-hidden />
-          Playing{board.playedBy && ` for ${board.playedBy}`} · {board.running} of {board.maxRuns} going
+          {uiText('Playing')}{board.playedBy && ` for ${board.playedBy}`} · {board.running} of {board.maxRuns} going
         </span>
       )}
       <label className="task-board-limit" title="How many of the board's runs go at once at most">
@@ -1675,8 +1676,8 @@ function PlayControls({
         </select>
       </label>
       {board.playing ? (
-        <button className="task-board-pause" onClick={onPause} title="Stop starting runs; those going go on">
-          <PauseIcon /> Pause
+        <button className="task-board-pause" onClick={onPause} title={uiText('Stop starting runs; those going go on')}>
+          <PauseIcon />{' '}{uiText('Pause')}
         </button>
       ) : (
         <button
@@ -1684,7 +1685,7 @@ function PlayControls({
           onClick={onPlay}
           title="Keep giving each record no run is going on to the flow taking its state, a run per record, as records come and move on"
         >
-          <PlayIcon /> Play
+          <PlayIcon />{' '}{uiText('Play')}
         </button>
       )}
     </div>
@@ -1782,21 +1783,21 @@ function StatesDialog({
     <dialog
       ref={ref}
       className="review-dialog task-column-dialog"
-      aria-label="Add columns from states"
+      aria-label={uiText('Add columns from states')}
       onClose={onClose}
       onKeyDown={(e) => e.stopPropagation()}
     >
       <header className="panel-header">
-        <h2>Add columns from states</h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <h2>{uiText('Add columns from states')}</h2>
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       <form className="task-column-form" onSubmit={submit}>
         <label className="panel-field">
-          Records of
+          {uiText('Records of')}
           <select value={struct ?? ''} onChange={(e) => setStruct(e.target.value ? Number(e.target.value) : null)}>
-            <option value="">Pick a shared struct</option>
+            <option value="">{uiText('Pick a shared struct')}</option>
             {structs?.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -1843,10 +1844,10 @@ function StatesDialog({
         {error && <p className="panel-warning">{error}</p>}
         <div className="review-actions">
           <button type="button" onClick={onClose}>
-            Cancel
+            {uiText('Cancel')}
           </button>
           <button type="submit" disabled={saving || ticked.length === 0}>
-            Add {ticked.length === 1 ? 'a column' : `${ticked.length} columns`}
+            {uiText('Add')}{' '}{ticked.length === 1 ? 'a column' : `${ticked.length} columns`}
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { uiText } from './i18n.ts'
 import { addUser, listUsers, removeUser, updateUser, type User } from './api'
 import { useMe } from './Account'
 import { PlusIcon, TrashIcon } from './icons'
@@ -48,9 +49,9 @@ export function PeopleSection({ onError }: { onError: (err: unknown) => void }) 
 
   const onRemove = async (p: User) => {
     const yes = await confirm({
-      title: `Remove ${p.name || p.email}?`,
+      title: uiText('Remove {1}?', [p.name || p.email]),
       message: <p>They are signed out and can't sign in until added back; their flows become yours.</p>,
-      confirm: 'Remove',
+      confirm: uiText('Remove'),
     })
     if (!yes) return
     try {
@@ -62,9 +63,9 @@ export function PeopleSection({ onError }: { onError: (err: unknown) => void }) 
   }
 
   return (
-    <section className="flow-section" aria-label="People">
+    <section className="flow-section" aria-label={uiText('People')}>
       <SettingsHead
-        title="People"
+        title={uiText('People')}
         lead="Who signs in to Spoletta, and whether they are its admins or team managers. Add someone to let them sign in from any domain; each project's owners say who enters it and give its roles."
         more={
           <>
@@ -78,16 +79,16 @@ export function PeopleSection({ onError }: { onError: (err: unknown) => void }) 
         <input
           type="email"
           placeholder="Email of someone to add"
-          aria-label="Email"
+          aria-label={uiText('Email')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <button type="submit" disabled={!email.trim()}>
-          <PlusIcon /> Add person
+          <PlusIcon />{' '}{uiText('Add person')}
         </button>
       </form>
       {people === null ? (
-        <p className="flows-note">Loading…</p>
+        <p className="flows-note">{uiText('Loading…')}</p>
       ) : (
         <ul className="flow-list people-list">
           {people.map((p) => {
@@ -125,7 +126,7 @@ export function PeopleSection({ onError }: { onError: (err: unknown) => void }) 
                       className="icon-button"
                       onClick={() => onRemove(p)}
                       aria-label={`Remove ${p.name || p.email}`}
-                      title="Remove"
+                      title={uiText('Remove')}
                     >
                       <TrashIcon />
                     </button>

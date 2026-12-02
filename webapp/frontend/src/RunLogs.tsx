@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { locale, uiText } from './i18n.ts'
 import { getRunLogs, webhookLabel, type FlowRunDetail, type RunLogLine } from './api'
 import { formatTime, RUN_LABELS } from './Runs'
 
@@ -9,7 +10,7 @@ const LOGS_REFRESH_MS = 1500
 const LOGS_PAGE = 5000
 
 const formatLogTime = (s: string) =>
-  new Date(s).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 })
+  new Date(s).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 })
 
 // A run's log in a large window in the middle of the screen: a line for
 // each thing that happened, the webapp's and the worker's, with what went
@@ -86,12 +87,12 @@ export default function RunLogs({ run, onClose }: { run: FlowRunDetail; onClose:
           Logs of run #{run.id}
           {running && <span className="run-logs-live"> · following the run</span>}
         </h2>
-        <button className="panel-close" onClick={onClose} aria-label="Close">
+        <button className="panel-close" onClick={onClose} aria-label={uiText('Close')}>
           ×
         </button>
       </header>
       <p className="panel-note">
-        {RUN_LABELS[run.status]} · started {formatTime(run.startedAt)}
+        {RUN_LABELS[run.status]}{' '}{uiText('· started')}{' '}{formatTime(run.startedAt)}
         {run.startedBy && ` by ${run.startedBy}`}
         {run.apiKey && ` through the API key ${run.apiKey}`}
         {run.webhook !== null && ` for a delivery to ${webhookLabel(run.webhook)}`}
@@ -104,7 +105,7 @@ export default function RunLogs({ run, onClose }: { run: FlowRunDetail; onClose:
           {errors > 0 && ` (${errors})`}
         </label>
         <span className="panel-note">
-          {lines === null ? 'Loading…' : `${lines.length} lines`}
+          {lines === null ? uiText('Loading…') : `${lines.length} lines`}
         </span>
       </div>
       {error && <p className="panel-warning">{error}</p>}
@@ -121,7 +122,7 @@ export default function RunLogs({ run, onClose }: { run: FlowRunDetail; onClose:
         )}
         {shown.map((l) => (
           <div key={l.id} className={`run-log-line ${l.level} ${l.source}`}>
-            <time dateTime={l.time} title={new Date(l.time).toLocaleString()}>
+            <time dateTime={l.time} title={new Date(l.time).toLocaleString(locale)}>
               {formatLogTime(l.time)}
             </time>
             <span className="run-log-source">{l.source}</span>

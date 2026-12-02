@@ -1,4 +1,5 @@
 import type { DragEvent, ReactNode } from 'react'
+import { uiText } from './i18n.ts'
 import type { Flow, MCPServer, ProcessKind, ProcessSettings } from './api'
 import { AgentIcon, HumanIcon, ObjectIcon, PlusIcon, SubflowIcon } from './icons'
 import { ServiceLogo } from './logos'
@@ -25,16 +26,16 @@ export type Block = {
 
 // Each new OPM element is one more entry.
 export const BUILDING_BLOCKS: Block[] = [
-  { id: 'process', label: 'Process', title: 'Something that happens, such as an agent at work', type: 'process', kind: 'agent' },
-  { id: 'object', label: 'Object', title: 'Something processes generate and take', type: 'object' },
+  { id: 'process', label: uiText('Process'), title: uiText('Something that happens, such as an agent at work'), type: 'process', kind: 'agent' },
+  { id: 'object', label: uiText('Object'), title: uiText('Something processes generate and take'), type: 'object' },
   {
     id: 'person',
-    label: 'Person',
-    title: 'Someone who carries out a human process, such as filling in what a run starts from',
+    label: uiText('Person'),
+    title: uiText('Someone who carries out a human process, such as filling in what a run starts from'),
     type: 'object',
     human: true,
   },
-  { id: 'note', label: 'Note', title: 'Text on the board saying why it is built so, or what to look at; no run reads it', type: 'note' },
+  { id: 'note', label: uiText('Note'), title: uiText('Text on the board saying why it is built so, or what to look at; no run reads it'), type: 'note' },
 ]
 
 // A tile of the connectors, with its service's logo.
@@ -66,7 +67,7 @@ export function connectorBlocks(servers: MCPServer[]): ConnectorBlock[] {
     return {
       id: `connector-${s.id}`,
       label,
-      title: tile?.title ?? `Carries out an operation of ${s.name}`,
+      title: tile?.title ?? uiText('Carries out an operation of {1}', [s.name]),
       type: 'process',
       kind: 'connector',
       name: label,
@@ -80,7 +81,7 @@ export function connectorBlocks(servers: MCPServer[]): ConnectorBlock[] {
 export const flowBlock = (f: Flow): Block => ({
   id: `flow-${f.id}`,
   label: f.name,
-  title: `Runs the procedure ${f.name}, a flow reused here, with the objects of the same names`,
+  title: uiText('Runs the procedure {1}, a flow reused here, with the objects of the same names', [f.name]),
   type: 'process',
   kind: 'subflow',
   name: f.name,
@@ -91,7 +92,7 @@ export const flowBlock = (f: Flow): Block => ({
 export const structBlock = (f: Flow): Block => ({
   id: `struct-${f.id}`,
   label: f.name,
-  title: `A copy of the struct ${f.name}, an object reused here, which changes only where it is made`,
+  title: uiText('A copy of the struct {1}, an object reused here, which changes only where it is made', [f.name]),
   type: 'object',
   struct: f.id,
 })
@@ -150,8 +151,8 @@ export function ConnectorPalette({
   if (blocks.length === 0) {
     return (
       <p className="panel-note">
-        No connectors installed. An admin installs them, such as GitHub, in{' '}
-        <a href={pageHash('#/settings/connectors')}>Settings, under Connectors</a>.
+        {uiText('No connectors installed. An admin installs them, such as GitHub, in')}{' '}
+        <a href={pageHash('#/settings/connectors')}>{uiText('Settings, under Connectors')}</a>.
       </p>
     )
   }
@@ -171,7 +172,7 @@ export function ConnectorPalette({
 // The modules, to reuse in this flow, a row each: people name them, and
 // as many as there are, so each name gets the sidebar's width.
 export function FlowPalette({ blocks, onAdd }: { blocks: Block[]; onAdd: (block: Block) => void }) {
-  if (blocks.length === 0) return <p className="panel-note">No procedures yet. Make one on the main page, or mark a flow as one in its settings.</p>
+  if (blocks.length === 0) return <p className="panel-note">{uiText('No procedures yet. Make one on the main page, or mark a flow as one in its settings.')}</p>
   return (
     <ul className="palette rows">
       {blocks.map((b) => (
@@ -189,7 +190,7 @@ export function FlowPalette({ blocks, onAdd }: { blocks: Block[]; onAdd: (block:
 
 // The structs, whose objects to use in this flow, a row each.
 export function StructPalette({ blocks, onAdd }: { blocks: Block[]; onAdd: (block: Block) => void }) {
-  if (blocks.length === 0) return <p className="panel-note">No structs yet. Make one on the main page.</p>
+  if (blocks.length === 0) return <p className="panel-note">{uiText('No structs yet. Make one on the main page.')}</p>
   return (
     <ul className="palette rows">
       {blocks.map((b) => (
@@ -228,7 +229,7 @@ function PaletteItem({
       draggable
       onDragStart={onDragStart}
       onClick={() => onAdd(block)}
-      title={`${block.title}. Drag it onto the board, or click to add one in the middle.`}
+      title={uiText('{1}. Drag it onto the board, or click to add one in the middle.', [block.title])}
     >
       {children}
       <span className="palette-label">{block.label}</span>

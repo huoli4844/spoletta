@@ -8,6 +8,7 @@
 // components it went through to the browser's console.
 
 import { Component, type ReactNode } from 'react'
+import { uiText } from './i18n.ts'
 import ErrorBanner from './ErrorBanner'
 import { pageHash } from './address'
 
@@ -52,10 +53,10 @@ export function PageFailed({ error, onRetry }: { error: unknown; onRetry: () => 
       <ErrorBanner error={failure('This page', error)} />
       <p className="flows">
         <button type="button" className="link-button" onClick={onRetry}>
-          Try again
+          {uiText('Try again')}
         </button>
         {' · '}
-        <a href={pageHash('#/')}>Back to every flow</a>
+        <a href={pageHash('#/')}>{uiText('Back to every flow')}</a>
       </p>
     </div>
   )
@@ -68,7 +69,7 @@ export function AppFailed({ error }: { error: unknown }) {
       <ErrorBanner error={failure('Spoletta', error)} />
       <p className="flows">
         <button type="button" className="link-button" onClick={() => window.location.reload()}>
-          Load it again
+          {uiText('Load it again')}
         </button>
       </p>
     </div>

@@ -10,6 +10,7 @@ import {
   type Behaviours,
   type BoardBehaviour,
 } from './api'
+import { uiText } from './i18n.ts'
 import { pageHash } from './address'
 import { useConfirm } from './Confirm'
 import { useHelp } from './Hints'
@@ -49,11 +50,11 @@ export function FiringLine({ f, onNavigate }: { f: BehaviourFiring; onNavigate?:
   return (
     <>
       {f.flow !== null ? (
-        <a href={pageHash(`#/flows/${f.flow}/runs/${f.run}`)} onClick={onNavigate} title="Open the run on its flow's board">
-          run #{f.run}
+        <a href={pageHash(`#/flows/${f.flow}/runs/${f.run}`)} onClick={onNavigate} title={uiText('Open the run on its flow\'s board')}>
+          {uiText('run #')}{f.run}
         </a>
       ) : (
-        <>run #{f.run}</>
+        <>{uiText('run #')}{f.run}</>
       )}
       {label && ` · ${label}`}
     </>
@@ -168,13 +169,13 @@ function BehaviourForm({
           ))}
         </fieldset>
       )}
-      <small className="panel-note">When {trigger({ states: picked, fields: changed })}.</small>
+      <small className="panel-note">{uiText('When')}{' '}{trigger({ states: picked, fields: changed })}.</small>
       <div className="panel-row">
         <button className="panel-button" disabled={flow === '' || saving} onClick={save}>
-          {initial ? 'Save' : 'Add'}
+          {initial ? uiText('Save') : uiText('Add')}
         </button>
         <button className="panel-button" onClick={onCancel}>
-          Cancel
+          {uiText('Cancel')}
         </button>
       </div>
     </div>
@@ -237,11 +238,11 @@ export function StructBehaviours({
       title: 'Remove the behaviour?',
       message: (
         <>
-          When {trigger(b)}, {flowLabel(b)} no longer runs on the record. Its runs going on go on; what it fired and hasn’t
+          {uiText('When')}{' '}{trigger(b)}, {flowLabel(b)} no longer runs on the record. Its runs going on go on; what it fired and hasn’t
           started yet is dropped.
         </>
       ),
-      confirm: 'Remove',
+      confirm: uiText('Remove'),
     })
     if (yes) await act(() => deleteBehaviour(struct, b.id))
   }
@@ -291,10 +292,10 @@ export function StructBehaviours({
               <li key={b.id} className={b.enabled ? '' : 'off'}>
                 <div className="behaviour-head">
                   <span>
-                    When {trigger(b)}, run <strong>{flowLabel(b)}</strong>
+                    {uiText('When')}{' '}{trigger(b)}, run <strong>{flowLabel(b)}</strong>
                   </span>
                   {editable && (
-                    <button className="icon-button" aria-label="Remove the behaviour" title="Remove the behaviour" onClick={() => remove(b)}>
+                    <button className="icon-button" aria-label={uiText('Remove the behaviour')} title={uiText('Remove the behaviour')} onClick={() => remove(b)}>
                       <TrashIcon />
                     </button>
                   )}
@@ -318,7 +319,7 @@ export function StructBehaviours({
                     </label>
                     {!b.hidden && (
                       <button className="link-button" onClick={() => setEditing(b.id)}>
-                        Change
+                        {uiText('Change')}
                       </button>
                     )}
                   </div>
@@ -369,7 +370,7 @@ export function CopyBehaviours({ struct, structName }: { struct: number; structN
       <ul className="behaviour-list">
         {on.map((b) => (
           <li key={b.id}>
-            When {trigger(b)}, {flowLabel(b)} runs, changing nothing here.
+            {uiText('When')}{' '}{trigger(b)}, {flowLabel(b)} runs, changing nothing here.
           </li>
         ))}
       </ul>

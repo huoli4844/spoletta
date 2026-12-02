@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { uiText } from './i18n.ts'
 import { getMe, signOut, type Me, type Project, type ProjectLevel } from './api'
 import { currentProject, pageHash } from './address'
 import { GearIcon } from './icons'
@@ -91,9 +92,9 @@ export function Account() {
       <a
         className="toolbar-link"
         href={pageHash('#/settings')}
-        title="Your model keys and MCP connections, and for the project's owners, its access, teams and what runs use"
+        title={uiText('Your model keys and MCP connections, and for the project\'s owners, its access, teams and what runs use')}
       >
-        <GearIcon /> Settings
+        <GearIcon />{' '}{uiText('Settings')}
       </a>
       {me.user && (
         <>
@@ -101,7 +102,7 @@ export function Account() {
             {me.user.name || me.user.email}
           </span>
           <button className="toolbar-link" onClick={() => signOut()}>
-            Sign out
+            {uiText('Sign out')}
           </button>
         </>
       )}
