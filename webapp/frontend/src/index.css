@@ -12319,13 +12319,11 @@ button.panel-help:focus-visible {
 
 /* The Flows strip (TaskFlows.tsx): each column's state in a box over it,
    the flow moving its records on halfway to the next, as a process is
-   drawn, and arrows to the states it leaves them in; above the columns, so
-   the picker opening under a flow shows over their cards. A flow that
-   doesn't start, as several take its state or it takes another, warns as a
-   problem on the board does, its arrows dashed. */
+   drawn, and arrows to the states it leaves them in. A flow that doesn't
+   start, as several take its state or it takes another, warns as a problem
+   on the board does, its arrows dashed. */
 .task-flows {
   position: relative;
-  z-index: 2;
   flex-shrink: 0;
   margin-bottom: 4px;
 }
@@ -12481,10 +12479,15 @@ button.panel-help:focus-visible {
 }
 
 /* Picking the flow moving a column's records on, under its flow, its caret
-   pointing at it. */
+   pointing at it: a popover in the page's top layer, over the cards whatever
+   stacks them, placed on the screen where its flow is (TaskFlows.tsx), with
+   none of a popover's own look. */
 .task-flow-picker {
-  position: absolute;
-  z-index: 3;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  color: inherit;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -12521,12 +12524,15 @@ button.panel-help:focus-visible {
   font-size: 12px;
 }
 
+/* The choices, scrolling when the window leaves the picker too little
+   room for them. */
 .task-flow-options {
   display: flex;
   flex-direction: column;
+  min-height: 0;
   border: 1px solid #d0d7de;
   border-radius: 8px;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .task-flow-option {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { BoardFlow, TaskColumn, TaskFlowProblem } from './api'
 import { AlertIcon, FlowIcon } from './icons'
 import { ASIDE, BOX, byState, CHIP, layout, PILL, type Layout, type StripItem } from './boardflows'
@@ -290,7 +290,9 @@ const PICKER_WIDTH = 400
 // none starts; each flow taking it, with where it leaves them; one the
 // column names that doesn't take it; or none, its records resting. What it
 // starts with is the column's as it opened, so the board refreshing
-// meanwhile undoes no pick.
+// meanwhile undoes no pick. It opens in the page's top layer, over the
+// columns and their cards whatever stacks them, fixed where it lies on the
+// strip as the strip is on the screen.
 function FlowPicker({
   item,
   column,
@@ -326,6 +328,45 @@ function FlowPicker({
   useEffect(() => {
     close.current = onClose
   })
+
+  // Where it lies on the strip: under what it opened from, its caret
+  // pointing there, kept within the strip's width.
+  const left = Math.max(0, Math.min(x - PICKER_WIDTH / 2, l.width - PICKER_WIDTH))
+  const top = l.top + BOX + 10
+
+  // Puts it there on the screen, as each render finds the strip, the board
+  // refreshing moving it, and again as anything scrolls, the board sideways
+  // or the page, or the window resizes; as tall as the window leaves room
+  // for, its choices scrolling.
+  const place = useRef(() => {})
+  useLayoutEffect(() => {
+    const el = ref.current
+    const strip = el?.parentElement
+    if (!el || !strip) return
+    place.current = () => {
+      const at = strip.getBoundingClientRect()
+      el.style.left = `${at.left + left}px`
+      el.style.top = `${at.top + top}px`
+      el.style.maxHeight = `${Math.max(240, window.innerHeight - at.top - top - 8)}px`
+    }
+    place.current()
+  })
+  // Shown once it is placed, and hidden as it goes, as some browsers refuse
+  // to show a popover that already shows.
+  useLayoutEffect(() => {
+    const el = ref.current
+    const popover = el && typeof el.showPopover === 'function' ? el : null
+    if (popover && !popover.matches(':popover-open')) popover.showPopover()
+    const again = () => place.current()
+    document.addEventListener('scroll', again, true)
+    window.addEventListener('resize', again)
+    return () => {
+      document.removeEventListener('scroll', again, true)
+      window.removeEventListener('resize', again)
+      if (popover?.isConnected && popover.matches(':popover-open')) popover.hidePopover()
+    }
+  }, [])
+
   useEffect(() => {
     ref.current?.querySelector<HTMLInputElement>('input:checked')?.focus()
     const away = (e: MouseEvent) => {
@@ -372,7 +413,6 @@ function FlowPicker({
     item.out.kind === 'conflict'
       ? `${listOf(item.out.flows.map(nameOf))} ${item.out.flows.length === 2 ? 'both' : 'all'} ${item.out.any ? 'query any state' : `take ${state}`}, so while the board plays it starts none of them on ${column.name}’s records. Pick the one it starts.`
       : `The flow the board gives ${column.name}’s records to while it plays, a run per record.`
-  const left = Math.max(0, Math.min(x - PICKER_WIDTH / 2, l.width - PICKER_WIDTH))
   const title = `What moves ${column.name} on`
 
   const option = (value: string, name: string, sub: string, warn = false) => (
@@ -391,9 +431,8 @@ function FlowPicker({
       className="task-flow-picker"
       role="dialog"
       aria-label={title}
+      popover="manual"
       style={{
-        left,
-        top: l.top + BOX + 10,
         width: PICKER_WIDTH,
         ['--caret' as string]: `${x - left}px`,
       }}
