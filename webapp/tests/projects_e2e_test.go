@@ -48,10 +48,12 @@ type projectsMe struct {
 
 // The tables above the projects, which name none, or have it as part of
 // what they are. instance_limits holds the ceilings over every project's
-// limits, which the instance's admin sets (limits.go).
+// limits, which the instance's admin sets (limits.go); instance_features
+// the experimental features super admins turn on for the whole instance
+// (experimental.go).
 var aboveProjects = []string{"projects", "users", "user_identities", "user_groups", "sessions",
 	"project_groups", "project_members", "instance_events", "replicas", "replica_commands", "goose_db_version",
-	"instance_limits"}
+	"instance_limits", "instance_features"}
 
 // Makes a project named apart from those of other tests, which share the
 // database.
@@ -411,7 +413,7 @@ func TestProjectsKeepFlowsAndTaskBoardsApart(t *testing.T) {
 	}
 	// Requests about the person, the projects and the instance name none;
 	// the inbox is the person's, in every project.
-	for _, path := range []string{"/api/me", "/api/inbox", "/api/projects", "/api/instance/limits", "/api/instance/events"} {
+	for _, path := range []string{"/api/me", "/api/inbox", "/api/projects", "/api/instance/limits", "/api/instance/events", "/api/instance/features"} {
 		if status, body := send("GET", path, ""); status != http.StatusOK {
 			t.Errorf("GET %s naming no project = %d %s, want 200", path, status, body)
 		}

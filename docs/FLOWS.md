@@ -849,6 +849,17 @@ repositories:
     its column, as the column's dialog does. So a flow with no arrow out
     leaves its records where they were, stuck, and wants an output link
     into the next state.
+  - A board's **Factory** switch shows the same board as a factory floor
+    in place of its columns: each column a pad its records stack on as
+    crates, each flow a machine with tubes from the pad it takes records
+    from to the pads of the states it leaves them in, read as the Flows
+    button reads them, each run going glowing inside its flow's machine,
+    and stuck records lying in red by their pad. A pad or a machine lists
+    its records or its runs, and a crate opens its record as a card does.
+    So a machine with no tube out leaves its records in states no column
+    holds. The switch is an experimental feature: it shows only once a
+    super admin turns *Task boards as a factory* on in the settings'
+    Experimental tab, for everyone in every project.
   - A shared struct mirroring another system's records, a Jira ticket or a
     pull request, can keep that system up to date with **behaviours**, set
     in its object's panel on the struct's board: each runs a flow on a

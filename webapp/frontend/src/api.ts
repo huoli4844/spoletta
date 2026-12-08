@@ -2975,7 +2975,17 @@ export type User = {
 // and teams are those of the project the request named too, so a page
 // showing them asks again in its own. Someone signed in who may enter no
 // project is told whom to ask: the instance's admins, by name (admins).
-export type Me = { signIn: boolean; user: User | null; super: boolean; projects: Project[]; admins?: string[] }
+// The experimental features turned on in the instance are listed by id
+// (features), for everyone in every project; see experimental in
+// Account.tsx, which takes a server from before them as having none on.
+export type Me = {
+  signIn: boolean
+  user: User | null
+  super: boolean
+  projects: Project[]
+  admins?: string[]
+  features: string[]
+}
 
 export function getMe(): Promise<Me> {
   return request('/api/me')
@@ -3636,6 +3646,33 @@ export function getCeilings(): Promise<Limits> {
 
 export function saveCeilings(l: Limits): Promise<Limits> {
   return request('/api/instance/limits', { method: 'PUT', body: JSON.stringify(l) })
+}
+
+// A feature still being tried out, which the instance's admins turn on or
+// off for everyone in every project, in the settings' Experimental tab:
+// its id, as /api/me lists those turned on (Me.features), its name and
+// what it does; whether it is on, and who turned it on ('' while it is off
+// or when nobody signed in turned it on) and when (null while it is off).
+// It changes what pages offer, never what runs do.
+export type ExperimentalFeature = {
+  id: string
+  name: string
+  description: string
+  enabled: boolean
+  enabledBy: string
+  enabledAt: string | null
+}
+
+// The experimental features, in the order the instance lists them; the
+// instance's admins'.
+export function listExperimentalFeatures(): Promise<ExperimentalFeature[]> {
+  return request('/api/instance/features')
+}
+
+// Turns an experimental feature on or off for the whole instance, which
+// comes back as it now is.
+export function setExperimentalFeature(id: string, enabled: boolean): Promise<ExperimentalFeature> {
+  return request(`/api/instance/features/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ enabled }) })
 }
 
 // What was spent on models in a month: by each person (unpriced counts the

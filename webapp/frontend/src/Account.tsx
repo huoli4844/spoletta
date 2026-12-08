@@ -12,8 +12,9 @@ function loadMe(): Promise<Me> {
   return mePromise
 }
 
-// Asks again who is signed in, as after an admin changed themselves, or
-// the projects they may enter changed.
+// Asks again who is signed in, as after an admin changed themselves, the
+// projects they may enter changed, or an experimental feature was turned
+// on or off; every page using useMe() takes the answer.
 export function reloadMe(): Promise<Me> {
   mePromise = getMe()
   mePromise.then(
@@ -81,6 +82,12 @@ export const managesProjects = (me: Me | null) => !!me?.super
 // Whether whoever is signed in manages the instance's people: its admin;
 // nobody without sign-in, when there are no people.
 export const managesPeople = (me: Me | null) => !!me?.user && me.super
+
+// Whether an experimental feature is turned on in the instance, for
+// everyone in every project, as the instance's admins turn it on in the
+// settings' Experimental tab; off until who is signed in is known, and on
+// a server from before experimental features, which lists none.
+export const experimental = (me: Me | null, feature: string) => me?.features?.includes(feature) ?? false
 
 // The settings, who is signed in, and signing out.
 export function Account() {

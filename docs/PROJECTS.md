@@ -143,7 +143,8 @@ column came in with `DEFAULT 1` in migration `00050`, while the inserts came
 to name their project, and `00090` dropped it.) Above the projects, naming
 none or having it as part of what they are, are `projects`, `users`,
 `user_identities`, `user_groups`, `sessions`, `project_groups`,
-`project_members`, `instance_events`, `instance_limits`, `replicas`,
+`project_members`, `instance_events`, `instance_limits`,
+`instance_features`, `replicas`,
 `replica_commands` and `goose_db_version`, which the e2e test
 `TestProjectsEveryTableNamesItsProject` lists.
 
@@ -308,7 +309,8 @@ to are audited in its own log (`project.renamed`, `project.access`,
 `project.members`, `project.groups`); making, archiving, bringing back and
 deleting one, and making someone a super admin or one no more, in
 `instance_events` (`project.made`, `project.archived`, `project.restored`,
-`project.deleted`, `user.super`).
+`project.deleted`, `user.super`), as are experimental features turned on
+or off for the whole instance (`feature.enabled`, `feature.disabled`).
 
 Outside `/api/`, `/v1` takes the project from the API key, `/hooks/{token}`
 from the webhook's flow, and the proxies (`/llm`, `/mcp`, `/credentials`
@@ -521,8 +523,9 @@ providers.
   API keys, connectors, MCP servers and skills read-only, and no control
   that changes or starts anything.
 - **Browser storage** that is a project's is kept under `projectKey`: the
-  palette's recent picks, a task board's rail and Flows strip, who new flows
-  belong to, the audit log's search and the board clipboard.
+  palette's recent picks, a task board's rail, Flows strip and Factory
+  view, who new flows belong to, the audit log's search and the board
+  clipboard.
 - **The Inbox** lists what waits on the person in every project they may
   enter, each item naming its project, and opens it there.
 

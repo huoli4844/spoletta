@@ -162,6 +162,7 @@ func main() {
 	}
 	go reloadLimits(context.Background(), db)
 	registerLimitRoutes(mux, db)
+	registerExperimentalRoutes(mux, db)
 	go writeAudit(db)
 	registerAuditRoutes(mux, db)
 	registerSpendingRoutes(mux, db)

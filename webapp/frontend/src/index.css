@@ -7438,6 +7438,36 @@ select.flow-owner:disabled {
   min-width: 0;
 }
 
+/* An experimental feature, in the settings' Experimental tab: its name,
+   what it does and whether it is on, with who turned it on and when, down
+   the row, and the switch turning it on or off for everyone at its end;
+   see Experimental.tsx. */
+.experimental-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 8px 12px 16px;
+}
+
+.experimental-what {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.experimental-state {
+  color: #656d76;
+  font-size: 12px;
+}
+
+.experimental-state.on {
+  color: #1a7f37;
+}
+
 /* A model provider's row: what it is and where its key comes from, each on
    a line of its own, cut short rather than wrapped, then how many models. */
 .provider-item .key-provider {
@@ -13723,4 +13753,438 @@ select.flow-owner:not([multiple]):not([size]):disabled {
 .access-other .panel-note {
   font-size: 13px;
   font-weight: 400;
+}
+
+/* A task board's Factory view (TaskFactory.tsx): the board drawn as a
+   factory floor on sand, filling the board's width and the window's height
+   under its header, scrolling only when the floor would draw too small to
+   read. Factory, in the header, pressed while it shows, as Flows is. */
+.toolbar .task-board-factory[aria-pressed='true'] {
+  font-weight: 600;
+  color: #0550ae;
+  background: #ddf4ff;
+  border-color: #54aeff;
+}
+
+.task-factory {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 360px;
+  overflow: auto;
+  background: #d89a5e;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(59, 42, 30, 0.18);
+}
+
+/* Sized to the room it is given as it is measured; until then, at least
+   as large, the drawing covering it. */
+.task-factory-floor {
+  display: block;
+  min-width: 100%;
+  min-height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* What opens something: crates and orbs open their record, labels their
+   popover. Each brightens under the pointer and, with the keyboard's
+   focus, shows a blue ring: a crate's or orb's outline turns blue and
+   glows, a label gets a ring round its pill. */
+.task-factory-crate,
+.task-factory-orb,
+.task-factory-label {
+  cursor: pointer;
+  outline: none;
+}
+
+.task-factory-crate:hover,
+.task-factory-orb:hover {
+  filter: brightness(1.1);
+}
+
+.task-factory-crate:focus-visible,
+.task-factory-orb:focus-visible {
+  filter: drop-shadow(0 0 3px #58a6ff) drop-shadow(0 0 1px #0969da);
+}
+
+.task-factory-crate:focus-visible polygon,
+.task-factory-orb:focus-visible circle[stroke] {
+  stroke: #0969da;
+  stroke-width: 2.4px;
+}
+
+.task-factory-pill {
+  fill: #2a1c13;
+  fill-opacity: 0.93;
+  stroke: #7a573b;
+  stroke-width: 1.6px;
+  transition: stroke 0.12s;
+}
+
+.task-factory-label:hover .task-factory-pill,
+.task-factory-label[aria-expanded='true'] .task-factory-pill {
+  stroke: #d9a86c;
+}
+
+.task-factory-ring {
+  fill: none;
+  stroke: #58a6ff;
+  stroke-width: 3px;
+  opacity: 0;
+}
+
+.task-factory-label:focus-visible .task-factory-ring {
+  opacity: 1;
+}
+
+/* What moves: steam rising from chimneys, beacons and robots' lights
+   blinking, runs' orbs glowing (those at work pulsing, those waiting for a
+   person breathing slowly), robots bobbing as they work with an arm
+   swinging, the "!" over a person waited for, the alien plants'
+   glimmer. Records flowing through tubes move by SMIL, which the view
+   leaves out for reduced motion; here everything else stops then. */
+.task-factory-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: task-factory-rise 4s ease-out infinite;
+}
+
+@keyframes task-factory-rise {
+  0% {
+    transform: translate(0, 0) scale(0.55);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(16px, -96px) scale(2.1);
+    opacity: 0;
+  }
+}
+
+.task-factory-blink {
+  animation: task-factory-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes task-factory-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.task-factory-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: task-factory-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes task-factory-pulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+.task-factory-breathe {
+  animation: task-factory-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes task-factory-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.task-factory-bob {
+  animation: task-factory-bob 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes task-factory-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+.task-factory-arm {
+  animation: task-factory-arm 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes task-factory-arm {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+.task-factory-alert {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: task-factory-alert 1s ease-in-out infinite alternate;
+}
+
+@keyframes task-factory-alert {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.14);
+  }
+}
+
+.task-factory-glimmer {
+  animation: task-factory-breathe 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-factory * {
+    animation: none !important;
+  }
+}
+
+/* A label's popover: a pad's records or a machine's runs, under the label
+   (over it when the window leaves more room there), its caret pointing at
+   it, in the page's top layer, looking as the board's other popovers do;
+   its list scrolls when the window leaves it too little room. */
+.task-factory-pop {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  font-size: 13px;
+  color: #1f2328;
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(140, 149, 159, 0.3);
+}
+
+.task-factory-pop:focus {
+  outline: none;
+}
+
+.task-factory-pop::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--caret, 50%) - 6px);
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 1px solid #d0d7de;
+  transform: rotate(45deg);
+}
+
+.task-factory-pop[data-side='below']::before {
+  top: -6px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.task-factory-pop[data-side='above']::before {
+  bottom: -6px;
+  border-left: none;
+  border-top: none;
+}
+
+.task-factory-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task-factory-pop-head h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-factory-pop-sub,
+.task-factory-pop-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #656d76;
+}
+
+.task-factory-pop-sub {
+  margin-top: -6px;
+}
+
+.task-factory-pop-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+}
+
+.task-factory-pop-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  padding-right: 8px;
+}
+
+.task-factory-pop-row + .task-factory-pop-row {
+  border-top: 1px solid #d8dee4;
+}
+
+/* A record: its status's dot, key and title on the first line, how it
+   stands under them. */
+.task-factory-pop-record {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 8px auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 8px 4px 8px 10px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.task-factory-pop-record:hover,
+.task-factory-pop-record:focus-visible {
+  background: #f3f4f6;
+  outline: none;
+}
+
+.task-factory-pop-dot {
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1.5px solid #8c959f;
+}
+
+.task-factory-pop-dot.running {
+  background: var(--status-running);
+  border-color: var(--status-running);
+}
+
+.task-factory-pop-dot.waiting {
+  background: var(--status-waiting);
+  border-color: var(--status-waiting);
+}
+
+.task-factory-pop-dot.stuck {
+  background: var(--status-failed);
+  border-color: var(--status-failed);
+}
+
+/* Records to be tried again are in no status's colour, as on the board's
+   cards. */
+.task-factory-pop-dot.retrying {
+  background: #8c959f;
+}
+
+.task-factory-pop-key {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.task-factory-pop-status {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  font-size: 12px;
+  color: #656d76;
+}
+
+.task-factory-pop-status.running {
+  color: var(--status-running-text);
+}
+
+.task-factory-pop-status.waiting {
+  color: var(--status-waiting-text);
+}
+
+.task-factory-pop-status.stuck {
+  color: var(--status-failed-text);
+}
+
+.task-factory-pop-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #424a53;
+}
+
+/* A run's steps going, when it started and the link to it, under its
+   record. */
+.task-factory-pop-run {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: -4px 0 8px 26px;
+  font-size: 12px;
+  color: #656d76;
+}
+
+.task-factory-pop-run a,
+.task-factory-pop-flow {
+  color: #0969da;
+  text-decoration: none;
+}
+
+.task-factory-pop-run a:hover,
+.task-factory-pop-flow:hover {
+  text-decoration: underline;
+}
+
+.task-factory-pop-retry {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: #1f2328;
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.task-factory-pop-retry:hover {
+  background: #f6f8fa;
+}
+
+.task-factory-pop-retry.all {
+  align-self: flex-start;
 }

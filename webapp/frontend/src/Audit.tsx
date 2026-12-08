@@ -44,7 +44,7 @@ const LOGS = {
     label: 'Instance events',
     read: getInstanceEvents,
     lead: 'What happened above the projects, searched as the audit log is.',
-    more: "Projects made, archived, brought back and deleted, the ceilings set over every project's limits, people made admins of Spoletta or no longer, and model and credential calls refused for a token no step was handed. What happens inside a project is in its own audit log. It asks for the latest events every 10 seconds.",
+    more: "Projects made, archived, brought back and deleted, the ceilings set over every project's limits, experimental features turned on or off, people made admins of Spoletta or no longer, and model and credential calls refused for a token no step was handed. What happens inside a project is in its own audit log. It asks for the latest events every 10 seconds.",
     empty: 'Nothing recorded yet. Making a project, or setting a ceiling, shows here.',
     placeholder: 'Search the events, e.g. kind:project.made',
   },

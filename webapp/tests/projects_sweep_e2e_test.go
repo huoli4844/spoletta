@@ -54,12 +54,13 @@ import (
 // project's own ids, the routes deleting what they name, which then name
 // nothing of the second project's.
 var sweepSkipped = map[string]string{
-	"GET /api/auth/login":      "signing in, which names no project; it would sign the sweep's own client in as someone else",
-	"GET /api/auth/callback":   "the identity provider's return from signing in, which names no project",
-	"GET /api/auth/signed-out": "a page saying one signed out, which names no project",
-	"POST /api/auth/logout":    "signing out, which names no project; it would end the sweep's own session",
-	"POST /hooks/{token}":      "a webhook's token is its own address, a secret whoever holds it sends to; it names no project in a header, and its signature is checked against its own secret (webhooks_e2e_test.go)",
-	"PUT /api/instance/limits": "the ceilings over every project alike, a super admin's; setting them in the sweep would change every other test's runs (limits_e2e_test.go)",
+	"GET /api/auth/login":             "signing in, which names no project; it would sign the sweep's own client in as someone else",
+	"GET /api/auth/callback":          "the identity provider's return from signing in, which names no project",
+	"GET /api/auth/signed-out":        "a page saying one signed out, which names no project",
+	"POST /api/auth/logout":           "signing out, which names no project; it would end the sweep's own session",
+	"POST /hooks/{token}":             "a webhook's token is its own address, a secret whoever holds it sends to; it names no project in a header, and its signature is checked against its own secret (webhooks_e2e_test.go)",
+	"PUT /api/instance/limits":        "the ceilings over every project alike, a super admin's; setting them in the sweep would change every other test's runs (limits_e2e_test.go)",
+	"PUT /api/instance/features/{id}": "turns an experimental feature on or off for the whole instance, a super admin's, naming nothing of a project's; turning one on in the sweep would change what /api/me says in every later test on its database (experimental_e2e_test.go)",
 }
 
 // Routes that are the instance's rather than a project's, which a super

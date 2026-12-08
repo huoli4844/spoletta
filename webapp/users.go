@@ -647,10 +647,18 @@ func registerAuthRoutes(mux *http.ServeMux, db *sql.DB, a *auth) {
 	// they own the project the request names (see projects.go). Someone who
 	// may enter none, or not the one the request names, is told whom to
 	// ask: the instance's admins, by name (admins). Without sign-in everyone
-	// may do anything, in any project.
+	// may do anything, in any project. Every page reads it, so it also says
+	// which experimental features are on in the instance (features, see
+	// experimental.go).
 	mux.HandleFunc("GET /api/me", func(w http.ResponseWriter, r *http.Request) {
 		u := requestUser(r)
 		me := map[string]any{"signIn": a != nil, "user": nil, "super": u == nil || u.Super}
+		features, err := enabledFeatures(r.Context(), db)
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		me["features"] = features
 		project, named := requestProjectIf(r)
 		if u != nil {
 			p, err := getPerson(r.Context(), db, u.ID, project)

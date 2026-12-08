@@ -51,9 +51,11 @@ import { usePaletteSource } from './CommandPalette'
 import { HomeFrame } from './FlowList'
 import ErrorBanner from './ErrorBanner'
 import { FlowStrip, type FlowChoice } from './TaskFlows'
+import { TaskFactory } from './TaskFactory'
+import { factoryScene, type Describe } from './factory'
 import { byState, conflicts, strip } from './boardflows'
 import { HomeCrumb } from './Projects'
-import { onlySees, useMe } from './Account'
+import { experimental, onlySees, useMe } from './Account'
 import { currentProject, pageHash, projectKey } from './address'
 
 // How often the board's records are asked for again, as flows and people
@@ -69,6 +71,10 @@ const RAIL_KEY = 'spoletta.taskboard.rail'
 // Where whether task boards show their Flows strip is remembered, for every
 // board of a project in this browser.
 const FLOWS_KEY = 'spoletta.taskboard.flows'
+
+// Where whether task boards show as a factory floor in place of their
+// columns is remembered, for every board of a project in this browser.
+const FACTORY_KEY = 'spoletta.taskboard.factory'
 
 // What went wrong, in the server's words.
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err))
@@ -127,10 +133,25 @@ const linkOf = (v: string | null): string | null => (v !== null && /^https?:\/\/
 // columns, how many records of the whole board run, wait, are to be tried
 // again or are stuck. Someone who only sees the project sees all of it,
 // and changes, plays and starts nothing.
+//
+// Factory, an experimental feature offered once the instance's admins turn
+// it on in the settings' Experimental tab (experimental in Account.tsx),
+// shows the same board as a factory floor in place of its columns
+// (TaskFactory.tsx, laid out by factory.ts): each column a pad its records
+// stack on as crates, each flow a machine the runs going on its records
+// glow inside, tubes between them as the Flows strip reads them, and stuck
+// records lying in red by their pad. A crate opens its record as its card
+// does; whether the board shows so is remembered as the Flows strip is,
+// and kept while the feature is off, when the board shows its columns, so
+// the floor comes back as the person left it once the feature is on again.
 export default function TaskBoardPage({ id }: { id: number }) {
-  const changes = !onlySees(useMe())
+  const me = useMe()
+  const changes = !onlySees(me)
+  // Whether the instance offers the Factory view at all.
+  const factoryOffered = experimental(me, 'factory')
   const railKey = projectKey(RAIL_KEY, currentProject())
   const flowsKey = projectKey(FLOWS_KEY, currentProject())
+  const factoryKey = projectKey(FACTORY_KEY, currentProject())
   const [board, setBoard] = useState<TaskBoard | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -183,6 +204,27 @@ export default function TaskBoardPage({ id }: { id: number }) {
       // Only remembered while it can be.
     }
   }
+  // Whether the person would have the board show as a factory floor in
+  // place of its columns, as remembered; it shows so only while the
+  // instance offers the Factory view (factoryOn).
+  const [factoryShown, setFactoryShown] = useState(() => {
+    try {
+      return localStorage.getItem(factoryKey) === 'shown'
+    } catch {
+      return false
+    }
+  })
+  const toggleFactory = () => {
+    const shown = !factoryShown
+    setFactoryShown(shown)
+    try {
+      if (shown) localStorage.setItem(factoryKey, 'shown')
+      else localStorage.removeItem(factoryKey)
+    } catch {
+      // Only remembered while it can be.
+    }
+  }
+  const factoryOn = factoryOffered && factoryShown
   // Only the answer to the latest ask shows, so a slow one doesn't undo a save.
   const asked = useRef(0)
 
@@ -248,14 +290,29 @@ export default function TaskBoardPage({ id }: { id: number }) {
     [board],
   )
   const conflicting = conflicts(items)
+  // The board as a factory floor, while it shows as one and has columns,
+  // from what the Flows strip reads of each column, each record's crate
+  // named as its card heads it; the board's id picks the scenery, so its
+  // floor looks the same from one visit to the next.
+  const scene = useMemo(() => {
+    if (!board || !factoryOn || board.columns.length === 0) return null
+    const describe: Describe = (at, record) => {
+      const c = board.columns[at]
+      if (!c?.cards) return { key: '', title: '' }
+      const { id, heading } = headOf(record, c.cards, cardOf(board, c, c.cards))
+      return { key: id, title: heading ?? '' }
+    }
+    return factoryScene(board.columns, items, describe, board.id)
+  }, [board, items, factoryOn])
   // Where the columns are laid out, which the strip draws over: each one's
-  // centre and their width, measured as they show and whenever they move.
+  // centre and their width, measured as they show and whenever they move,
+  // and again as they come back from the factory floor.
   const row = useRef<HTMLDivElement>(null)
   const [laidOut, setLaidOut] = useState<{ centers: number[]; width: number }>({ centers: [], width: 0 })
   const columnCount = board?.columns.length ?? 0
   useLayoutEffect(() => {
     const el = row.current
-    if (!el || !flowsShown) return
+    if (!el || !flowsShown || factoryOn) return
     const measure = () => {
       const centers = (Array.from(el.children) as HTMLElement[]).map((c) => Math.round(c.offsetLeft + c.offsetWidth / 2))
       const width = el.scrollWidth
@@ -265,7 +322,7 @@ export default function TaskBoardPage({ id }: { id: number }) {
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [flowsShown, columnCount, railHidden])
+  }, [flowsShown, factoryOn, columnCount, railHidden])
   // Saves the flow the strip's picker picked for the column, by its place,
   // as its dialog saves it: a column resting names no flow and tries none of
   // its records again, and one resting no more works on as many records as
@@ -337,16 +394,37 @@ export default function TaskBoardPage({ id }: { id: number }) {
     items: board
       ? [
           ...(changes ? changeItems(board) : []),
-          {
-            id: 'taskboard:flows',
-            title: flowsShown ? 'Hide the flows moving records on' : 'Show the flows moving records on',
-            group: 'Task board',
-            hint: flowsShown
-              ? `Over ${board.name}’s columns`
-              : `Which flow moves each column’s records on, and to which state, over ${board.name}’s columns`,
-            words: 'task board flows states transitions arrows moves lifecycle pick',
-            run: toggleFlows,
-          },
+          // The factory floor shows the flows as machines, so the strip
+          // isn't offered over it.
+          ...(factoryOn
+            ? []
+            : [
+                {
+                  id: 'taskboard:flows',
+                  title: flowsShown ? 'Hide the flows moving records on' : 'Show the flows moving records on',
+                  group: 'Task board',
+                  hint: flowsShown
+                    ? `Over ${board.name}’s columns`
+                    : `Which flow moves each column’s records on, and to which state, over ${board.name}’s columns`,
+                  words: 'task board flows states transitions arrows moves lifecycle pick',
+                  run: toggleFlows,
+                },
+              ]),
+          // The Factory view is offered only while the instance has it on.
+          ...(factoryOffered
+            ? [
+                {
+                  id: 'taskboard:factory',
+                  title: factoryOn ? 'Show the board’s columns' : 'Show the board as a factory',
+                  group: 'Task board',
+                  hint: factoryOn
+                    ? `${board.name}’s records as cards in columns`
+                    : `${board.name} as a factory floor: its columns pads of crates, its flows machines with the runs going inside`,
+                  words: 'task board factory floor machines pads crates isometric columns cards view',
+                  run: toggleFactory,
+                },
+              ]
+            : []),
           {
             id: 'taskboard:rail',
             title: railHidden ? 'Show the side menu' : 'Hide the side menu',
@@ -414,16 +492,33 @@ export default function TaskBoardPage({ id }: { id: number }) {
         <button
           className="task-board-flows"
           onClick={toggleFlows}
-          disabled={!board}
+          disabled={!board || factoryOn}
           aria-pressed={flowsShown}
           title={
-            (flowsShown ? 'Hide the flows moving each state’s records on' : 'Show which flow moves each column’s records on, and to which state') +
-            (conflicting > 0 ? `; several flows take the state of ${conflicting === 1 ? 'a column' : `${conflicting} columns`}, starting none` : '')
+            factoryOn
+              ? 'The factory shows the flows as machines, each column’s records going into the one moving them on'
+              : (flowsShown ? 'Hide the flows moving each state’s records on' : 'Show which flow moves each column’s records on, and to which state') +
+                (conflicting > 0 ? `; several flows take the state of ${conflicting === 1 ? 'a column' : `${conflicting} columns`}, starting none` : '')
           }
         >
           <TransitionIcon /> Flows
           {conflicting > 0 && <span className="task-board-flows-count">{conflicting}</span>}
         </button>
+        {factoryOffered && (
+          <button
+            className="task-board-factory"
+            onClick={toggleFactory}
+            disabled={!board}
+            aria-pressed={factoryOn}
+            title={
+              factoryOn
+                ? 'Show the board’s columns of cards again'
+                : 'Show the board as a factory floor: each column a pad its records stack on, each flow a machine with the runs going glowing inside'
+            }
+          >
+            Factory
+          </button>
+        )}
         <button onClick={load} title="Fetch the latest records">
           Refresh
         </button>
@@ -461,37 +556,41 @@ export default function TaskBoardPage({ id }: { id: number }) {
         ) : (
           <>
             <BoardWork columns={board.columns} />
-            <main className="task-board">
-              {flowsShown && laidOut.centers.length === board.columns.length && (
-                <FlowStrip
-                  items={items}
-                  columns={board.columns}
-                  flows={board.flows ?? {}}
-                  centers={laidOut.centers}
-                  width={laidOut.width}
-                  runner={board.playing && board.playedBy ? board.playedBy : ''}
-                  onPick={changes ? pickFlow : undefined}
-                />
-              )}
-              <div className="task-columns" ref={row}>
-                {board.columns.map((c, i) => (
-                  <Column
-                    key={i}
-                    column={c}
-                    card={c.cards ? cardOf(board, c, c.cards) : null}
-                    playing={board.playing}
-                    onEdit={changes ? () => setEditing(i) : undefined}
-                    onOpen={(record, tab) => setOpened({ column: i, record, tab })}
-                    onRun={
-                      changes
-                        ? (record) => c.struct !== null && setRunning({ struct: c.struct, name: c.structName, record, retries: c.retry !== null })
-                        : undefined
-                    }
-                    onRetry={changes ? retry : undefined}
+            {scene ? (
+              <TaskFactory scene={scene} onOpen={(column, record) => setOpened({ column, record })} onRetry={changes ? retry : undefined} />
+            ) : (
+              <main className="task-board">
+                {flowsShown && laidOut.centers.length === board.columns.length && (
+                  <FlowStrip
+                    items={items}
+                    columns={board.columns}
+                    flows={board.flows ?? {}}
+                    centers={laidOut.centers}
+                    width={laidOut.width}
+                    runner={board.playing && board.playedBy ? board.playedBy : ''}
+                    onPick={changes ? pickFlow : undefined}
                   />
-                ))}
-              </div>
-            </main>
+                )}
+                <div className="task-columns" ref={row}>
+                  {board.columns.map((c, i) => (
+                    <Column
+                      key={i}
+                      column={c}
+                      card={c.cards ? cardOf(board, c, c.cards) : null}
+                      playing={board.playing}
+                      onEdit={changes ? () => setEditing(i) : undefined}
+                      onOpen={(record, tab) => setOpened({ column: i, record, tab })}
+                      onRun={
+                        changes
+                          ? (record) => c.struct !== null && setRunning({ struct: c.struct, name: c.structName, record, retries: c.retry !== null })
+                          : undefined
+                      }
+                      onRetry={changes ? retry : undefined}
+                    />
+                  ))}
+                </div>
+              </main>
+            )}
           </>
         )}
       </HomeFrame>
@@ -608,6 +707,19 @@ function shownOf(v: Json | undefined, markdown: boolean): string | null {
 function keyOf(record: SharedRecord, cards: TaskCards): string {
   const content = record.content as Json
   return (isFields(content) && textOf(content[cards.key])) || `Record ${record.id}`
+}
+
+// What heads a record's card, as card picks it: the field picked as its ID,
+// else its key; the first other field picked, as its title, if it has a
+// value; and the rest under it, each as the card shows it. The factory's
+// crates are named the same way.
+function headOf(record: SharedRecord, cards: TaskCards, card: TaskCard) {
+  const content = isFields(record.content as Json) ? (record.content as { [key: string]: Json }) : {}
+  const idField = card.key || cards.key
+  const [title, ...rest] = card.fields
+    .filter((f) => f !== idField)
+    .map((f) => [f, shownOf(content[f], cards.markdown?.includes(f) ?? false)] as const)
+  return { content, id: textOf(content[idField]) ?? keyOf(record, cards), heading: title?.[1] ?? null, rest }
 }
 
 // The facets a query is read against to find the state it names.
@@ -1035,15 +1147,8 @@ function Card({
   onRun?: () => void
   onRetry?: () => void
 }) {
-  const content = isFields(record.content as Json) ? (record.content as { [key: string]: Json }) : {}
-  const key = keyOf(record, cards)
-  const idField = card.key || cards.key
-  const id = textOf(content[idField]) ?? key
+  const { content, id, heading, rest } = headOf(record, cards, card)
   const href = card.url ? linkOf(textOf(content[card.url])) : null
-  const [title, ...rest] = card.fields
-    .filter((f) => f !== idField)
-    .map((f) => [f, shownOf(content[f], cards.markdown?.includes(f) ?? false)] as const)
-  const heading = title?.[1] ?? null
   const run = card.run && record.run !== null
   const look = work ? ` ${work.status}` : ''
   return (

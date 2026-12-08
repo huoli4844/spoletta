@@ -23,6 +23,7 @@ import { EgressSection } from './Egress'
 import { CredentialsSection } from './Credentials'
 import { CeilingsSection, SpendingSection } from './Spending'
 import { GitAccessSection } from './GitAccess'
+import { ExperimentalSection } from './Experimental'
 import { AuditLogSection } from './Audit'
 import { SettingsHead } from './SettingsHead'
 import ErrorBanner from './ErrorBanner'
@@ -45,6 +46,7 @@ export type SettingsTab =
   | 'teams'
   | 'audit'
   | 'ceilings'
+  | 'experimental'
   | 'events'
 
 // The parts taking the rest of the window's width beside the tabs, holding a
@@ -65,9 +67,10 @@ const GROUPS: { id: SettingsGroup; label: string }[] = [
 
 // The tabs whoever is signed in sees: their own settings, the project's
 // owners' over the project, and the instance's admin's over its people,
-// the ceilings over every project's limits and what happened above the
-// projects. Without sign-in, there are the project's and the instance's.
-// Someone who only sees the project sees what the server lets them read,
+// the ceilings over every project's limits, the experimental features
+// turned on for everyone and what happened above the projects. Without
+// sign-in, there are the project's and the instance's. Someone who only
+// sees the project sees what the server lets them read,
 // changing nothing: their API keys, the connectors, MCP servers, skills
 // and commands, the spending and the teams; what only its owners may read
 // isn't shown. The command palette offers the same, leaving out the
@@ -89,6 +92,7 @@ export function tabsFor(me: Me): { id: SettingsTab; label: string; group: Settin
   if (configures(me)) tabs.push({ id: 'audit', label: 'Audit log', group: 'oversight' })
   if (managesPeople(me)) tabs.push({ id: 'people', label: 'People', group: 'instance' })
   if (managesProjects(me)) tabs.push({ id: 'ceilings', label: 'Ceilings', group: 'instance' })
+  if (managesProjects(me)) tabs.push({ id: 'experimental', label: 'Experimental', group: 'instance' })
   if (managesProjects(me)) tabs.push({ id: 'events', label: 'Instance events', group: 'instance' })
   return tabs
 }
@@ -104,8 +108,8 @@ function landingTab(tabs: { id: SettingsTab; group: SettingsGroup }[]): Settings
 // providers, MCP servers, credentials, git token, limits, who enters it and
 // the roles they hold) and team managers make its teams; and, in the
 // Instance group, where the instance's admins keep its people, the
-// ceilings over every project's limits and what happened above the
-// projects.
+// ceilings over every project's limits, the experimental features they
+// turn on for everyone and what happened above the projects.
 export default function Settings({ tab }: { tab: SettingsTab | null }) {
   const me = useMe()
   const [error, setError] = useState<string | null>(null)
@@ -196,6 +200,7 @@ export default function Settings({ tab }: { tab: SettingsTab | null }) {
             {shown === 'people' && <PeopleSection onError={report} />}
             {shown === 'audit' && <AuditLogSection />}
             {shown === 'ceilings' && <CeilingsSection onError={report} />}
+            {shown === 'experimental' && <ExperimentalSection onError={report} />}
             {shown === 'events' && <AuditLogSection key="events" instance />}
           </main>
         </div>
