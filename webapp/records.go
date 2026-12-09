@@ -77,7 +77,7 @@ func checkRecordEdit(ctx context.Context, db rowQuerier, store int64, e recordEd
 	}
 	if msg, asJSON := typedProblems(fs, fields); msg != "" {
 		if asJSON {
-			msg += "; tick JSON beside it to write one"
+			msg += "; pick JSON under its name to write one"
 		}
 		return e, msg, nil
 	}

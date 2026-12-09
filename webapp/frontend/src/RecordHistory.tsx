@@ -1,18 +1,21 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getRecordChanges, type FieldChange, type RecordChange, type RecordChanges } from './api'
 import { byHandPhrase, FiringLine } from './Behaviours'
-import { AgentIcon, ConnectorIcon, FlowIcon, HumanIcon, LockIcon, PencilIcon, ScriptIcon } from './icons'
+import { fieldDiff, type FieldLine, type FieldRow } from './compare'
+import { AgentIcon, ConnectorIcon, FlowIcon, HumanIcon, LockIcon, PencilIcon, ScriptIcon, TableIcon } from './icons'
 import { formatTime } from './Runs'
 import { pageHash } from './address'
 
-// A shared record's history in its dialog, newest first: each change the
-// state it moved to and from, what made it (a process of a run, linked to
-// the run, inside a procedure's run if one made it, decided by whom, or a
-// person by hand), when, each field it changed, before and after, and the
-// behaviours of its struct it fired, as they ran or why they didn't, with
-// the whole record as it stood then a click away. Over it, the record's
-// state now and how many changes it had since it began; only the list
-// scrolls. See record_changes.go.
+// A shared record's history in its dialog, newest first along a line, each
+// change's dot on it showing what made it: the state it moved from and to,
+// what made it (a process of a run, linked to the run, inside a
+// procedure's run if one made it, decided by whom, or a person by hand),
+// when, each field it changed as the lines taken out and put in, words
+// marked where a line changed (fieldDiff in compare.ts), and the behaviours
+// of its struct it fired, as they ran or why they didn't, with the whole
+// record as it stood then a click away. Over it, the record's state now and
+// how many changes it had since it began, and whether to show only those
+// changing fields; only the list scrolls. See record_changes.go.
 
 const isFields = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v)
 
@@ -34,7 +37,7 @@ function originIcon(c: RecordChange) {
   return <FlowIcon />
 }
 
-// What made a change, as one line: its flow and process, the run, the
+// What made a change, as one line: its process and flow, the run, the
 // procedure's run inside it and who decided it; or by hand, by whom.
 function Origin({ c, onNavigate }: { c: RecordChange; onNavigate: () => void }) {
   const run = (id: number, flow: number | null) =>
@@ -52,11 +55,13 @@ function Origin({ c, onNavigate }: { c: RecordChange; onNavigate: () => void }) 
   } else if (c.hidden) {
     what = <>Run #{c.run}, of a flow you don’t see</>
   } else {
-    const lead = [c.flowName, c.process].filter((s) => s !== '').join(': ')
     what = (
       <>
         {c.kind === 'found' && 'As it stood then, last moved by '}
-        {lead && <>{lead} · </>}
+        {c.process !== '' && <strong>{c.process}</strong>}
+        {c.process !== '' && c.flowName !== '' && ' · '}
+        {c.flowName}
+        {(c.process !== '' || c.flowName !== '') && ' · '}
         {run(c.run, c.flow)}
         {c.inner !== null && (
           <>
@@ -68,12 +73,7 @@ function Origin({ c, onNavigate }: { c: RecordChange; onNavigate: () => void }) 
       </>
     )
   }
-  return (
-    <div className="record-history-origin">
-      {originIcon(c)}
-      <span>{what}</span>
-    </div>
-  )
+  return <div className="record-history-origin">{what}</div>
 }
 
 // A value cut to three lines, with a button showing all of it when it is
@@ -108,41 +108,71 @@ function textOf(v: unknown): string {
   return line.length <= 60 ? line : JSON.stringify(v, null, 2)
 }
 
-// A value in a change: none when the record didn't have the field, empty
-// when its text is.
-function Value({ v, side }: { v: unknown; side: 'before' | 'after' }) {
-  const said = <span className="visually-hidden">{side === 'before' ? 'changed from ' : 'to '}</span>
-  if (v === undefined || v === '')
-    return (
-      <span className="record-history-none">
-        {said}
-        {v === undefined ? 'none' : 'empty'}
-      </span>
-    )
+// A line of a field's change, its mark in the gutter and the words that
+// changed marked in it; screen readers hear whether it was taken out or put in.
+function Line({ line }: { line: FieldLine }) {
+  const side = line.mark === '-' ? ' taken' : line.mark === '+' ? ' put' : ''
   return (
-    <Clamped className={`record-history-value ${side}`}>
-      {said}
-      {textOf(v)}
-    </Clamped>
+    <div className={`record-diff-line${side}`}>
+      <span className="record-diff-mark" aria-hidden="true">
+        {line.mark === '-' ? '−' : line.mark === '+' ? '+' : ''}
+      </span>
+      <span className="record-diff-text">
+        {line.mark !== ' ' && <span className="visually-hidden">{line.mark === '-' ? 'was: ' : 'now: '}</span>}
+        {line.blank ? (
+          <span className="record-diff-blank">{line.blank}</span>
+        ) : (
+          line.pieces.map((p, i) => (p.changed ? <mark key={i}>{p.text}</mark> : p.text))
+        )}
+      </span>
+    </div>
   )
 }
 
-// The fields a change changed, each before and after; a record's first
-// change, its fields as they came.
+// A field's lines, each fold opening in place.
+function Lines({ rows }: { rows: FieldRow[] }) {
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set())
+  return (
+    <>
+      {rows.flatMap((r, i) => {
+        if (!('fold' in r)) return [<Line key={i} line={r} />]
+        if (open.has(i)) return r.fold.map((l, j) => <Line key={`${i}.${j}`} line={l} />)
+        const n = r.fold.length
+        const alike = r.fold.every((l) => l.mark === ' ')
+        return [
+          <button key={i} type="button" className="record-diff-fold" onClick={() => setOpen((o) => new Set(o).add(i))}>
+            {alike ? `⋯ ${n} unchanged lines` : `Show ${n} more lines`}
+          </button>,
+        ]
+      })}
+    </>
+  )
+}
+
+// A field a change changed: its name, what the change did to it, and its lines.
+function FieldChanged({ f }: { f: FieldChange }) {
+  const d = useMemo(() => fieldDiff(f.before, f.after), [f])
+  const name = f.name || 'value'
+  return (
+    <section className={`record-diff-field${d.prose ? ' prose' : ''}`} aria-label={`${name}, ${d.what}`}>
+      <header className="record-diff-head">
+        <span className="record-diff-name">{name}</span>
+        <span className={`record-diff-what ${d.tone}`}>{d.what}</span>
+      </header>
+      <Lines rows={d.rows} />
+    </section>
+  )
+}
+
+// The fields a change changed, each its lines before and after; a record's
+// first change, its fields as they came.
 function Changed({ c }: { c: RecordChange }) {
   if (c.changed.length === 0) return null
-  if (c.from === null) return <Values fields={c.changed.map((f) => [f.name || 'value', f.after] as const)} />
+  if (c.from === null) return <Values fields={c.changed.map((f) => [f.name || 'value', f.after] as const)} boxed />
   return (
-    <div className="record-history-fields">
-      {c.changed.map((f: FieldChange) => (
-        <div key={f.name} className="record-history-field">
-          <span className="record-history-name">{f.name || 'value'}</span>
-          <Value v={f.before} side="before" />
-          <span className="record-history-arrow" aria-hidden="true">
-            →
-          </span>
-          <Value v={f.after} side="after" />
-        </div>
+    <div className="record-diff">
+      {c.changed.map((f) => (
+        <FieldChanged key={f.name} f={f} />
       ))}
     </div>
   )
@@ -169,7 +199,7 @@ function Values({ fields, boxed }: { fields: (readonly [string, unknown])[]; box
 }
 
 // The record as a change left it, its state first, then its struct's
-// fields in order and any others by name.
+// fields in order and any others by name, in the box its entry opens.
 function Then({ c, fields }: { c: RecordChange; fields: string[] }) {
   const content = c.content
   const rows: (readonly [string, unknown])[] = [['state', c.state || 'no state']]
@@ -179,15 +209,37 @@ function Then({ c, fields }: { c: RecordChange; fields: string[] }) {
   } else {
     rows.push(['value', content])
   }
-  return <Values fields={rows} boxed />
+  return <Values fields={rows} />
 }
 
-// What a change did to the record's state, beside the state it came out in.
-function moved(c: RecordChange): string {
-  if (c.from === null) return c.kind === 'found' ? 'history starts here' : 'added'
-  if (c.from === c.state) return 'state unchanged'
-  return `from ${c.from || 'no state'}`
+// What a change did to the record's state: the state it moved from and
+// the one it moved to, or the one it came out in and why there is no move.
+function Moved({ c, latest }: { c: RecordChange; latest: boolean }) {
+  const to = <span className={`record-state large${latest ? ' now' : ''}`}>{c.state || 'no state'}</span>
+  const why = c.from === null ? (c.kind === 'found' ? 'history starts here' : 'added') : c.from === c.state ? 'state unchanged' : null
+  if (why !== null)
+    return (
+      <>
+        {to}
+        <span className="record-history-moved">{why}</span>
+      </>
+    )
+  return (
+    <>
+      <span className="record-state large was">
+        <span className="visually-hidden">from </span>
+        {c.from || 'no state'}
+      </span>
+      <svg className="record-history-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="visually-hidden">to</span>
+      {to}
+    </>
+  )
 }
+
+const fieldsChanged = (n: number) => `${n} field${n === 1 ? '' : 's'} changed`
 
 function Entry({ c, latest, fields, onNavigate }: { c: RecordChange; latest: boolean; fields: string[]; onNavigate: () => void }) {
   const [then, setThen] = useState(false)
@@ -195,12 +247,26 @@ function Entry({ c, latest, fields, onNavigate }: { c: RecordChange; latest: boo
   const dot = latest ? ' latest' : first ? ` ${c.kind}` : ''
   return (
     <li className="record-history-entry">
-      <span className={`record-history-dot${dot}`} aria-hidden="true" />
+      <span className={`record-history-dot${dot}`} aria-hidden="true">
+        {originIcon(c)}
+      </span>
       <div className="record-history-body">
         <div className="record-history-head">
-          <span className="record-state large">{c.state || 'no state'}</span>
-          <span className="record-history-moved">{moved(c)}</span>
+          <Moved c={c} latest={latest} />
+          {!first && c.changed.length > 0 && <span className="record-history-count">· {fieldsChanged(c.changed.length)}</span>}
           <time dateTime={c.at}>{formatTime(c.at)}</time>
+          {!first && (
+            <button
+              type="button"
+              className="record-history-then"
+              aria-expanded={then}
+              aria-label="The record as this change left it"
+              title={then ? 'Hide the record as this change left it' : 'The record as this change left it'}
+              onClick={() => setThen((t) => !t)}
+            >
+              <TableIcon />
+            </button>
+          )}
         </div>
         <Origin c={c} onNavigate={onNavigate} />
         <Changed c={c} />
@@ -214,13 +280,11 @@ function Entry({ c, latest, fields, onNavigate }: { c: RecordChange; latest: boo
             ))}
           </ul>
         )}
-        {!first && (
-          <>
-            <button type="button" className="link-button record-history-then" aria-expanded={then} onClick={() => setThen((t) => !t)}>
-              {then ? '▾' : '▸'} The record then
-            </button>
-            {then && <Then c={c} fields={fields} />}
-          </>
+        {then && (
+          <div className="record-history-snapshot">
+            <span className="record-history-snapshot-title">The record as this change left it</span>
+            <Then c={c} fields={fields} />
+          </div>
         )}
       </div>
     </li>
@@ -268,13 +332,32 @@ export function RecordHistory({
   }, [struct, record])
   useEffect(load, [load])
 
+  // Only the changes that changed fields, when asked for; the latest is the
+  // latest of all, whichever show.
+  const [onlyFields, setOnlyFields] = useState(false)
+  const all = history?.changes ?? []
+  const editing = all.filter((c) => c.changed.length > 0)
+  const filters = editing.length > 0 && editing.length < all.length
+  const shown = filters && onlyFields ? editing : all
   const now = history?.record.state ?? state
   return (
     <>
-      <p className="record-history-now" hidden={hidden}>
-        Now <span className="record-state large">{now || 'no state'}</span>
-        {history && history.changes.length > 0 && <> · {since(history)}</>}
-      </p>
+      <div className="record-history-now" hidden={hidden}>
+        <span>
+          Now <span className="record-state large now">{now || 'no state'}</span>
+          {history && history.changes.length > 0 && <> · {since(history)}</>}
+        </span>
+        {filters && (
+          <div className="record-history-filter" role="group" aria-label="Which changes to show">
+            <button type="button" aria-pressed={!onlyFields} onClick={() => setOnlyFields(false)}>
+              All <span className="record-history-filter-count">{all.length}</span>
+            </button>
+            <button type="button" aria-pressed={onlyFields} onClick={() => setOnlyFields(true)}>
+              Field changes <span className="record-history-filter-count">{editing.length}</span>
+            </button>
+          </div>
+        )}
+      </div>
       <div id="record-history" role="tabpanel" aria-label="History" className="record-history-scroll" hidden={hidden}>
         {error ? (
           <p className="record-history-status panel-warning">
@@ -288,8 +371,8 @@ export function RecordHistory({
         ) : (
           <>
             <ol className="record-history">
-              {history.changes.map((c, i) => (
-                <Entry key={c.id} c={c} latest={i === 0} fields={history.fields} onNavigate={onNavigate} />
+              {shown.map((c) => (
+                <Entry key={c.id} c={c} latest={c.id === all[0]?.id} fields={history.fields} onNavigate={onNavigate} />
               ))}
             </ol>
             {history.more && <p className="record-history-status">Only the latest {history.changes.length} changes are shown.</p>}

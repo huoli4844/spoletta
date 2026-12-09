@@ -6485,16 +6485,59 @@ kbd {
 }
 
 /* A record's history, its own tab in the record's dialog: where it stands
-   over the list, which alone scrolls, newest first along a line, each
-   change's dot on it. See RecordHistory.tsx. */
+   over the list, and whether to show only the changes to fields, then the
+   list, which alone scrolls, newest first along a line, each change's dot
+   on it showing what made it. See RecordHistory.tsx. */
 .record-history-now {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #57606a;
+}
+
+.record-history-now > span:first-child {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
-  color: #57606a;
+  min-width: 0;
+}
+
+.record-history-filter {
+  flex: none;
+  display: inline-flex;
+  margin-left: auto;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.record-history-filter button {
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  color: #1f2328;
+  background: #fff;
+  border: 0;
+  cursor: pointer;
+}
+
+.record-history-filter button + button {
+  border-left: 1px solid #d0d7de;
+}
+
+.record-history-filter button[aria-pressed='true'] {
+  font-weight: 600;
+  background: #eaeef2;
+}
+
+.record-history-filter-count {
+  margin-left: 2px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: #656d76;
 }
 
 .record-history-scroll {
@@ -6605,22 +6648,25 @@ kbd {
 .record-history {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 4px;
+  padding: 0;
 }
 
 .record-history-entry {
   position: relative;
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 12px;
 }
 
+/* The line from each change's dot down to the next's. */
 .record-history-entry::before {
   content: '';
   position: absolute;
-  left: 5px;
-  top: 16px;
-  bottom: 0;
+  left: 11px;
+  top: 30px;
+  bottom: 2px;
   width: 2px;
+  border-radius: 1px;
   background: #d8dee4;
 }
 
@@ -6628,26 +6674,32 @@ kbd {
   display: none;
 }
 
+/* What made the change: the kind of its process, a person by hand, or a
+   flow the person doesn't see; filled for the latest change, dashed for
+   the record as its history found it. */
 .record-history-dot {
-  position: relative;
-  flex: 0 0 auto;
   box-sizing: border-box;
-  width: 10px;
-  height: 10px;
-  margin: 6px 1px 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #656d76;
+  background: #fff;
+  border: 1.5px solid #afb8c1;
   border-radius: 50%;
-  background: #8c959f;
-  box-shadow: 0 0 0 3px #fff;
+}
+
+.record-history-dot svg {
+  width: 12px;
+  height: 12px;
 }
 
 .record-history-dot.latest {
+  color: #fff;
   background: #1f2328;
-}
-
-.record-history-dot.added,
-.record-history-dot.found {
-  background: #fff;
-  border: 2px solid #8c959f;
+  border-color: #1f2328;
 }
 
 .record-history-dot.found {
@@ -6655,12 +6707,11 @@ kbd {
 }
 
 .record-history-body {
-  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-bottom: 18px;
+  gap: 4px;
+  padding-bottom: 20px;
 }
 
 .record-history-entry:last-child .record-history-body {
@@ -6671,10 +6722,32 @@ kbd {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 28px;
 }
 
-.record-history-moved {
+/* The state it moved from, plain, beside the one it moved to; the state
+   the record is in now, filled. */
+.record-state.large.was {
+  font-weight: 400;
+  color: #57606a;
+  background: #fff;
+}
+
+.record-state.large.now {
+  color: #fff;
+  background: #1f2328;
+  border-color: #1f2328;
+}
+
+.record-history-arrow {
+  flex: none;
+  color: #8c959f;
+}
+
+.record-history-moved,
+.record-history-count {
   font-size: 12.5px;
+  white-space: nowrap;
   color: #656d76;
 }
 
@@ -6686,37 +6759,207 @@ kbd {
   color: #656d76;
 }
 
-.record-history-origin {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  font-size: 13px;
+.record-history-then {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: #656d76;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
-.record-history-origin svg {
-  flex-shrink: 0;
+.record-history-then:hover,
+.record-history-then[aria-expanded='true'] {
+  color: #1f2328;
+  background: #f3f4f6;
+  border-color: #d0d7de;
+}
+
+.record-history-then svg {
   width: 14px;
   height: 14px;
-  margin-top: 2px;
+}
+
+.record-history-origin {
+  font-size: 13px;
+  overflow-wrap: anywhere;
   color: #656d76;
 }
 
 .record-history-origin strong {
   font-weight: 600;
+  color: #1f2328;
 }
 
-/* Each field changed: its name, before, an arrow and after. */
-.record-history-fields {
+/* Each field a change changed, in one box: its name and what the change
+   did to it over its lines, those taken out red and those put in green,
+   the words that changed in a line marked darker, and a mark in the gutter
+   for whoever can't tell the colours apart. Ids and JSON are monospace,
+   prose isn't. */
+.record-diff {
+  margin-top: 4px;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.record-diff-field + .record-diff-field {
+  border-top: 1px solid #d0d7de;
+}
+
+.record-diff-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: #f6f8fa;
+  border-bottom: 1px solid #d8dee4;
+}
+
+.record-diff-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f2328;
+}
+
+.record-diff-what {
+  padding: 0 7px;
+  line-height: 18px;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: #424a53;
+  background: #eaeef2;
+  border-radius: 9px;
+}
+
+.record-diff-what.added {
+  color: #116329;
+  background: var(--status-done-tint);
+}
+
+.record-diff-what.removed {
+  color: var(--status-failed-text);
+  background: var(--status-failed-tint);
+}
+
+.record-diff-line {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) 16px minmax(0, 1fr);
-  gap: 4px 8px;
-  align-items: start;
+  grid-template-columns: 28px minmax(0, 1fr);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 20px;
+  color: #1f2328;
+}
+
+.record-diff-field.prose .record-diff-line {
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.record-diff-mark {
+  text-align: center;
+  color: #656d76;
+  user-select: none;
+}
+
+.record-diff-text {
+  min-width: 0;
+  padding-right: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.record-diff-line.taken {
+  background: var(--status-failed-tint);
+}
+
+.record-diff-line.taken .record-diff-mark {
+  color: var(--status-failed-text);
+  background: #ffd7d5;
+}
+
+.record-diff-line.put {
+  background: #e6ffec;
+}
+
+.record-diff-line.put .record-diff-mark {
+  color: #116329;
+  background: #ccffd8;
+}
+
+.record-diff-text mark {
+  color: inherit;
+  border-radius: 2px;
+}
+
+.record-diff-line.taken mark {
+  background: #ffb8b2;
+}
+
+.record-diff-line.put mark {
+  background: #a2eeb2;
+}
+
+/* A field without a value, or with empty text, on the side it was so. */
+.record-diff-blank {
+  font: italic 12.5px/20px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #57606a;
+}
+
+/* Lines folded away, opening in place. */
+.record-diff-fold {
+  display: block;
+  width: 100%;
+  padding: 1px 12px 1px 28px;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  color: #0969da;
+  background: #f6f8fa;
+  border: 0;
+  cursor: pointer;
+}
+
+.record-diff-fold:hover {
+  text-decoration: underline;
+  background: #eaeef2;
+}
+
+/* Fields by name with their values: a record's first change, its fields as
+   they came, boxed, and the whole record as a change left it. */
+.record-history-values {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 4px 12px;
   font-size: 12.5px;
 }
 
-.record-history-fields .record-history-field,
 .record-history-values .record-history-field {
   display: contents;
+}
+
+.record-history-values dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.record-history-values.boxed {
+  margin-top: 4px;
+  padding: 8px 12px;
+  background: #f6f8fa;
+  border: 1px solid #eaeef2;
+  border-radius: 8px;
 }
 
 .record-history-name {
@@ -6724,21 +6967,9 @@ kbd {
   color: #656d76;
 }
 
-.record-history-fields .record-history-name,
-.record-history-arrow {
-  padding-top: 2px;
-}
-
-.record-history-arrow {
-  color: #656d76;
-}
-
 .record-history-none {
+  font-style: italic;
   color: #656d76;
-}
-
-.record-history-fields .record-history-none {
-  padding: 2px 6px;
 }
 
 .record-history-cell {
@@ -6749,7 +6980,6 @@ kbd {
   min-width: 0;
 }
 
-.record-history-value,
 .record-history-plain {
   max-width: 100%;
   box-sizing: border-box;
@@ -6757,20 +6987,6 @@ kbd {
   overflow-wrap: anywhere;
 }
 
-.record-history-value {
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.record-history-value.before {
-  background: #ffebe9;
-}
-
-.record-history-value.after {
-  background: #dafbe1;
-}
-
-.record-history-value.clamped,
 .record-history-plain.clamped {
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -6779,38 +6995,25 @@ kbd {
 }
 
 .record-history-more {
-  padding-left: 6px;
   font-size: 12px;
 }
 
-.record-history-values .record-history-more {
-  padding-left: 0;
-}
-
-/* Fields as they came, or the whole record as a change left it, boxed. */
-.record-history-values {
-  margin: 0;
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 4px 8px;
-  font-size: 12.5px;
-}
-
-.record-history-values dd {
-  margin: 0;
-  min-width: 0;
-}
-
-.record-history-values.boxed {
-  padding: 8px 10px;
+/* The record as a change left it, opened from the change's corner. */
+.record-history-snapshot {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 10px;
   background: #f6f8fa;
   border: 1px solid #eaeef2;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
-.record-history-then {
-  align-self: flex-start;
-  font-size: 12.5px;
+.record-history-snapshot-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #57606a;
 }
 
 /* Words for screen readers alone, such as "changed from" before a value. */
@@ -6826,77 +7029,204 @@ kbd {
   border: 0;
 }
 
+/* A record's fields written by hand: each named on the left, with how its
+   value is written under its name, the value on the right, a cross in its
+   corner clearing it or, for a field the struct doesn't have, taking it
+   out. Values are monospace, those written as JSON on grey. */
+.review-dialog.record-dialog {
+  width: min(820px, calc(100vw - 32px));
+}
+
+/* What heads the dialog keeps its height; the tab under it scrolls. */
+.record-dialog > .panel-header,
+.record-dialog > .record-tabs,
+.record-dialog > .record-history-now {
+  flex: none;
+}
+
 .record-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 12px 20px;
+  align-items: start;
 }
 
-.record-field {
+.record-label {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.record-field-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: 7px;
   font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.record-field-name {
-  flex: 1;
-  font-weight: 600;
+.record-label:has(> input) {
+  padding-top: 0;
 }
 
 input.record-field-name {
-  padding: 4px 6px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
   font: inherit;
-  border: 1px solid #d8dee4;
+  border: 1px solid #d0d7de;
   border-radius: 6px;
 }
 
-.record-field-json {
-  display: inline-flex;
+.record-field-tools {
+  display: flex;
   align-items: center;
-  gap: 4px;
-  color: #656d76;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 400;
 }
 
-.record-field textarea {
-  padding: 6px 8px;
+/* How the value is written, as small as a word under the name. */
+select.record-field-as:not([multiple]):not([size]) {
+  padding: 0 1.4em 0 0;
+  font: inherit;
+  color: #656d76;
+  background-color: transparent;
+  background-position: right 0.1em center;
+  border: 0;
+  cursor: pointer;
+}
+
+select.record-field-as.json:not([multiple]):not([size]) {
+  color: #0969da;
+}
+
+select.record-field-as:focus-visible {
+  outline: 2px solid var(--link-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+select.record-state-pick {
+  min-width: 240px;
+  height: 34px;
+  padding-left: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.record-value {
+  position: relative;
+  min-width: 0;
+}
+
+.record-value textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 34px 6px 10px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
-  border: 1px solid #d8dee4;
+  line-height: 20px;
+  border: 1px solid #d0d7de;
   border-radius: 6px;
   resize: vertical;
+}
+
+.record-value textarea[rows='1'] {
+  resize: none;
+}
+
+/* JSON keeps its lines as written, scrolling across rather than wrapping. */
+.record-value textarea.json {
+  font-size: 12.5px;
+  background: #f6f8fa;
+}
+
+.record-value textarea.json:focus {
+  background: #fff;
+}
+
+.record-field-clear {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #6e7781;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.record-field-clear:hover {
+  color: #1f2328;
+  background: #eaeef2;
 }
 
 /* A field typed Markdown as it reads, in the box its text is edited in. */
 .record-field-rendered {
   max-height: 320px;
-  padding: 6px 8px;
+  padding: 6px 34px 6px 10px;
   overflow: auto;
   font-size: 13px;
-  border: 1px solid #d8dee4;
+  border: 1px solid #d0d7de;
   border-radius: 6px;
 }
 
 .record-add-field {
-  align-self: flex-start;
+  grid-column: 2;
+}
+
+.record-add-field .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.record-form .review-actions {
+  padding-top: 12px;
+  border-top: 1px solid #eaeef2;
 }
 
 .review-actions button.record-delete {
   margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: #cf222e;
-  border-color: #cf222e;
+  background: transparent;
+  border-color: transparent;
 }
 
 .review-actions button.record-delete:hover:not(:disabled) {
+  color: var(--status-failed-text);
+  background: var(--status-failed-tint);
+  border-color: transparent;
+}
+
+.review-actions button.record-delete svg {
+  width: 14px;
+  height: 14px;
+}
+
+.record-dialog .review-actions button.primary {
+  font-weight: 600;
   color: #fff;
-  background: #cf222e;
-  border-color: #cf222e;
+  background: #1f883d;
+  border-color: #1a7f37;
+}
+
+.record-dialog .review-actions button.primary:hover:not(:disabled) {
+  background: #1a7f37;
+  border-color: #1a7f37;
 }
 
 /* What a run was given, such as the item it ran for, rather than generated. */

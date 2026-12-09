@@ -6,7 +6,9 @@ import type { FlowRunDetail, RunObject, RunStep } from './api'
 // that took just the same, such as the same item of a list, which items
 // going at once may start in another order; the rest in the order they
 // started, its first try against the other's first, and so on. What objects
-// they ended with is each object's last value in each run.
+// they ended with is each object's last value in each run. The lines of two
+// texts told apart serve a record's history too, field by field (the end
+// of this file).
 
 // A process and its steps in either run, in the order the processes first
 // started in the first run, then those only the second ran.
@@ -155,3 +157,156 @@ export function fieldsOf(text: string): Record<string, unknown> | null {
 
 // A field's value as it reads: text as it is, anything else as JSON.
 export const fieldText = (v: unknown): string => (typeof v === 'string' ? v : JSON.stringify(v, null, 2))
+
+// A change of a shared record, field by field, as its history shows it
+// (RecordHistory.tsx): each field's value before and after as lines, those
+// taken out before those put in, the words that differ marked inside a
+// line changed rather than replaced, and long stretches of lines alike
+// folded. A value other than text is written as JSON, pretty and with its
+// keys in order, so the same value reads the same on either side and a list
+// growing by an item differs by that item's lines alone.
+
+// A piece of a line, marked where it differs from the line it replaced.
+export type Piece = { text: string; changed: boolean }
+
+// A line of a field's change: kept, taken out or put in, in pieces; or the
+// field as it was or became, without a value (none) or with empty text.
+export type FieldLine = { mark: ' ' | '-' | '+'; pieces: Piece[]; blank?: 'none' | 'empty' }
+
+// A line shown, or a stretch of them folded away until asked for.
+export type FieldRow = FieldLine | { fold: FieldLine[] }
+
+// What a change did to a field, said in a word or two (set, cleared, items
+// of a list added or taken out, changed) and whether that put something in
+// or took it out; whether its values read as prose rather than as code or
+// keys; and its lines.
+export type FieldDiff = { what: string; tone: 'added' | 'removed' | 'changed'; prose: boolean; rows: FieldRow[] }
+
+// Lines alike kept beside each change; a stretch longer than these either
+// side is folded.
+const CONTEXT = 2
+// Lines of a value set or cleared shown before the rest is folded.
+const SHOWN = 12
+// Below this share of the characters two lines have in common, they read
+// as one replacing the other, and no words are marked.
+const ALIKE = 0.4
+
+const isBlank = (v: unknown) => v === undefined || v === ''
+
+// A JSON value with the keys of everything in it in order.
+function ordered(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(ordered)
+  if (v !== null && typeof v === 'object')
+    return Object.fromEntries(
+      Object.keys(v)
+        .sort()
+        .map((k) => [k, ordered((v as Record<string, unknown>)[k])]),
+    )
+  return v
+}
+
+// A value as its change shows it: text as it is, but quoted as JSON beside
+// a value that isn't text, so "1" and 1 tell apart; anything else as JSON.
+function written(v: unknown, other: unknown): string {
+  if (typeof v === 'string' && (typeof other === 'string' || other === undefined)) return v
+  return JSON.stringify(ordered(v), null, 2)
+}
+
+// A line's words, the spaces between them and its other characters one by one.
+const tokens = (line: string) => line.match(/\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu) ?? []
+
+// A line's tokens as pieces, neighbours alike joined, a space between two
+// changed words changed with them.
+function pieces(ls: DiffLine[]): Piece[] {
+  const out: Piece[] = []
+  ls.forEach((l, i) => {
+    const between = l.text.trim() === '' && i > 0 && i < ls.length - 1 && ls[i - 1].differs && ls[i + 1].differs
+    const changed = l.differs || between
+    const last = out[out.length - 1]
+    if (last && last.changed === changed) last.text += l.text
+    else out.push({ text: l.text, changed })
+  })
+  return out
+}
+
+// Two lines, each in pieces marked where the other lacks them, word by
+// word; none when they share too little for marks to help.
+export function changedWords(a: string, b: string): { a: Piece[]; b: Piece[] } | null {
+  const x = tokens(a)
+  const y = tokens(b)
+  if (x.length === 0 || y.length === 0) return null
+  const d = diffLines(x.join('\n'), y.join('\n'))
+  const weigh = (ls: DiffLine[], differs: boolean) => ls.reduce((n, l) => n + (l.differs === differs ? l.text.trim().length : 0), 0)
+  const same = weigh(d.a, false) + weigh(d.b, false)
+  const all = same + weigh(d.a, true) + weigh(d.b, true)
+  if (all === 0 || same / all < ALIKE) return null
+  return { a: pieces(d.a), b: pieces(d.b) }
+}
+
+const whole = (mark: '-' | '+', text: string): FieldLine[] => text.split('\n').map((t) => ({ mark, pieces: [{ text: t, changed: false }] }))
+
+// A value set or cleared, its first lines and the rest folded.
+const firstLines = (lines: FieldLine[]): FieldRow[] =>
+  lines.length > SHOWN ? [...lines.slice(0, SHOWN - 2), { fold: lines.slice(SHOWN - 2) }] : lines
+
+// Stretches of lines alike folded, but for CONTEXT lines beside a change;
+// a fold hides two lines at least.
+function foldAlike(lines: FieldLine[]): FieldRow[] {
+  const rows: FieldRow[] = []
+  for (let i = 0; i < lines.length; ) {
+    if (lines[i].mark !== ' ') {
+      rows.push(lines[i++])
+      continue
+    }
+    let j = i
+    while (j < lines.length && lines[j].mark === ' ') j++
+    const run = lines.slice(i, j)
+    const head = i === 0 ? 0 : CONTEXT
+    const tail = j === lines.length ? 0 : CONTEXT
+    if (run.length - head - tail >= 2) rows.push(...run.slice(0, head), { fold: run.slice(head, run.length - tail) }, ...run.slice(run.length - tail))
+    else rows.push(...run)
+    i = j
+  }
+  return rows
+}
+
+// Two values' lines, those taken out before those put in, each taken out
+// beside the one put in in its place marked word by word.
+function changedLines(a: string, b: string): FieldRow[] {
+  if (a === b) return [...whole('-', a), ...whole('+', b)]
+  const all = unified(a, b)
+  const lines: FieldLine[] = []
+  for (let i = 0; i < all.length; ) {
+    if (all[i].mark === ' ') {
+      lines.push({ mark: ' ', pieces: [{ text: all[i++].text, changed: false }] })
+      continue
+    }
+    const out: string[] = []
+    const put: string[] = []
+    while (i < all.length && all[i].mark === '-') out.push(all[i++].text)
+    while (i < all.length && all[i].mark === '+') put.push(all[i++].text)
+    const words = out.map((t, j) => (j < put.length ? changedWords(t, put[j]) : null))
+    out.forEach((t, j) => lines.push({ mark: '-', pieces: words[j]?.a ?? [{ text: t, changed: false }] }))
+    put.forEach((t, j) => lines.push({ mark: '+', pieces: words[j]?.b ?? [{ text: t, changed: false }] }))
+  }
+  return foldAlike(lines)
+}
+
+// What a change did to a field it changed from before to after, either
+// absent when the record had no such field.
+export function fieldDiff(before: unknown, after: unknown): FieldDiff {
+  const text = (v: unknown) => typeof v === 'string' || v === undefined
+  const prose = text(before) && text(after) && [before, after].some((v) => typeof v === 'string' && /\s/.test(v.trim()))
+  const blank = (mark: '-' | '+', v: unknown): FieldLine => ({ mark, pieces: [], blank: v === undefined ? 'none' : 'empty' })
+  if (isBlank(before) && isBlank(after)) return { what: 'changed', tone: 'changed', prose, rows: [blank('-', before), blank('+', after)] }
+  if (isBlank(before)) return { what: 'set', tone: 'added', prose, rows: [blank('-', before), ...firstLines(whole('+', written(after, undefined)))] }
+  if (isBlank(after)) return { what: 'cleared', tone: 'removed', prose, rows: [...firstLines(whole('-', written(before, undefined))), blank('+', after)] }
+  let what = 'changed'
+  let tone: FieldDiff['tone'] = 'changed'
+  if (Array.isArray(before) && Array.isArray(after) && before.length !== after.length) {
+    const n = after.length - before.length
+    what = `${Math.abs(n)} item${Math.abs(n) === 1 ? '' : 's'} ${n > 0 ? 'added' : 'taken out'}`
+    tone = n > 0 ? 'added' : 'removed'
+  }
+  return { what, tone, prose, rows: changedLines(written(before, after), written(after, before)) }
+}

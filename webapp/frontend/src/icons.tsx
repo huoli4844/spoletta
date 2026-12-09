@@ -270,6 +270,13 @@ export const PlusIcon = ({ size = 12 }: { size?: number }) => (
   </Icon>
 )
 
+// A cross, for clearing a field or taking it out.
+export const CloseIcon = ({ size = 12 }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M4 4l8 8M12 4l-8 8" />
+  </Icon>
+)
+
 export const PencilIcon = () => (
   <Icon>
     <path d="M10.5 2.5l3 3-8 8H2.5v-3z" />

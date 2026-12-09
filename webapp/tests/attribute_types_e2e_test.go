@@ -157,7 +157,7 @@ func TestTypedRecordsWrittenByHand(t *testing.T) {
 
 	records := fmt.Sprintf("/api/structs/%d/records", s.ID)
 	a.refused("POST", records, map[string]any{"content": map[string]any{"id": "S-1", "points": "3"}}, http.StatusBadRequest,
-		`"points": it must be an integer, a JSON number such as 3; tick JSON beside it to write one`)
+		`"points": it must be an integer, a JSON number such as 3; pick JSON under its name to write one`)
 	a.refused("POST", records, map[string]any{"content": map[string]any{"id": "story 1", "points": 3}}, http.StatusBadRequest,
 		`"id": "story 1" doesn't match its pattern S-\d+`)
 	a.call("POST", records, map[string]any{"content": map[string]any{"id": "S-1", "points": 3}}, http.StatusCreated, nil)

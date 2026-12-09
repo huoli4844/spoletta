@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { getRecordReferences, type ReferringGroup, type SharedRecord } from './api'
 import { useConfirm } from './Confirm'
 import { MarkdownText } from './Data'
+import { CloseIcon, PlusIcon, TrashIcon } from './icons'
 import { RecordHistory } from './RecordHistory'
 import { RecordReferences, referencesTabLabel } from './RecordReferences'
 
 // A record of a shared struct written by hand: a new one, or one a flow
 // wrote corrected, its state and each of its fields, those the struct has
-// and any other, which can be added and taken out. Text stays text; a
-// number, a yes or no, a list or anything with fields is written as JSON.
+// and any other, which can be added and taken out, each named on the left
+// with how it is written under its name. Text stays text; a number, a yes
+// or no, a list or anything with fields is written as JSON.
 // A record there is has its history beside, in a tab of its own; one that
 // isn't fields, which the form would write over, shows its history alone.
 // Records of other structs referring to it have a tab too; see
@@ -94,6 +96,7 @@ export function RecordDialog({
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [confirm, confirmDialog] = useConfirm()
+  const ids = useId()
   // Whether it has a history to show, and the form to correct it; the
   // history is asked for once its tab first shows, and kept.
   const history = record !== null && struct !== undefined
@@ -165,7 +168,7 @@ export function RecordDialog({
         try {
           content[name] = JSON.parse(f.text)
         } catch {
-          return setError(`${name} isn't JSON; untick JSON to keep it as text.`)
+          return setError(`${name} isn't JSON; write it as Text to keep it as it is.`)
         }
       } else if (f.text !== '') {
         content[name] = f.text
@@ -189,7 +192,7 @@ export function RecordDialog({
         if (yes) run(onDelete)
       }}
     >
-      Delete
+      <TrashIcon /> Delete record
     </button>
   )
 
@@ -232,86 +235,111 @@ export function RecordDialog({
           hidden={tab !== 'fields'}
           role={tabs ? 'tabpanel' : undefined}
         >
-          <label className="panel-field">
-            State
-            <select value={state} onChange={(e) => setState(e.target.value)}>
-              <option value="">No state</option>
-              {states.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-              {state !== '' && !states.includes(state) && <option value={state}>{state}</option>}
-            </select>
-          </label>
           <div className="record-fields">
-            {draft.map((f) => (
-              <div key={f.key} className="record-field">
-                <div className="record-field-head">
-                  {f.own ? (
-                    <span className="record-field-name">{f.name}</span>
-                  ) : (
-                    <input
-                      className="record-field-name"
-                      value={f.name}
-                      placeholder="Field name"
-                      aria-label="Field name"
-                      autoFocus={f.name === ''}
-                      onChange={(e) => change(f.key, { name: e.target.value })}
-                    />
-                  )}
-                  {f.markdown && !f.json && f.text.trim() !== '' && (
-                    <button
-                      type="button"
-                      className="link-button"
-                      title={f.rendered ? 'Edit its Markdown' : 'Show it as it reads'}
-                      onClick={() => change(f.key, { rendered: !f.rendered })}
-                    >
-                      {f.rendered ? 'Edit' : 'Preview'}
-                    </button>
-                  )}
-                  <label className="record-field-json" title="Write the value as JSON: a number, true or false, a list or fields">
-                    <input type="checkbox" checked={f.json} onChange={(e) => change(f.key, { json: e.target.checked })} /> JSON
-                  </label>
-                  <button
-                    type="button"
-                    className="link-button danger"
-                    title={f.own ? 'Leave this field empty' : 'Take this field out of the record'}
-                    onClick={() => (f.own ? change(f.key, { text: '' }) : setDraft((d) => d.filter((x) => x.key !== f.key)))}
-                  >
-                    {f.own ? 'Clear' : 'Remove'}
-                  </button>
-                </div>
-                {f.markdown && f.rendered && !f.json && f.text.trim() !== '' ? (
-                  <div className="record-field-rendered" aria-label={f.name}>
-                    <MarkdownText text={f.text} />
+            <label className="record-label" htmlFor={`${ids}-state`}>
+              State
+            </label>
+            <div className="record-value">
+              <select id={`${ids}-state`} className="record-state-pick" value={state} onChange={(e) => setState(e.target.value)}>
+                <option value="">No state</option>
+                {states.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+                {state !== '' && !states.includes(state) && <option value={state}>{state}</option>}
+              </select>
+            </div>
+            {draft.map((f) => {
+              const id = `${ids}-${f.key}`
+              const rendered = f.markdown && f.rendered && !f.json && f.text.trim() !== ''
+              return (
+                <Fragment key={f.key}>
+                  <div className="record-label">
+                    {f.own ? (
+                      <label htmlFor={id}>{f.name}</label>
+                    ) : (
+                      <input
+                        className="record-field-name"
+                        value={f.name}
+                        placeholder="Field name"
+                        aria-label="Field name"
+                        autoFocus={f.name === ''}
+                        onChange={(e) => change(f.key, { name: e.target.value })}
+                      />
+                    )}
+                    <span className="record-field-tools">
+                      <select
+                        className={`record-field-as${f.json ? ' json' : ''}`}
+                        value={f.json ? 'json' : 'text'}
+                        aria-label={`Write ${f.name || 'the field'} as`}
+                        title="How the value is written: as text, or as JSON for a number, true or false, a list or fields"
+                        onChange={(e) => change(f.key, { json: e.target.value === 'json' })}
+                      >
+                        <option value="text">Text</option>
+                        <option value="json">JSON</option>
+                      </select>
+                      {f.markdown && !f.json && f.text.trim() !== '' && (
+                        <button
+                          type="button"
+                          className="link-button"
+                          title={f.rendered ? 'Edit its Markdown' : 'Show it as it reads'}
+                          onClick={() => change(f.key, { rendered: !f.rendered })}
+                        >
+                          {f.rendered ? 'Edit' : 'Preview'}
+                        </button>
+                      )}
+                    </span>
                   </div>
-                ) : (
-                  <textarea
-                    value={f.text}
-                    rows={Math.min(f.markdown ? 14 : 8, Math.max(1, f.text.split('\n').length))}
-                    spellCheck={f.markdown}
-                    aria-label={f.name || 'Field value'}
-                    onChange={(e) => change(f.key, { text: e.target.value })}
-                  />
-                )}
-              </div>
-            ))}
+                  <div className="record-value">
+                    {rendered ? (
+                      <div className="record-field-rendered" aria-label={f.name}>
+                        <MarkdownText text={f.text} />
+                      </div>
+                    ) : (
+                      <textarea
+                        id={id}
+                        className={f.json ? 'json' : undefined}
+                        wrap={f.json ? 'off' : undefined}
+                        value={f.text}
+                        rows={Math.min(f.markdown ? 14 : 8, Math.max(1, f.text.split('\n').length))}
+                        spellCheck={f.markdown}
+                        aria-label={f.own ? undefined : f.name || 'Field value'}
+                        onChange={(e) => change(f.key, { text: e.target.value })}
+                      />
+                    )}
+                    {(!f.own || f.text !== '') && (
+                      <button
+                        type="button"
+                        className="record-field-clear"
+                        aria-label={f.own ? `Clear ${f.name}` : `Take ${f.name || 'this field'} out of the record`}
+                        title={f.own ? 'Leave this field empty' : 'Take this field out of the record'}
+                        onClick={() => (f.own ? change(f.key, { text: '' }) : setDraft((d) => d.filter((x) => x.key !== f.key)))}
+                      >
+                        <CloseIcon />
+                      </button>
+                    )}
+                  </div>
+                </Fragment>
+              )
+            })}
+            <div className="record-value record-add-field">
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => setDraft((d) => [...d, { key: nextKey++, name: '', text: '', json: false, own: false, markdown: false, rendered: false }])}
+              >
+                <PlusIcon /> Add a field
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            className="link-button record-add-field"
-            onClick={() => setDraft((d) => [...d, { key: nextKey++, name: '', text: '', json: false, own: false, markdown: false, rendered: false }])}
-          >
-            + Add a field
-          </button>
           {error && <p className="panel-warning">{error}</p>}
           <div className="review-actions">
             {deleteButton}
             <button type="button" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" disabled={saving}>
+            <button type="submit" className="primary" disabled={saving}>
               {record ? 'Save' : 'Add'}
             </button>
           </div>

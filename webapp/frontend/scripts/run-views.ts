@@ -2,11 +2,12 @@
 // (src/compare.ts) make of runs' steps: the lanes, the rows overlapping
 // steps take, the axis with long waits for people shortened, and which
 // steps and lines of text go beside which; and what a step shows of its
-// process's settings (src/stepSettings.ts). Run with `npm test`, which needs
+// process's settings (src/stepSettings.ts); and a record's change field by
+// field, as its history shows it (src/compare.ts too). Run with `npm test`, which needs
 // Node 22.6 or later to load TypeScript.
 
 import { runMatches, runOrigin, type FlowRunDetail, type RunObject, type RunStep } from '../src/api.ts'
-import { diffLines, pairObjects, pairProcesses, pairSteps, unified } from '../src/compare.ts'
+import { diffLines, fieldDiff, pairObjects, pairProcesses, pairSteps, unified, type FieldRow } from '../src/compare.ts'
 import { elapsedText, formatSpan, lanesOf, scaleOf, shown, stretchesOf, ticksOf, type Bar } from '../src/timeline.ts'
 import { agentRows, atDefault, canUseRows, canUseSummary, changedSummary, durationText, limitRows, settingGroups, settingsRows, waitRows } from '../src/stepSettings.ts'
 
@@ -340,6 +341,34 @@ check(
     ],
     ['all at their defaults', 'Timeout 1m 30s, Retries 2', 'Remind every 1h, Hand on to Lead'],
   )
+}
+
+// A record's change field by field, as its history shows it
+// (RecordHistory.tsx): each line kept, taken out or put in, «words» marked
+// where a line changed rather than was replaced, …n a fold of n lines.
+{
+  const lines = (rows: FieldRow[]) =>
+    rows.map((r) => ('fold' in r ? `…${r.fold.length}` : r.mark + (r.blank ? `(${r.blank})` : r.pieces.map((p) => (p.changed ? `«${p.text}»` : p.text)).join(''))))
+  const run = (status: string) => [{ status, run: 'https://ci.example/1', failure: 'Specs failed' }]
+  const passed = fieldDiff(run('pending'), run('passed'))
+  check('a value in a list changed: the words marked, its keys in order, lines far from it folded', [passed.what, lines(passed.rows)], [
+    'changed',
+    ['…2', '     "failure": "Specs failed",', '     "run": "https://ci.example/1",', '-    "status": "«pending»"', '+    "status": "«passed»"', '   }', ' ]'],
+  ])
+  const added = fieldDiff([], run('pending'))
+  check('a list given an item', [added.what, added.tone, lines(added.rows).slice(0, 3)], ['1 item added', 'added', ['-[«]»', '+[', '+  {']])
+  check('a list losing two', fieldDiff([1, 2, 3], [1]).what, '2 items taken out')
+  check('keys in another order are the same keys', lines(fieldDiff({ b: 1, a: 1 }, { a: 2, b: 1 }).rows), [' {', '-  "a": «1»,', '+  "a": «2»,', '   "b": 1', ' }'])
+  check('text replaced whole marks no words', lines(fieldDiff('24376d917fe4', 'ab3dc800f1d4').rows), ['-24376d917fe4', '+ab3dc800f1d4'])
+  const edited = fieldDiff('Fix the login bug', 'Fix the signup bug')
+  check('prose with a word changed', [edited.prose, lines(edited.rows)], [true, ['-Fix the «login» bug', '+Fix the «signup» bug']])
+  const set = fieldDiff(undefined, 'EXAMPLE-1')
+  check('a field set where there was none', [set.what, set.prose, lines(set.rows)], ['set', false, ['-(none)', '+EXAMPLE-1']])
+  const cleared = fieldDiff('Two checks failed', '')
+  check('a field cleared', [cleared.what, cleared.tone, cleared.prose, lines(cleared.rows)], ['cleared', 'removed', true, ['-Two checks failed', '+(empty)']])
+  check('text and a number that read alike tell apart by the quotes', lines(fieldDiff('1', 1).rows), ['-«"»1«"»', '+1'])
+  const long = fieldDiff(undefined, Array.from({ length: 20 }, (_, i) => i))
+  check('a long value set shows its first lines', lines(long.rows).slice(-2), ['+  8,', '…12'])
 }
 
 console.log(`${checked} checks of the run views, ${failed} failed`)
